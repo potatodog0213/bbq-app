@@ -273,6 +273,38 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
   .nav small{display:none!important}
 }
 
+
+/* ===== 商品區：固定每列 5 個品項，文字隨版面放大 ===== */
+@media (min-width:701px){
+  .products{
+    grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+    gap:10px;
+  }
+  .pbody{
+    min-height:124px;
+    padding:16px 12px 15px;
+    gap:5px;
+  }
+  .pname{
+    font-size:clamp(17px,1.55vw,25px) !important;
+    line-height:1.35;
+  }
+  .pprice{
+    font-size:clamp(19px,1.7vw,27px) !important;
+    margin-top:7px;
+  }
+  .psub{
+    font-size:clamp(10px,.9vw,13px);
+  }
+}
+@media (min-width:701px) and (max-width:950px){
+  .products{grid-template-columns:repeat(5,minmax(0,1fr)) !important;gap:7px}
+  .pbody{min-height:112px;padding:12px 7px}
+  .pname{font-size:clamp(15px,1.8vw,18px) !important}
+  .pprice{font-size:clamp(17px,1.9vw,20px) !important}
+  .psub{font-size:10px}
+}
+
 </style></head><body>
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
 <div id="app" class="app" style="display:none">
