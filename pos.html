@@ -187,10 +187,96 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 .edit-add-opts select{border:1px solid #d9c6ae;border-radius:8px;padding:7px 8px;font:inherit;font-size:12px;background:#fff}
 .edit-dialog{width:min(560px,100%);max-height:min(92vh,780px);overflow:auto;background:#fffaf2;border:1px solid #e7d5bd;border-radius:18px;padding:20px;box-shadow:0 20px 60px #160e0870}
 
+
+/* ===== POS 版面微調：側欄 1 / 商品 6 / 購物車 3 ===== */
+@media (min-width:701px){
+  .app{
+    grid-template-columns:minmax(112px,10%) minmax(0,90%);
+  }
+  main{
+    min-width:0;
+    padding:18px 18px 22px;
+  }
+  .layout{
+    grid-template-columns:minmax(0,2fr) minmax(0,1fr);
+    gap:12px;
+  }
+  .sidebar{
+    min-width:0;
+    padding:18px 10px;
+  }
+  .brand{
+    font-size:18px;
+    padding:8px 7px 18px;
+    white-space:nowrap;
+  }
+  .nav{
+    padding:14px 9px;
+    font-size:15px;
+  }
+  .nav small{display:none!important}
+  .product-panel{
+    padding:13px;
+  }
+  .products{
+    grid-template-columns:repeat(auto-fill,minmax(122px,1fr));
+    gap:9px;
+  }
+  .product{
+    min-height:0;
+    height:auto;
+  }
+  .product img,.product .noimg{
+    display:none!important;
+  }
+  .pbody{
+    min-height:112px;
+    padding:15px 12px 13px;
+    justify-content:center;
+    gap:3px;
+  }
+  .pname{
+    min-height:0;
+    font-size:clamp(18px,1.35vw,22px);
+    line-height:1.35;
+    font-weight:950;
+    color:#302318;
+  }
+  .pprice{
+    font-size:clamp(19px,1.45vw,23px);
+    margin-top:6px;
+  }
+  .psub{font-size:10px}
+  .cart-panel{
+    padding:13px;
+  }
+}
+@media (min-width:701px) and (max-width:950px){
+  .app{grid-template-columns:68px minmax(0,1fr)}
+  .sidebar{padding:14px 7px}
+  .brand{font-size:0;padding:8px}
+  .brand:after{content:"🍢";font-size:24px}
+  .nav{font-size:0;text-align:center;padding:13px 4px}
+  .nav:before{content:attr(data-icon);font-size:20px}
+  .side-foot{font-size:0}
+  .layout{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+  .products{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}
+  .pname{font-size:17px}
+  .pprice{font-size:19px}
+}
+@media (max-width:700px){
+  .product img,.product .noimg{display:none!important}
+  .product{min-height:0;height:auto}
+  .pbody{min-height:94px;padding:12px 10px}
+  .pname{font-size:18px;min-height:0;line-height:1.35}
+  .pprice{font-size:20px}
+  .nav small{display:none!important}
+}
+
 </style></head><body>
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
 <div id="app" class="app" style="display:none">
-<aside class="sidebar"><div class="brand">馬鈴吉碳烤</div><button class="nav active" data-icon="🧾" onclick="showView('cashier',this)">收銀台<small>建立現場／外送訂單</small></button><button class="nav" data-icon="📋" onclick="showView('orders',this)">今日訂單<small>查看每日通路營收</small></button><div class="side-foot">POS 系統・即時同步</div></aside>
+<aside class="sidebar"><div class="brand">馬鈴吉碳烤</div><button class="nav active" data-icon="🧾" onclick="showView('cashier',this)">收銀台</button><button class="nav" data-icon="📋" onclick="showView('orders',this)">今日訂單</button><div class="side-foot">POS 系統・即時同步</div></aside>
 <main><div class="top"><div class="top-left"><h1 id="page-title">收銀台</h1><span class="pill" id="today-label"></span></div><div class="top-right channels"><button class="channel active" data-channel="onsite" onclick="setChannel('onsite')">現場</button><button class="channel" data-channel="ubereats" onclick="setChannel('ubereats')">UberEats</button><button class="channel" data-channel="foodpanda" onclick="setChannel('foodpanda')">foodpanda</button></div></div>
 <section id="cashier">
 <div class="layout"><section class="panel product-panel"><div class="quick-options"><div class="quick-group spice-group"><strong>辣度</strong><div class="quick-buttons" id="quick-spice"></div></div><div class="quick-group"><strong>醬料</strong><div class="quick-buttons" id="quick-sauce"></div></div><div class="quick-group"><strong>胡椒</strong><div class="quick-buttons" id="quick-pepper"></div></div></div><div class="category" id="categories"></div><div class="products" id="products"><div class="empty">載入品項中…</div></div></section>
