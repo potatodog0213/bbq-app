@@ -317,6 +317,50 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 .cart-action-qty b{min-width:26px;text-align:center;font-size:18px;font-weight:950}
 .cart-row .cart-qty-cell{font-size:15px;font-weight:900}
 @media(max-width:700px){.cart-selected-actions{padding:8px;margin-bottom:7px}.cart-selected-name{font-size:13px}.cart-action-delete{min-height:38px;padding:0 12px}.cart-action-qty{gap:9px}.cart-action-qty button{width:38px;height:38px}}
+
+
+/* ===== 本次調整：購物車滿版高度、商品選取樣式、商品文字置中放大 ===== */
+@media (min-width:701px){
+  .cart-panel{
+    height:calc(100vh - 100px) !important;
+    height:calc(100dvh - 100px) !important;
+    max-height:calc(100vh - 100px) !important;
+    max-height:calc(100dvh - 100px) !important;
+    min-height:0 !important;
+  }
+}
+.cart-row.selected{
+  background:#f1e2ce !important;
+  box-shadow:none !important;
+  border-left:0 !important;
+}
+.cart-row.selected strong{color:#392d23 !important}
+.product .psub{display:none !important}
+.product .pbody{
+  align-items:center !important;
+  justify-content:center !important;
+  text-align:center !important;
+}
+.product .pname{
+  width:100%;
+  text-align:center !important;
+  font-size:clamp(20px,1.8vw,28px) !important;
+  line-height:1.3 !important;
+}
+.product .pprice{
+  width:100%;
+  text-align:center !important;
+  font-size:clamp(23px,2vw,31px) !important;
+  margin-top:8px !important;
+}
+@media (max-width:950px){
+  .product .pname{font-size:clamp(18px,2vw,23px) !important}
+  .product .pprice{font-size:clamp(21px,2.2vw,26px) !important}
+}
+@media (max-width:700px){
+  .product .pname{font-size:20px !important}
+  .product .pprice{font-size:23px !important}
+}
 </style></head><body>
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
 <div id="app" class="app" style="display:none">
@@ -397,9 +441,6 @@ function renderProducts(){
           <div class="pbody">
             <div class="pname">${esc(name)}</div>
             <div class="pprice">${price === null ? '無法計算' : money(price)}</div>
-            <div class="psub">
-              ${CHANNELS[channel].label}・${channel === 'onsite' ? '現場售價' : '打平售價'}
-            </div>
           </div>
         </article>
       `;
