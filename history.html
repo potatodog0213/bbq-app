@@ -1583,8 +1583,24 @@
 .customer-history-page .history-date-heading{display:flex;align-items:center;gap:9px;margin:0 0 11px;color:#765239;font-size:14px;font-weight:850}
 .customer-history-page .history-date-heading .history-date-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#ead7c0;color:#79563c;font-size:17px}
 .customer-history-page .history-date-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.customer-history-page .history-date-input{flex:1;min-width:155px;box-sizing:border-box;min-height:46px;padding:10px 12px;border:1px solid #d8bea1;border-radius:11px;background:#fffdf9;color:#62452f;font:700 15px inherit;outline:none;accent-color:#98704e}
-.customer-history-page .history-date-input:focus{border-color:#98704e;box-shadow:0 0 0 3px rgba(152,112,78,.15)}
+.customer-history-page .history-date-input{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+.customer-history-page .history-calendar-wrap{position:relative;flex:1;min-width:180px}
+.customer-history-page .history-calendar-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;box-sizing:border-box;padding:10px 13px;border:1px solid #d8bea1;border-radius:11px;background:#fffdf9;color:#62452f;font:700 15px inherit;text-align:left;cursor:pointer;box-shadow:inset 0 1px 2px rgba(91,62,38,.035)}
+.customer-history-page .history-calendar-trigger:focus-visible{outline:3px solid rgba(152,112,78,.2);border-color:#98704e}
+.customer-history-page .history-calendar-trigger .calendar-trigger-icon{color:#98704e;font-size:18px}
+.customer-history-page .history-calendar-popover{position:absolute;z-index:50;top:calc(100% + 9px);left:0;width:min(320px,calc(100vw - 54px));padding:14px;border:1px solid #dfc9b0;border-radius:16px;background:linear-gradient(160deg,#fffdf8 0%,#f4e6d5 100%);box-shadow:0 12px 32px rgba(76,51,31,.2);color:#62452f}
+.customer-history-page .history-calendar-popover[hidden]{display:none}
+.customer-history-page .history-calendar-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.customer-history-page .history-calendar-month{font-size:15px;font-weight:900;color:#765239;letter-spacing:.5px}
+.customer-history-page .history-calendar-nav{display:flex;gap:6px}
+.customer-history-page .history-calendar-nav button{width:32px;height:32px;border:1px solid #dfc9b0;border-radius:9px;background:#f1e2d0;color:#765239;font-size:18px;font-weight:900;cursor:pointer}
+.customer-history-page .history-calendar-weekdays,.customer-history-page .history-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.customer-history-page .history-calendar-weekdays{margin-bottom:6px;color:#a18468;font-size:11px;font-weight:850}
+.customer-history-page .history-calendar-days button{height:34px;border:1px solid transparent;border-radius:9px;background:rgba(255,253,248,.8);color:#684b34;font-size:13px;font-weight:750;cursor:pointer}
+.customer-history-page .history-calendar-days button:hover{background:#ead6bf;border-color:#d4b99a}
+.customer-history-page .history-calendar-days button.is-selected{background:#8f6949;border-color:#8f6949;color:#fffaf3;box-shadow:0 2px 5px rgba(91,62,38,.18)}
+.customer-history-page .history-calendar-days button.is-today:not(.is-selected){border-color:#b98d66;color:#805b3d}
+.customer-history-page .history-calendar-days button.is-empty{visibility:hidden;pointer-events:none}
 .customer-history-page .history-today-btn{min-height:44px;padding:9px 15px;border:1px solid #8f6949;border-radius:11px;background:#8f6949;color:#fffaf3;font-weight:850;white-space:nowrap;cursor:pointer}
 .customer-history-page .history-date-caption{margin:10px 1px 0;color:#987b61;font-size:12px;font-weight:650}
 .customer-history-page .history-date-caption strong{color:#79563c}
@@ -1722,7 +1738,11 @@ async function renderCustomerHistoryPage(){
                     <section class="history-date-panel" aria-label="選擇歷史訂單日期">
                         <div class="history-date-heading"><span class="history-date-icon" aria-hidden="true">▦</span><span>查看哪一天的訂單？</span></div>
                         <div class="history-date-row">
-                            <input id="customer-history-date" class="history-date-input" type="date" aria-label="選擇訂單日期" value="${customerEscape(customerHistorySelectedDate)}" onchange="customerSelectHistoryDate(this.value)">
+                            <div class="history-calendar-wrap">
+                                <input id="customer-history-date" class="history-date-input" type="date" aria-label="選擇訂單日期" value="${customerEscape(customerHistorySelectedDate)}" onchange="customerSelectHistoryDate(this.value)">
+                                <button type="button" id="history-calendar-trigger" class="history-calendar-trigger" aria-label="開啟日期選擇器" aria-expanded="false" onclick="customerToggleHistoryCalendar()"><span id="history-calendar-trigger-label">${customerEscape(customerHistorySelectedDate.replaceAll('-','/'))}</span><span class="calendar-trigger-icon" aria-hidden="true">▦</span></button>
+                                <div id="history-calendar-popover" class="history-calendar-popover" hidden></div>
+                            </div>
                             <button type="button" class="history-today-btn" onclick="customerSelectHistoryToday()">今天</button>
                         </div>
                         <p class="history-date-caption" id="customer-history-date-caption">目前顯示 <strong>今天</strong> 的訂單</p>
@@ -1749,6 +1769,24 @@ async function renderCustomerHistoryPage(){
             }catch(e){console.warn('history realtime',e);}
         }
 
+let customerHistoryCalendarMonth = null;
+function customerToggleHistoryCalendar(){
+            const panel=document.getElementById('history-calendar-popover'),trigger=document.getElementById('history-calendar-trigger');if(!panel||!trigger)return;
+            const opening=panel.hidden;panel.hidden=!opening;trigger.setAttribute('aria-expanded',String(opening));
+            if(opening){const selected=customerHistorySelectedDate||customerHistoryTodayKey();const parts=selected.split('-').map(Number);customerHistoryCalendarMonth=new Date(parts[0],parts[1]-1,1);customerRenderHistoryCalendar();}
+        }
+function customerRenderHistoryCalendar(){
+            const panel=document.getElementById('history-calendar-popover');if(!panel)return;
+            const month=customerHistoryCalendarMonth||new Date();const year=month.getFullYear(),monthIndex=month.getMonth();
+            const firstDay=new Date(year,monthIndex,1).getDay(),daysInMonth=new Date(year,monthIndex+1,0).getDate();
+            const selected=customerHistorySelectedDate,today=customerHistoryTodayKey();
+            const cells=[];for(let i=0;i<firstDay;i++)cells.push('<button type="button" class="is-empty" tabindex="-1" aria-hidden="true"></button>');
+            for(let day=1;day<=daysInMonth;day++){const key=year+'-'+String(monthIndex+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');const classes=[key===selected?'is-selected':'',key===today?'is-today':''].filter(Boolean).join(' ');cells.push(`<button type="button" class="${classes}" aria-label="${year}年${monthIndex+1}月${day}日" ${key===selected?'aria-pressed="true"':''} onclick="customerChooseHistoryCalendarDate('${key}')">${day}</button>`);}
+            panel.innerHTML=`<div class="history-calendar-top"><strong class="history-calendar-month">${year} 年 ${monthIndex+1} 月</strong><div class="history-calendar-nav"><button type="button" aria-label="上個月" onclick="customerShiftHistoryCalendar(-1)">‹</button><button type="button" aria-label="下個月" onclick="customerShiftHistoryCalendar(1)">›</button></div></div><div class="history-calendar-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="history-calendar-days">${cells.join('')}</div>`;
+        }
+function customerShiftHistoryCalendar(offset){if(!customerHistoryCalendarMonth)return;customerHistoryCalendarMonth=new Date(customerHistoryCalendarMonth.getFullYear(),customerHistoryCalendarMonth.getMonth()+offset,1);customerRenderHistoryCalendar();}
+function customerChooseHistoryCalendarDate(value){customerSelectHistoryDate(value);const panel=document.getElementById('history-calendar-popover'),trigger=document.getElementById('history-calendar-trigger');if(panel)panel.hidden=true;if(trigger)trigger.setAttribute('aria-expanded','false');}
+
 function customerHistoryDateKey(value){
             if(!value)return '';
             const date=new Date(value);if(!Number.isFinite(date.getTime()))return '';
@@ -1758,11 +1796,16 @@ function customerHistoryTodayKey(){return new Intl.DateTimeFormat('en-CA',{timeZ
 function customerSelectHistoryDate(value){
             if(!/^\d{4}-\d{2}-\d{2}$/.test(String(value||'')))return;
             customerHistorySelectedDate=value;
+            const input=document.getElementById('customer-history-date');if(input)input.value=value;
+            const label=document.getElementById('history-calendar-trigger-label');if(label)label.textContent=value.replaceAll('-','/');
             lookupCustomerOrders(true,true);
         }
 function customerSelectHistoryToday(){
             customerHistorySelectedDate=customerHistoryTodayKey();
             const input=document.getElementById('customer-history-date');if(input)input.value=customerHistorySelectedDate;
+            const dateTriggerLabel=document.getElementById('history-calendar-trigger-label');if(dateTriggerLabel)dateTriggerLabel.textContent=customerHistorySelectedDate.replaceAll('-','/');
+            const label=document.getElementById('history-calendar-trigger-label');if(label)label.textContent=customerHistorySelectedDate.replaceAll('-','/');
+            const panel=document.getElementById('history-calendar-popover'),trigger=document.getElementById('history-calendar-trigger');if(panel)panel.hidden=true;if(trigger)trigger.setAttribute('aria-expanded','false');
             lookupCustomerOrders(true,true);
         }
 async function lookupCustomerOrders(silent=false,fromCache=false){
