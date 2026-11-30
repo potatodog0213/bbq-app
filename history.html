@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 提前建立必要服務連線；不改變頁面功能或外觀 -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://gyonwgjafukzlmnosykt.supabase.co" crossorigin>
+    <link rel="preconnect" href="https://static.line-scdn.net" crossorigin>
     <script>(function(){const u=new URL(location.href);u.searchParams.delete('customer-history');u.searchParams.delete('customer-order');u.searchParams.set('customer-history','1');history.replaceState(history.state,'',u.pathname+u.search+u.hash);})();</script>
     <script>
       (function(){const p=new URLSearchParams(location.search);if(p.get('customer-order')==='1'||p.get('customer-history')==='1'){document.documentElement.classList.add('customer-public-route');}})();
@@ -3480,6 +3484,20 @@
         let customerLineDisplayName='';
         let customerLinePictureUrl='';
         let customerLiffInitialized=false;
+        let customerLiffSdkPromise=null;
+        function customerLoadLiffSdk(){
+            if(window.liff)return Promise.resolve(window.liff);
+            if(customerLiffSdkPromise)return customerLiffSdkPromise;
+            customerLiffSdkPromise=new Promise((resolve,reject)=>{
+                const script=document.createElement('script');
+                script.src='https://static.line-scdn.net/liff/edge/2/sdk.js';
+                script.async=true;
+                script.onload=()=>window.liff?resolve(window.liff):reject(new Error('LINE 登入元件載入失敗，請重新整理頁面。'));
+                script.onerror=()=>{customerLiffSdkPromise=null;reject(new Error('LINE 登入元件載入失敗，請檢查網路後重新整理頁面。'));};
+                document.head.appendChild(script);
+            });
+            return customerLiffSdkPromise;
+        }
         async function customerEnsureLineLogin(){
             const content=document.getElementById('page-content');
             const liffId='2012747887-A6yww0CQ';
@@ -3495,6 +3513,8 @@
                 return false;
             }
             try{
+                // 先顯示歷史訂單頁面，再按需要載入 LIFF，避免外部 SDK 阻擋整頁初始顯示。
+                await customerLoadLiffSdk();
                 if(!window.liff)throw new Error('LINE 登入元件載入失敗，請重新整理頁面。');
                 if(!customerLiffInitialized){
                     await window.liff.init({liffId});
@@ -6121,7 +6141,7 @@
       });
     </script>
 
-<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script><script src="line-config.js"></script>
+<script src="line-config.js"></script>
 <script>
 window.customerFormatOrderDetailTable = function(items){
  const rows=Array.isArray(items)?items:[],order=['不辣','小辣','中辣','大辣','未指定辣度'],spicy=new Map(),noSpice=[];
