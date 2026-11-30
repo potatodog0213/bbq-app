@@ -1578,6 +1578,18 @@
 .customer-history-page .customer-history-step.current .customer-history-step-circle{background:#35a853;color:white;border-color:#35a853;box-shadow:0 0 0 5px rgba(53,168,83,.16),0 3px 10px rgba(53,168,83,.22)}
 .customer-history-page .customer-history-stepper.is-finished .customer-history-stepper-fill{background:linear-gradient(90deg,#a8d69c,#35a853)}
 .customer-history-page .customer-history-stepper.is-cancelled .customer-history-stepper-fill{background:#b9b9b2}
+/* 歷史訂單日期選擇器：奶茶色系 */
+.customer-history-page .history-date-panel{margin:0 0 14px;padding:16px;border:1px solid #e7d5bf;border-radius:16px;background:linear-gradient(145deg,#fffaf2 0%,#f5e8d7 100%);box-shadow:0 5px 16px rgba(91,62,38,.07)}
+.customer-history-page .history-date-heading{display:flex;align-items:center;gap:9px;margin:0 0 11px;color:#765239;font-size:14px;font-weight:850}
+.customer-history-page .history-date-heading .history-date-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#ead7c0;color:#79563c;font-size:17px}
+.customer-history-page .history-date-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.customer-history-page .history-date-input{flex:1;min-width:155px;box-sizing:border-box;min-height:46px;padding:10px 12px;border:1px solid #d8bea1;border-radius:11px;background:#fffdf9;color:#62452f;font:700 15px inherit;outline:none;accent-color:#98704e}
+.customer-history-page .history-date-input:focus{border-color:#98704e;box-shadow:0 0 0 3px rgba(152,112,78,.15)}
+.customer-history-page .history-today-btn{min-height:44px;padding:9px 15px;border:1px solid #8f6949;border-radius:11px;background:#8f6949;color:#fffaf3;font-weight:850;white-space:nowrap;cursor:pointer}
+.customer-history-page .history-date-caption{margin:10px 1px 0;color:#987b61;font-size:12px;font-weight:650}
+.customer-history-page .history-date-caption strong{color:#79563c}
+@media(max-width:390px){.customer-history-page .history-date-panel{padding:13px}.customer-history-page .history-date-row{gap:7px}.customer-history-page .history-today-btn{padding:9px 12px}}
+
 .customer-history-page .customer-history-stepper.is-cancelled .customer-history-step.active{color:#9a7770}
 .customer-history-page .customer-history-stepper.is-cancelled .customer-history-step.active .customer-history-step-circle{border-color:#c99b91;background:#f8e8e4;color:#9c6258}
 @media(max-width:390px){.customer-history-page .customer-history-stepper{gap:1px;margin-left:0;margin-right:0}.customer-history-page .customer-history-step-circle{width:35px;height:35px;font-size:15px}.customer-history-page .customer-history-stepper-track{top:15px}.customer-history-page .customer-history-step{font-size:10px}}
@@ -1610,6 +1622,7 @@ const CUSTOMER_ORDER_FUNCTION = 'customer-orders';
 let customerHistoryLookupInFlight = false;
 let customerHistoryRefreshTimer = null;
 let customerHistoryOrders = [];
+let customerHistorySelectedDate = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 let customerOrderWatchTimer = null;
 let customerLineAccessToken = '';
 let customerLineDisplayName = '';
@@ -1706,6 +1719,14 @@ async function renderCustomerHistoryPage(){
                             </div>
                         </div>
                     </section>
+                    <section class="history-date-panel" aria-label="選擇歷史訂單日期">
+                        <div class="history-date-heading"><span class="history-date-icon" aria-hidden="true">▦</span><span>查看哪一天的訂單？</span></div>
+                        <div class="history-date-row">
+                            <input id="customer-history-date" class="history-date-input" type="date" aria-label="選擇訂單日期" value="${customerEscape(customerHistorySelectedDate)}" onchange="customerSelectHistoryDate(this.value)">
+                            <button type="button" class="history-today-btn" onclick="customerSelectHistoryToday()">今天</button>
+                        </div>
+                        <p class="history-date-caption" id="customer-history-date-caption">目前顯示 <strong>今天</strong> 的訂單</p>
+                    </section>
                     <section class="customer-order-group">
                         <div id="customer-history-results"><p class="customer-order-muted" style="text-align:center;padding:18px">正在確認 LINE 登入…</p></div>
                     </section>
@@ -1728,30 +1749,53 @@ async function renderCustomerHistoryPage(){
             }catch(e){console.warn('history realtime',e);}
         }
 
-async function lookupCustomerOrders(silent=false){
+function customerHistoryDateKey(value){
+            if(!value)return '';
+            const date=new Date(value);if(!Number.isFinite(date.getTime()))return '';
+            return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
+        }
+function customerHistoryTodayKey(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
+function customerSelectHistoryDate(value){
+            if(!/^\d{4}-\d{2}-\d{2}$/.test(String(value||'')))return;
+            customerHistorySelectedDate=value;
+            lookupCustomerOrders(true,true);
+        }
+function customerSelectHistoryToday(){
+            customerHistorySelectedDate=customerHistoryTodayKey();
+            const input=document.getElementById('customer-history-date');if(input)input.value=customerHistorySelectedDate;
+            lookupCustomerOrders(true,true);
+        }
+async function lookupCustomerOrders(silent=false,fromCache=false){
             if(customerHistoryLookupInFlight||!customerLineAccessToken)return;
             const box=document.getElementById('customer-history-results');
             if(!box)return;
             customerHistoryLookupInFlight=true;
             if(!silent)box.innerHTML='<p class="customer-order-muted" style="text-align:center;padding:18px">正在載入你的訂單…</p>';
             try{
-                const {data,error}=await _supabase.functions.invoke(CUSTOMER_ORDER_FUNCTION,{body:{
-                    action:'list-my-orders',
-                    line_access_token:customerLineAccessToken
-                }});
-                if(error)throw error;
-                if(!data?.ok)throw new Error(data?.error||'查詢失敗');
-                const rows=Array.isArray(data.orders)?data.orders:[];
-                customerHistoryOrders=rows;
-                if(!rows.length){
-                    box.innerHTML='<p class="customer-order-muted" style="text-align:center;padding:22px">目前這個 LINE 帳號還沒有可顯示的訂單。</p>';
-                    return;
+                let rows=customerHistoryOrders;
+                if(!fromCache){
+                    const {data,error}=await _supabase.functions.invoke(CUSTOMER_ORDER_FUNCTION,{body:{
+                        action:'list-my-orders',
+                        line_access_token:customerLineAccessToken
+                    }});
+                    if(error)throw error;
+                    if(!data?.ok)throw new Error(data?.error||'查詢失敗');
+                    rows=Array.isArray(data.orders)?data.orders:[];
+                    customerHistoryOrders=rows;
                 }
                 const statusLabel={new:'等待店家確認',confirmed:'已確認・等待製作',preparing:'製作中',completed:'已完成',cancelled:'已取消'};
                 const timeLabel=value=>value?new Date(value).toLocaleString('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):'尚未完成';
                 rows.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+                const selectedRows=rows.filter(order=>customerHistoryDateKey(order.created_at)===customerHistorySelectedDate);
+                const dateCaption=document.getElementById('customer-history-date-caption');
+                if(dateCaption){const today=customerHistoryTodayKey();dateCaption.innerHTML=customerHistorySelectedDate===today?'目前顯示 <strong>今天</strong> 的訂單':`目前顯示 <strong>${customerEscape(customerHistorySelectedDate.replaceAll('-','/'))}</strong> 的訂單`;}
                 const historyLogoUrl=await customerGetHistoryBrandLogoUrl();const previousProgress=new Map([...box.querySelectorAll('[data-order-progress]')].map(el=>[el.dataset.orderProgress,Number(el.dataset.progress||0)]));
-                const nextHtml=rows.map(o=>{
+                if(!selectedRows.length){
+                    const hasAny=rows.length>0;
+                    box.innerHTML=`<p class="customer-order-muted" style="text-align:center;padding:24px 18px">${hasAny?'這一天沒有訂單紀錄。':'目前沒有可顯示的訂單。'}</p>`;
+                    return;
+                }
+                const nextHtml=selectedRows.map(o=>{
                     const items=Array.isArray(o.items)?o.items:[],itemText=customerFormatOrderDetailTable(items),itemQty=customerOrderItemQuantity(items);
                     const created=o.created_at?new Date(o.created_at).toLocaleString('zh-TW'):'';
                     const pickup=o.pickup_time?new Date(o.pickup_time).toLocaleString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}):'';
