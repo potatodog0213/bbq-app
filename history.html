@@ -1804,7 +1804,7 @@ async function customerOpenOrderEditor(mode,orderId,phone){
             }catch(e){customerOrderAlert(e?.message||'無法載入原訂單餐點');}
         }
 
-async function customerGetHistoryBrandLogoUrl(){if(window.customerHistoryBrandLogoUrl!==undefined)return window.customerHistoryBrandLogoUrl;try{const {data,error}=await _supabase.from('menu_generator_settings').select('settings_json').eq('id','default').maybeSingle();window.customerHistoryBrandLogoUrl=!error?String(data?.settings_json?.customerOrderBrandLogo?.url||''):'';}catch(e){window.customerHistoryBrandLogoUrl='';}return window.customerHistoryBrandLogoUrl;}
+async function customerGetHistoryBrandLogoUrl(){if(window.customerHistoryBrandLogoUrl!==undefined)return window.customerHistoryBrandLogoUrl;try{const {data,error}=await _supabase.from('menu_generator_settings').select('brand_logo_url:settings_json->customerOrderBrandLogo->>url').eq('id','default').maybeSingle();window.customerHistoryBrandLogoUrl=!error?String(data?.brand_logo_url||''):'';}catch(e){window.customerHistoryBrandLogoUrl='';}return window.customerHistoryBrandLogoUrl;}
 
 function customerWatchOrder(orderId,statusToken){
             if(customerOrderWatchTimer)clearInterval(customerOrderWatchTimer);
