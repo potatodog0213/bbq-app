@@ -361,11 +361,31 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
   .product .pname{font-size:20px !important}
   .product .pprice{font-size:23px !important}
 }
+
+/* ===== 新增：POS 背景顏色選擇器（獨立功能） ===== */
+.pos-bg-open-btn{white-space:nowrap;border:1px solid var(--line);background:#fffaf4;color:#5c432e;border-radius:12px;padding:11px 14px;font-weight:900;cursor:pointer}
+.pos-bg-open-btn:hover{background:#f8eddb}
+.pos-bg-overlay{display:none;position:fixed;inset:0;z-index:1300;align-items:center;justify-content:center;padding:18px;background:#241b14a6;backdrop-filter:blur(4px)}
+.pos-bg-overlay.show{display:flex}
+.pos-bg-dialog{width:min(390px,100%);padding:22px;background:#fffaf2;border:1px solid #e7d5bd;border-radius:18px;box-shadow:0 20px 60px #160e0870;color:#392d23}
+.pos-bg-dialog h3{margin:0 0 7px;font-size:19px}
+.pos-bg-dialog p{margin:0 0 16px;color:#897866;font-size:13px;line-height:1.6}
+.pos-bg-picker-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #e8d8c4;border-radius:12px;background:#fff}
+.pos-bg-picker-row input[type=color]{width:58px;height:48px;padding:3px;border:1px solid #e8d8c4;border-radius:9px;background:#fff;cursor:pointer}
+.pos-bg-preview{height:48px;flex:1;border:1px solid #e8d8c4;border-radius:9px;background:#f6f3ee}
+.pos-bg-presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:13px}
+.pos-bg-preset{height:38px;border:2px solid #e8d8c4;border-radius:9px;cursor:pointer}
+.pos-bg-preset:focus{outline:3px solid #c9a882;outline-offset:2px}
+.pos-bg-actions{display:flex;gap:9px;margin-top:18px}
+.pos-bg-actions button{flex:1;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:900;cursor:pointer}
+.pos-bg-cancel{background:#f1e4d2;color:#5c432e}
+.pos-bg-save{background:#5c432e;color:#fff}
+@media(max-width:560px){.pos-bg-open-btn{padding:9px 8px;font-size:12px}.pos-bg-dialog{padding:18px}}
 </style></head><body>
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
 <div id="app" class="app" style="display:none">
 <aside class="sidebar"><div class="brand">馬鈴吉碳烤</div><button class="nav active" data-icon="🧾" onclick="showView('cashier',this)">收銀台</button><button class="nav" data-icon="📋" onclick="showView('orders',this)">今日訂單</button><div class="side-foot">POS 系統・即時同步</div></aside>
-<main><div class="top"><div class="top-left"><h1 id="page-title">收銀台</h1><span class="pill" id="today-label"></span></div><div class="top-right channels"><button class="channel active" data-channel="onsite" onclick="setChannel('onsite')">現場</button><button class="channel" data-channel="ubereats" onclick="setChannel('ubereats')">UberEats</button><button class="channel" data-channel="foodpanda" onclick="setChannel('foodpanda')">foodpanda</button></div></div>
+<main><div class="top"><div class="top-left"><h1 id="page-title">收銀台</h1><span class="pill" id="today-label"></span></div><div class="top-right channels"><button type="button" class="pos-bg-open-btn" onclick="openPosBgPicker()">🎨 背景顏色</button><button class="channel active" data-channel="onsite" onclick="setChannel('onsite')">現場</button><button class="channel" data-channel="ubereats" onclick="setChannel('ubereats')">UberEats</button><button class="channel" data-channel="foodpanda" onclick="setChannel('foodpanda')">foodpanda</button></div></div>
 <section id="cashier">
 <div class="layout"><section class="panel product-panel"><div class="quick-options"><div class="quick-group spice-group"><strong>辣度</strong><div class="quick-buttons" id="quick-spice"></div></div><div class="quick-group"><strong>醬料</strong><div class="quick-buttons" id="quick-sauce"></div></div><div class="quick-group"><strong>胡椒</strong><div class="quick-buttons" id="quick-pepper"></div></div></div><div class="category" id="categories"></div><div class="products" id="products"><div class="empty">載入品項中…</div></div></section>
 <aside class="panel cart-panel"><div class="cart-head"><h2>目前點餐</h2><div style="display:flex;align-items:center;gap:8px"><button type="button" class="pos-fs-btn" id="pos-fs-btn" onclick="togglePosFullscreen()">⛶ 全螢幕</button><span id="cart-channel" class="pill">現場</span></div></div><div class="cart-table-head"><span>商品名稱</span><span>價格</span><span>數量</span><span>小計</span></div><div id="cart" class="cart-scroll"></div><div class="cart-footer"><div id="cart-selected-actions" class="cart-selected-actions"></div><div class="cart-qty-total"><span>商品總數量</span><span id="cart-quantity">0</span></div><div class="sum"><span>訂單總金額</span><span id="total">$0</span></div><button id="submit" class="submit" onclick="submitOrder()">送出訂單</button></div></aside></div>
@@ -373,6 +393,7 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 <section id="orders" class="orders"><div class="order-summary" id="summary"></div><div class="order-tabs"><button onclick="filterOrders('all')">全部</button><button onclick="filterOrders('onsite')">現場</button><button onclick="filterOrders('ubereats')">UberEats</button><button onclick="filterOrders('foodpanda')">foodpanda</button></div><div class="order-query"><label>查詢日期</label><button type="button" class="date-trigger" id="date-trigger" onclick="toggleDatePicker(event)" aria-haspopup="dialog" aria-expanded="false"><span class="date-icon">▦</span><span class="date-text" id="date-trigger-text"></span></button><button class="query-btn" type="button" onclick="applyOrderDate()">查詢訂單</button><button class="today-btn" type="button" onclick="backToToday()">回到今天</button><span class="query-date-label" id="query-date-label"></span><div class="date-picker" id="date-picker" role="dialog" aria-label="選擇日期" onclick="event.stopPropagation()"><div class="dp-header"><button type="button" class="dp-nav" onclick="changePickerMonth(-1)" aria-label="上個月">‹</button><div class="dp-title" id="dp-title"></div><button type="button" class="dp-nav" onclick="changePickerMonth(1)" aria-label="下個月">›</button></div><div class="dp-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="dp-days" id="dp-days"></div><div class="dp-footer"><button type="button" class="dp-today-btn" onclick="pickToday()">今天</button><button type="button" class="dp-confirm-btn" onclick="confirmPickerDate()">確認查詢</button></div></div></div><div id="today-orders" class="order-list"></div></section>
 </main></div>
 <div id="edit-overlay" class="edit-overlay" onclick="if(event.target===this)closeEditOrder()"><div class="edit-dialog"><h3 id="edit-title">修改訂單</h3><div id="edit-body"></div><div class="edit-actions"><button type="button" class="edit-cancel" onclick="closeEditOrder()">取消</button><button type="button" class="edit-save" onclick="saveEditOrder()">儲存修改</button></div></div></div>
+<div id="pos-bg-overlay" class="pos-bg-overlay" role="dialog" aria-modal="true" aria-labelledby="pos-bg-title" onclick="if(event.target===this)closePosBgPicker()"><div class="pos-bg-dialog"><h3 id="pos-bg-title">🎨 調整 POS 背景顏色</h3><p>選擇喜歡的顏色，按下保存後套用；其他面板與按鈕顏色不會改變。</p><div class="pos-bg-picker-row"><input id="pos-bg-color-input" type="color" value="#f6f3ee" aria-label="選擇背景顏色"><div id="pos-bg-preview" class="pos-bg-preview" aria-label="背景顏色預覽"></div></div><div class="pos-bg-presets" aria-label="奶茶色系快速選擇"><button type="button" class="pos-bg-preset" style="background:#f6f3ee" data-color="#f6f3ee" aria-label="原始淺灰米色" title="原始淺灰米色"></button><button type="button" class="pos-bg-preset" style="background:#f8eddb" data-color="#f8eddb" aria-label="奶茶米色" title="奶茶米色"></button><button type="button" class="pos-bg-preset" style="background:#efe0ca" data-color="#efe0ca" aria-label="燕麥奶茶" title="燕麥奶茶"></button><button type="button" class="pos-bg-preset" style="background:#e8d4bb" data-color="#e8d4bb" aria-label="焦糖奶茶" title="焦糖奶茶"></button><button type="button" class="pos-bg-preset" style="background:#fff7eb" data-color="#fff7eb" aria-label="奶油白" title="奶油白"></button></div><div class="pos-bg-actions"><button type="button" class="pos-bg-cancel" onclick="closePosBgPicker()">取消</button><button type="button" class="pos-bg-save" onclick="savePosBgColor()">保存</button></div></div></div>
 <div id="success-overlay" class="success-overlay" role="dialog" aria-modal="true" aria-labelledby="success-title" onclick="if(event.target===this)closeSuccess()"><div class="success-dialog"><div class="success-icon" aria-hidden="true">✓</div><h2 id="success-title">訂單送出成功！</h2><p>餐點已送至廚房，請繼續為下一位客人點餐。</p><button type="button" onclick="closeSuccess()">繼續點餐</button></div></div>
 <script>
 
@@ -786,6 +807,43 @@ async function saveEditOrder(){
 }
 
 function subscribe(){if(realtime)sb.removeChannel(realtime);realtime=sb.channel('pos-orders-live').on('postgres_changes',{event:'*',schema:'public',table:'pos_orders'},()=>loadOrders()).subscribe()}
+// ===== 新增：POS 背景顏色選擇（僅控制 body 背景，不介入原有功能） =====
+const POS_BG_STORAGE_KEY='malinji_pos_background_color_v1';
+function getValidPosBgColor(value){return /^#[0-9a-fA-F]{6}$/.test(String(value||''))?String(value):'#f6f3ee'}
+function applySavedPosBgColor(){
+  let saved='#f6f3ee';
+  try{saved=getValidPosBgColor(localStorage.getItem(POS_BG_STORAGE_KEY));}catch(e){}
+  document.body.style.backgroundColor=saved;
+}
+function openPosBgPicker(){
+  const overlay=document.getElementById('pos-bg-overlay');
+  const input=document.getElementById('pos-bg-color-input');
+  const preview=document.getElementById('pos-bg-preview');
+  const current=getComputedStyle(document.body).backgroundColor;
+  let saved='#f6f3ee';
+  try{saved=getValidPosBgColor(localStorage.getItem(POS_BG_STORAGE_KEY));}catch(e){}
+  input.value=saved;
+  preview.style.backgroundColor=saved;
+  overlay.classList.add('show');
+}
+function closePosBgPicker(){document.getElementById('pos-bg-overlay').classList.remove('show')}
+function savePosBgColor(){
+  const color=getValidPosBgColor(document.getElementById('pos-bg-color-input').value);
+  document.body.style.backgroundColor=color;
+  try{localStorage.setItem(POS_BG_STORAGE_KEY,color);}catch(e){console.warn('[POS背景顏色] 無法保存至本機',e);}
+  closePosBgPicker();
+}
+(function initPosBgPicker(){
+  applySavedPosBgColor();
+  const input=document.getElementById('pos-bg-color-input');
+  const preview=document.getElementById('pos-bg-preview');
+  input.addEventListener('input',()=>{preview.style.backgroundColor=getValidPosBgColor(input.value)});
+  document.querySelectorAll('.pos-bg-preset').forEach(button=>button.addEventListener('click',()=>{
+    input.value=getValidPosBgColor(button.dataset.color);
+    preview.style.backgroundColor=input.value;
+  }));
+})();
+
 boot().catch(e=>{console.error(e);showLogin('載入失敗：'+e.message)});
 </script></body></html>
 
