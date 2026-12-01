@@ -384,6 +384,26 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 .color-wheel-cancel{background:#f1e4d2;color:#5c432e}
 .color-wheel-save{background:#5c432e;color:#fff}
 @media(max-width:560px){.interface-setting-row{align-items:flex-start;flex-direction:column}.interface-setting-row button{width:100%}.color-wheel-dialog{padding:18px 14px}}
+
+/* ===== 清空目前點餐：專屬確認視窗 ===== */
+.clear-cart-overlay{position:fixed;inset:0;z-index:1800;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(35,25,18,.62);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.clear-cart-overlay.show{display:flex}
+.clear-cart-dialog{position:relative;width:min(430px,100%);padding:30px 28px 24px;text-align:center;background:linear-gradient(155deg,#fffdf9 0%,#fff7ed 100%);color:#392d23;border:1px solid #ead8c4;border-radius:24px;box-shadow:0 28px 90px rgba(22,14,8,.34);animation:clear-cart-pop .2s ease-out}
+.clear-cart-icon{width:68px;height:68px;margin:0 auto 17px;display:grid;place-items:center;border-radius:21px;background:linear-gradient(145deg,#fff0ed,#f9dcd6);color:#b84b3f;font-size:31px;box-shadow:inset 0 1px 0 #fff,0 7px 18px rgba(184,75,63,.12)}
+.clear-cart-dialog h2{margin:0 0 9px;font-size:23px;font-weight:950;letter-spacing:.02em;color:#493727}
+.clear-cart-dialog p{margin:0 auto 19px;max-width:320px;color:#897866;font-size:14px;font-weight:700;line-height:1.75}
+.clear-cart-warning{display:flex;align-items:center;gap:9px;margin:0 0 22px;padding:11px 13px;text-align:left;border:1px solid #f0d6ce;border-radius:12px;background:#fff5f2;color:#9b5147;font-size:12px;font-weight:850;line-height:1.5}
+.clear-cart-warning span{font-size:17px;flex:0 0 auto}
+.clear-cart-actions{display:flex;gap:10px}
+.clear-cart-actions button{flex:1;min-height:48px;border:0;border-radius:12px;font:inherit;font-size:14px;font-weight:950;cursor:pointer;transition:transform .15s,filter .15s,box-shadow .15s}
+.clear-cart-cancel{background:#f1e7da;color:#654d39;border:1px solid #e5d5c1!important}
+.clear-cart-confirm{background:linear-gradient(135deg,#c85b50,#a93630);color:#fff;box-shadow:0 6px 15px rgba(169,54,48,.22)}
+.clear-cart-actions button:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.clear-cart-confirm:hover{box-shadow:0 8px 19px rgba(169,54,48,.3)}
+.clear-cart-actions button:focus-visible{outline:3px solid #c9a882;outline-offset:3px}
+@keyframes clear-cart-pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){.clear-cart-dialog{padding:26px 20px 20px;border-radius:21px}.clear-cart-dialog h2{font-size:21px}.clear-cart-actions button{min-height:46px}}
+
 </style></head><body>
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
 <div id="app" class="app" style="display:none">
@@ -398,6 +418,8 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 </main></div>
 <div id="background-color-overlay" class="color-wheel-overlay" onclick="if(event.target===this)closeBackgroundColorPicker()"><div class="color-wheel-dialog" role="dialog" aria-modal="true" aria-labelledby="color-wheel-title"><h2 id="color-wheel-title">背景顏色</h2><p>按住圓形調色盤並滑動，選擇想要的背景顏色</p><div class="color-wheel-canvas-wrap"><canvas id="background-color-wheel" class="wheel" width="368" height="368"></canvas></div><div class="color-wheel-preview"><span id="background-color-swatch" class="color-wheel-swatch"></span><span id="background-color-hex">#F6F3EE</span></div><div class="color-wheel-actions"><button type="button" class="color-wheel-cancel" onclick="closeBackgroundColorPicker()">取消</button><button type="button" class="color-wheel-save" onclick="saveBackgroundColor()">保存</button></div></div></div>
 <div id="edit-overlay" class="edit-overlay" onclick="if(event.target===this)closeEditOrder()"><div class="edit-dialog"><h3 id="edit-title">修改訂單</h3><div id="edit-body"></div><div class="edit-actions"><button type="button" class="edit-cancel" onclick="closeEditOrder()">取消</button><button type="button" class="edit-save" onclick="saveEditOrder()">儲存修改</button></div></div></div>
+
+<div id="clear-cart-overlay" class="clear-cart-overlay" role="dialog" aria-modal="true" aria-labelledby="clear-cart-title" aria-describedby="clear-cart-description" onclick="if(event.target===this)closeClearCartDialog()"><div class="clear-cart-dialog"><div class="clear-cart-icon" aria-hidden="true">⌫</div><h2 id="clear-cart-title">要清空目前點餐嗎？</h2><p id="clear-cart-description">確認後，購物車內目前選取的所有餐點與贈品都會移除。</p><div class="clear-cart-warning"><span aria-hidden="true">⚠</span><span>此操作無法復原，請確認是否要刪除全部品項。</span></div><div class="clear-cart-actions"><button type="button" class="clear-cart-cancel" onclick="closeClearCartDialog()">再想一下</button><button type="button" class="clear-cart-confirm" onclick="confirmClearCart()">確定全部刪除</button></div></div></div>
 <div id="success-overlay" class="success-overlay" role="dialog" aria-modal="true" aria-labelledby="success-title" onclick="if(event.target===this)closeSuccess()"><div class="success-dialog"><div class="success-icon" aria-hidden="true">✓</div><h2 id="success-title">訂單送出成功！</h2><p>餐點已送至廚房，請繼續為下一位客人點餐。</p><button type="button" onclick="closeSuccess()">繼續點餐</button></div></div>
 <script>
 
@@ -475,7 +497,10 @@ function renderProducts(){
 function addItem(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;const price=priceFor(p);if(price===null){alert('抽成率為 100%，無法計算打平售價');return}const productId=String(p.id),options={...quickOptions},key=[productId,options.spice_level||'',options.sauce_level||'',options.pepper_level||''].join('|');cart[key]??={product_id:p.id,name:productDisplayName(p),quantity:0,unit_price:price,image_url:(typeof images[productId]==='string'?images[productId]:images[productId]?.url)||'',category:productCategory(p),...options};cart[key].quantity++;cart[key].unit_price=price;selectedCartKey=key;renderCart();requestAnimationFrame(()=>{const cartView=document.getElementById('cart');if(cartView)cartView.scrollTo({top:cartView.scrollHeight,behavior:'smooth'});})}
 function adjust(id,delta){if(!cart[id])return;cart[id].quantity+=delta;if(cart[id].quantity<=0){delete cart[id];if(selectedCartKey===id)selectedCartKey=null}renderCart()}
 function removeItem(id){if(!cart[id])return;delete cart[id];if(selectedCartKey===id)selectedCartKey=null;renderCart()}
-function clearCart(){if(!Object.keys(cart).length&&!Object.keys(giftQty).length)return;if(!confirm('確定要刪除目前點餐的全部餐點嗎？'))return;cart={};giftQty={};selectedCartKey=null;renderCart()}
+function clearCart(){if(!Object.keys(cart).length&&!Object.keys(giftQty).length)return;openClearCartDialog()}
+function openClearCartDialog(){const overlay=document.getElementById('clear-cart-overlay');if(!overlay)return;overlay.classList.add('show');document.body.style.overflow='hidden';const cancel=overlay.querySelector('.clear-cart-cancel');if(cancel)cancel.focus()}
+function closeClearCartDialog(){const overlay=document.getElementById('clear-cart-overlay');if(!overlay)return;overlay.classList.remove('show');document.body.style.overflow=''}
+function confirmClearCart(){cart={};giftQty={};selectedCartKey=null;renderCart();closeClearCartDialog()}
 function paidTotal(){return Object.values(cart).reduce((sum,i)=>sum+i.quantity*i.unit_price,0)}
 function giftLimit(){return Math.floor(paidTotal()/400)}
 function selectedGiftCount(){return Object.values(giftQty).reduce((sum,n)=>sum+(Number(n)||0),0)}
