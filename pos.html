@@ -362,38 +362,42 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
   .product .pprice{font-size:23px !important}
 }
 
-/* ===== 新增：POS 背景顏色選擇器（獨立功能） ===== */
-.pos-bg-open-btn{white-space:nowrap;border:1px solid var(--line);background:#fffaf4;color:#5c432e;border-radius:12px;padding:11px 14px;font-weight:900;cursor:pointer}
-.pos-bg-open-btn:hover{background:#f8eddb}
-.pos-bg-overlay{display:none;position:fixed;inset:0;z-index:1300;align-items:center;justify-content:center;padding:18px;background:#241b14a6;backdrop-filter:blur(4px)}
-.pos-bg-overlay.show{display:flex}
-.pos-bg-dialog{width:min(390px,100%);padding:22px;background:#fffaf2;border:1px solid #e7d5bd;border-radius:18px;box-shadow:0 20px 60px #160e0870;color:#392d23}
-.pos-bg-dialog h3{margin:0 0 7px;font-size:19px}
-.pos-bg-dialog p{margin:0 0 16px;color:#897866;font-size:13px;line-height:1.6}
-.pos-bg-picker-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #e8d8c4;border-radius:12px;background:#fff}
-.pos-bg-picker-row input[type=color]{width:58px;height:48px;padding:3px;border:1px solid #e8d8c4;border-radius:9px;background:#fff;cursor:pointer}
-.pos-bg-preview{height:48px;flex:1;border:1px solid #e8d8c4;border-radius:9px;background:#f6f3ee}
-.pos-bg-presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:13px}
-.pos-bg-preset{height:38px;border:2px solid #e8d8c4;border-radius:9px;cursor:pointer}
-.pos-bg-preset:focus{outline:3px solid #c9a882;outline-offset:2px}
-.pos-bg-actions{display:flex;gap:9px;margin-top:18px}
-.pos-bg-actions button{flex:1;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:900;cursor:pointer}
-.pos-bg-cancel{background:#f1e4d2;color:#5c432e}
-.pos-bg-save{background:#5c432e;color:#fff}
-@media(max-width:560px){.pos-bg-open-btn{padding:9px 8px;font-size:12px}.pos-bg-dialog{padding:18px}}
+/* 介面設定與圓形背景調色盤 */
+.interface-settings{display:none;max-width:900px}
+.interface-settings-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 5px 18px #4c32100a}
+.interface-settings-card h2{margin:0 0 8px;font-size:20px}
+.interface-settings-card p{margin:0;color:var(--muted);line-height:1.7}
+.interface-setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:13px;background:#fffaf4}
+.interface-setting-row strong{display:block;margin-bottom:5px}
+.interface-setting-row button{border:0;border-radius:10px;padding:11px 17px;background:#5c432e;color:#fff;font:inherit;font-weight:900;white-space:nowrap;cursor:pointer}
+.color-wheel-overlay{position:fixed;inset:0;z-index:1500;display:none;align-items:center;justify-content:center;padding:16px;background:#241b14a6;backdrop-filter:blur(5px)}
+.color-wheel-overlay.show{display:flex}
+.color-wheel-dialog{width:min(480px,100%);max-height:94vh;overflow:auto;padding:22px;background:#fffaf2;border:1px solid #e7d5bd;border-radius:20px;box-shadow:0 24px 80px #160e0870;text-align:center}
+.color-wheel-dialog h2{margin:0 0 7px;font-size:21px}
+.color-wheel-dialog p{margin:0 0 14px;color:var(--muted);font-size:13px}
+.color-wheel-canvas-wrap{width:min(368px,78vw);aspect-ratio:1;margin:0 auto;touch-action:none;cursor:crosshair}
+.color-wheel-canvas-wrap canvas{display:block;width:100%;height:100%;touch-action:none}
+.color-wheel-preview{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 18px;font-weight:900}
+.color-wheel-swatch{width:34px;height:34px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #d8c7b4}
+.color-wheel-actions{display:flex;gap:10px}
+.color-wheel-actions button{flex:1;border:0;border-radius:11px;padding:12px;font:inherit;font-weight:900;cursor:pointer}
+.color-wheel-cancel{background:#f1e4d2;color:#5c432e}
+.color-wheel-save{background:#5c432e;color:#fff}
+@media(max-width:560px){.interface-setting-row{align-items:flex-start;flex-direction:column}.interface-setting-row button{width:100%}.color-wheel-dialog{padding:18px 14px}}
 </style></head><body>
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
 <div id="app" class="app" style="display:none">
-<aside class="sidebar"><div class="brand">馬鈴吉碳烤</div><button class="nav active" data-icon="🧾" onclick="showView('cashier',this)">收銀台</button><button class="nav" data-icon="📋" onclick="showView('orders',this)">今日訂單</button><div class="side-foot">POS 系統・即時同步</div></aside>
-<main><div class="top"><div class="top-left"><h1 id="page-title">收銀台</h1><span class="pill" id="today-label"></span></div><div class="top-right channels"><button type="button" class="pos-bg-open-btn" onclick="openPosBgPicker()">🎨 背景顏色</button><button class="channel active" data-channel="onsite" onclick="setChannel('onsite')">現場</button><button class="channel" data-channel="ubereats" onclick="setChannel('ubereats')">UberEats</button><button class="channel" data-channel="foodpanda" onclick="setChannel('foodpanda')">foodpanda</button></div></div>
+<aside class="sidebar"><div class="brand">馬鈴吉碳烤</div><button class="nav active" data-icon="🧾" onclick="showView('cashier',this)">收銀台</button><button class="nav" data-icon="📋" onclick="showView('orders',this)">今日訂單</button><button class="nav" data-icon="⚙️" onclick="showView('interface-settings',this)">介面設定</button><div class="side-foot">POS 系統・即時同步</div></aside>
+<main><div class="top"><div class="top-left"><h1 id="page-title">收銀台</h1><span class="pill" id="today-label"></span></div><div class="top-right channels"><button class="channel active" data-channel="onsite" onclick="setChannel('onsite')">現場</button><button class="channel" data-channel="ubereats" onclick="setChannel('ubereats')">UberEats</button><button class="channel" data-channel="foodpanda" onclick="setChannel('foodpanda')">foodpanda</button></div></div>
 <section id="cashier">
 <div class="layout"><section class="panel product-panel"><div class="quick-options"><div class="quick-group spice-group"><strong>辣度</strong><div class="quick-buttons" id="quick-spice"></div></div><div class="quick-group"><strong>醬料</strong><div class="quick-buttons" id="quick-sauce"></div></div><div class="quick-group"><strong>胡椒</strong><div class="quick-buttons" id="quick-pepper"></div></div></div><div class="category" id="categories"></div><div class="products" id="products"><div class="empty">載入品項中…</div></div></section>
 <aside class="panel cart-panel"><div class="cart-head"><h2>目前點餐</h2><div style="display:flex;align-items:center;gap:8px"><button type="button" class="pos-fs-btn" id="pos-fs-btn" onclick="togglePosFullscreen()">⛶ 全螢幕</button><span id="cart-channel" class="pill">現場</span></div></div><div class="cart-table-head"><span>商品名稱</span><span>價格</span><span>數量</span><span>小計</span></div><div id="cart" class="cart-scroll"></div><div class="cart-footer"><div id="cart-selected-actions" class="cart-selected-actions"></div><div class="cart-qty-total"><span>商品總數量</span><span id="cart-quantity">0</span></div><div class="sum"><span>訂單總金額</span><span id="total">$0</span></div><button id="submit" class="submit" onclick="submitOrder()">送出訂單</button></div></aside></div>
 </section>
 <section id="orders" class="orders"><div class="order-summary" id="summary"></div><div class="order-tabs"><button onclick="filterOrders('all')">全部</button><button onclick="filterOrders('onsite')">現場</button><button onclick="filterOrders('ubereats')">UberEats</button><button onclick="filterOrders('foodpanda')">foodpanda</button></div><div class="order-query"><label>查詢日期</label><button type="button" class="date-trigger" id="date-trigger" onclick="toggleDatePicker(event)" aria-haspopup="dialog" aria-expanded="false"><span class="date-icon">▦</span><span class="date-text" id="date-trigger-text"></span></button><button class="query-btn" type="button" onclick="applyOrderDate()">查詢訂單</button><button class="today-btn" type="button" onclick="backToToday()">回到今天</button><span class="query-date-label" id="query-date-label"></span><div class="date-picker" id="date-picker" role="dialog" aria-label="選擇日期" onclick="event.stopPropagation()"><div class="dp-header"><button type="button" class="dp-nav" onclick="changePickerMonth(-1)" aria-label="上個月">‹</button><div class="dp-title" id="dp-title"></div><button type="button" class="dp-nav" onclick="changePickerMonth(1)" aria-label="下個月">›</button></div><div class="dp-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="dp-days" id="dp-days"></div><div class="dp-footer"><button type="button" class="dp-today-btn" onclick="pickToday()">今天</button><button type="button" class="dp-confirm-btn" onclick="confirmPickerDate()">確認查詢</button></div></div></div><div id="today-orders" class="order-list"></div></section>
+<section id="interface-settings" class="interface-settings"><div class="interface-settings-card"><h2>介面設定</h2><p>調整 POS 操作介面的顯示方式。</p><div class="interface-setting-row"><div><strong>背景設定</strong><p>使用圓形調色盤選擇收銀介面的背景顏色。</p></div><button type="button" onclick="openBackgroundColorPicker()">設定背景顏色</button></div></div></section>
 </main></div>
+<div id="background-color-overlay" class="color-wheel-overlay" onclick="if(event.target===this)closeBackgroundColorPicker()"><div class="color-wheel-dialog" role="dialog" aria-modal="true" aria-labelledby="color-wheel-title"><h2 id="color-wheel-title">背景顏色</h2><p>按住圓形調色盤並滑動，選擇想要的背景顏色</p><div class="color-wheel-canvas-wrap"><canvas id="background-color-wheel" class="wheel" width="368" height="368"></canvas></div><div class="color-wheel-preview"><span id="background-color-swatch" class="color-wheel-swatch"></span><span id="background-color-hex">#F6F3EE</span></div><div class="color-wheel-actions"><button type="button" class="color-wheel-cancel" onclick="closeBackgroundColorPicker()">取消</button><button type="button" class="color-wheel-save" onclick="saveBackgroundColor()">保存</button></div></div></div>
 <div id="edit-overlay" class="edit-overlay" onclick="if(event.target===this)closeEditOrder()"><div class="edit-dialog"><h3 id="edit-title">修改訂單</h3><div id="edit-body"></div><div class="edit-actions"><button type="button" class="edit-cancel" onclick="closeEditOrder()">取消</button><button type="button" class="edit-save" onclick="saveEditOrder()">儲存修改</button></div></div></div>
-<div id="pos-bg-overlay" class="pos-bg-overlay" role="dialog" aria-modal="true" aria-labelledby="pos-bg-title" onclick="if(event.target===this)closePosBgPicker()"><div class="pos-bg-dialog"><h3 id="pos-bg-title">🎨 調整 POS 背景顏色</h3><p>選擇喜歡的顏色，按下保存後套用；其他面板與按鈕顏色不會改變。</p><div class="pos-bg-picker-row"><input id="pos-bg-color-input" type="color" value="#f6f3ee" aria-label="選擇背景顏色"><div id="pos-bg-preview" class="pos-bg-preview" aria-label="背景顏色預覽"></div></div><div class="pos-bg-presets" aria-label="奶茶色系快速選擇"><button type="button" class="pos-bg-preset" style="background:#f6f3ee" data-color="#f6f3ee" aria-label="原始淺灰米色" title="原始淺灰米色"></button><button type="button" class="pos-bg-preset" style="background:#f8eddb" data-color="#f8eddb" aria-label="奶茶米色" title="奶茶米色"></button><button type="button" class="pos-bg-preset" style="background:#efe0ca" data-color="#efe0ca" aria-label="燕麥奶茶" title="燕麥奶茶"></button><button type="button" class="pos-bg-preset" style="background:#e8d4bb" data-color="#e8d4bb" aria-label="焦糖奶茶" title="焦糖奶茶"></button><button type="button" class="pos-bg-preset" style="background:#fff7eb" data-color="#fff7eb" aria-label="奶油白" title="奶油白"></button></div><div class="pos-bg-actions"><button type="button" class="pos-bg-cancel" onclick="closePosBgPicker()">取消</button><button type="button" class="pos-bg-save" onclick="savePosBgColor()">保存</button></div></div></div>
 <div id="success-overlay" class="success-overlay" role="dialog" aria-modal="true" aria-labelledby="success-title" onclick="if(event.target===this)closeSuccess()"><div class="success-dialog"><div class="success-icon" aria-hidden="true">✓</div><h2 id="success-title">訂單送出成功！</h2><p>餐點已送至廚房，請繼續為下一位客人點餐。</p><button type="button" onclick="closeSuccess()">繼續點餐</button></div></div>
 <script>
 
@@ -645,7 +649,7 @@ function renderOrders(){
 }
 function filterOrders(f){orderFilter=f;renderOrders()}
 async function setOrderStatus(id,status){const {error}=await sb.from('pos_orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error){alert('更新失敗：'+error.message);return}await loadOrders()}
-function showView(view,button){document.getElementById('cashier').style.display=view==='cashier'?'block':'none';document.getElementById('orders').style.display=view==='orders'?'block':'none';document.getElementById('page-title').textContent=view==='cashier'?'收銀台':'今日訂單';document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b===button));if(view==='orders')loadOrders()}
+function showView(view,button){document.getElementById('cashier').style.display=view==='cashier'?'block':'none';document.getElementById('orders').style.display=view==='orders'?'block':'none';document.getElementById('interface-settings').style.display=view==='interface-settings'?'block':'none';document.getElementById('page-title').textContent=view==='cashier'?'收銀台':view==='orders'?'今日訂單':'介面設定';document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b===button));if(view==='orders')loadOrders()}
 
 let editingOrderId=null,editingItems=[],editAddCategory='',editAddSpice='不辣',editAddSauce='',editAddPepper='';
 function openEditOrder(id){
@@ -807,43 +811,25 @@ async function saveEditOrder(){
 }
 
 function subscribe(){if(realtime)sb.removeChannel(realtime);realtime=sb.channel('pos-orders-live').on('postgres_changes',{event:'*',schema:'public',table:'pos_orders'},()=>loadOrders()).subscribe()}
-// ===== 新增：POS 背景顏色選擇（僅控制 body 背景，不介入原有功能） =====
-const POS_BG_STORAGE_KEY='malinji_pos_background_color_v1';
-function getValidPosBgColor(value){return /^#[0-9a-fA-F]{6}$/.test(String(value||''))?String(value):'#f6f3ee'}
-function applySavedPosBgColor(){
-  let saved='#f6f3ee';
-  try{saved=getValidPosBgColor(localStorage.getItem(POS_BG_STORAGE_KEY));}catch(e){}
-  document.body.style.backgroundColor=saved;
-}
-function openPosBgPicker(){
-  const overlay=document.getElementById('pos-bg-overlay');
-  const input=document.getElementById('pos-bg-color-input');
-  const preview=document.getElementById('pos-bg-preview');
-  const current=getComputedStyle(document.body).backgroundColor;
-  let saved='#f6f3ee';
-  try{saved=getValidPosBgColor(localStorage.getItem(POS_BG_STORAGE_KEY));}catch(e){}
-  input.value=saved;
-  preview.style.backgroundColor=saved;
-  overlay.classList.add('show');
-}
-function closePosBgPicker(){document.getElementById('pos-bg-overlay').classList.remove('show')}
-function savePosBgColor(){
-  const color=getValidPosBgColor(document.getElementById('pos-bg-color-input').value);
-  document.body.style.backgroundColor=color;
-  try{localStorage.setItem(POS_BG_STORAGE_KEY,color);}catch(e){console.warn('[POS背景顏色] 無法保存至本機',e);}
-  closePosBgPicker();
-}
-(function initPosBgPicker(){
-  applySavedPosBgColor();
-  const input=document.getElementById('pos-bg-color-input');
-  const preview=document.getElementById('pos-bg-preview');
-  input.addEventListener('input',()=>{preview.style.backgroundColor=getValidPosBgColor(input.value)});
-  document.querySelectorAll('.pos-bg-preset').forEach(button=>button.addEventListener('click',()=>{
-    input.value=getValidPosBgColor(button.dataset.color);
-    preview.style.backgroundColor=input.value;
-  }));
-})();
-
 boot().catch(e=>{console.error(e);showLogin('載入失敗：'+e.message)});
+
+
+// 背景顏色設定：獨立於商品、訂單與通路功能
+const POS_BG_COLOR_KEY='malinji_pos_background_color_v1';
+let pendingPosBackgroundColor='#F6F3EE',backgroundWheelPixels=null;
+function normalizeHexColor(value){const m=String(value||'').match(/^#?([0-9a-f]{6})$/i);return m?'#'+m[1].toUpperCase():'#F6F3EE'}
+function applySavedPosBackgroundColor(){try{const saved=localStorage.getItem(POS_BG_COLOR_KEY);if(saved)document.body.style.backgroundColor=normalizeHexColor(saved)}catch(e){}}
+function openBackgroundColorPicker(){const overlay=document.getElementById('background-color-overlay');const canvas=document.getElementById('background-color-wheel');const ctx=canvas.getContext('2d');pendingPosBackgroundColor=normalizeHexColor(getComputedStyle(document.body).backgroundColor.match(/\d+/g)?.slice(0,3).reduce((a,v)=>a+Number(v).toString(16).padStart(2,'0'),'')||'#F6F3EE');drawBackgroundColorWheelBase(ctx,canvas);updateBackgroundColorPreview(pendingPosBackgroundColor);overlay.classList.add('show')}
+function closeBackgroundColorPicker(){document.getElementById('background-color-overlay').classList.remove('show')}
+function drawBackgroundColorWheel(ctx,canvas){const w=canvas.width,c=w/2,r=c-5;ctx.clearRect(0,0,w,w);for(let y=0;y<w;y++){for(let x=0;x<w;x++){const dx=x-c,dy=y-c,d=Math.sqrt(dx*dx+dy*dy);if(d>r)continue;const hue=(Math.atan2(dy,dx)*180/Math.PI+360)%360;const sat=Math.min(1,d/r);ctx.fillStyle=`hsl(${hue} 100% ${100-sat*50}%)`;ctx.fillRect(x,y,1,1)}}ctx.beginPath();ctx.arc(c,c,r,0,Math.PI*2);ctx.strokeStyle='rgba(70,48,30,.22)';ctx.lineWidth=2;ctx.stroke();const current=pendingPosBackgroundColor;placeBackgroundColorMarker(current)}
+function hexToRgb(hex){const h=normalizeHexColor(hex).slice(1);return {r:parseInt(h.slice(0,2),16),g:parseInt(h.slice(2,4),16),b:parseInt(h.slice(4,6),16)}}
+function rgbToHsl(r,g,b){r/=255;g/=255;b/=255;const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0,s=0,l=(max+min)/2;if(d){s=d/(1-Math.abs(2*l-1));switch(max){case r:h=((g-b)/d)%6;break;case g:h=(b-r)/d+2;break;default:h=(r-g)/d+4}h*=60;if(h<0)h+=360}return {h,s,l}}
+function placeBackgroundColorMarker(hex){const canvas=document.getElementById('background-color-wheel');if(!canvas)return;const ctx=canvas.getContext('2d'),c=canvas.width/2,r=c-5,{r:red,g,b}=hexToRgb(hex),hsl=rgbToHsl(red,g,b),angle=hsl.h*Math.PI/180,dist=Math.min(1,hsl.s)*(r);const x=c+Math.cos(angle)*dist,y=c+Math.sin(angle)*dist;ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fillStyle=hex;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);ctx.lineWidth=1.5;ctx.strokeStyle='#493727';ctx.stroke()}
+function updateBackgroundColorPreview(hex){pendingPosBackgroundColor=normalizeHexColor(hex);document.getElementById('background-color-swatch').style.background=pendingPosBackgroundColor;document.getElementById('background-color-hex').textContent=pendingPosBackgroundColor;const canvas=document.getElementById('background-color-wheel');const ctx=canvas.getContext('2d');drawBackgroundColorWheelBase(ctx,canvas);placeBackgroundColorMarker(pendingPosBackgroundColor)}
+function drawBackgroundColorWheelBase(ctx,canvas){const w=canvas.width,c=w/2,r=c-5;if(!backgroundWheelPixels||backgroundWheelPixels.width!==w){const pixels=ctx.createImageData(w,w);for(let y=0;y<w;y++){for(let x=0;x<w;x++){const dx=x-c,dy=y-c,d=Math.sqrt(dx*dx+dy*dy);if(d>r)continue;const hue=(Math.atan2(dy,dx)*180/Math.PI+360)%360,sat=Math.min(1,d/r),a=sat*2-1,l=1-sat*.5,aa=sat*Math.min(l,1-l);const f=n=>{const k=(n+hue/30)%12;return Math.round(255*(l-aa*Math.max(-1,Math.min(k-3,9-k,1))))};const i=(y*w+x)*4;pixels.data[i]=f(0);pixels.data[i+1]=f(8);pixels.data[i+2]=f(4);pixels.data[i+3]=255}}backgroundWheelPixels=pixels}ctx.putImageData(backgroundWheelPixels,0,0);ctx.beginPath();ctx.arc(c,c,r,0,Math.PI*2);ctx.strokeStyle='rgba(70,48,30,.22)';ctx.lineWidth=2;ctx.stroke()}
+function chooseBackgroundColorFromPointer(event){const canvas=document.getElementById('background-color-wheel'),rect=canvas.getBoundingClientRect(),scaleX=canvas.width/rect.width,scaleY=canvas.height/rect.height,c=canvas.width/2,r=c-5;let x=(event.clientX-rect.left)*scaleX,y=(event.clientY-rect.top)*scaleY,dx=x-c,dy=y-c,d=Math.sqrt(dx*dx+dy*dy);if(d>r){dx*=r/d;dy*=r/d;d=r}const hue=(Math.atan2(dy,dx)*180/Math.PI+360)%360,sat=Math.min(1,d/r);const hex=hslToHex(hue,sat,1-sat*.5);updateBackgroundColorPreview(hex)}
+function hslToHex(h,s,l){const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;const color=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*color).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4).toUpperCase()}
+function saveBackgroundColor(){document.body.style.backgroundColor=pendingPosBackgroundColor;try{localStorage.setItem(POS_BG_COLOR_KEY,pendingPosBackgroundColor)}catch(e){}closeBackgroundColorPicker()}
+(function setupBackgroundColorWheel(){const canvas=document.getElementById('background-color-wheel');if(!canvas)return;let dragging=false;canvas.addEventListener('pointerdown',e=>{dragging=true;canvas.setPointerCapture?.(e.pointerId);chooseBackgroundColorFromPointer(e)});canvas.addEventListener('pointermove',e=>{if(dragging)chooseBackgroundColorFromPointer(e)});['pointerup','pointercancel','lostpointercapture'].forEach(type=>canvas.addEventListener(type,()=>{dragging=false}));applySavedPosBackgroundColor()})();
 </script></body></html>
 
