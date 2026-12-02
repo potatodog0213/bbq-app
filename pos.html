@@ -404,10 +404,28 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 @keyframes clear-cart-pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:480px){.clear-cart-dialog{padding:26px 20px 20px;border-radius:21px}.clear-cart-dialog h2{font-size:21px}.clear-cart-actions button{min-height:46px}}
 
+
+/* ===== 開立發票：第一階段本機模擬介面 ===== */
+.invoice-view{display:none;max-width:1100px}
+.invoice-page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:4px 0 18px}
+.invoice-page-head h2{margin:0 0 6px;font-size:22px}.invoice-page-head p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.invoice-demo-tag{flex:0 0 auto;padding:7px 11px;border-radius:999px;background:#fff0d8;color:#8b5b20;font-size:12px;font-weight:950}
+.invoice-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.invoice-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 5px 18px #4c32100a;min-width:0}
+.invoice-card h3{margin:0 0 17px;font-size:17px;color:#493727}
+.invoice-field{margin:0 0 14px}.invoice-field label{display:block;margin-bottom:7px;font-size:13px;font-weight:900;color:#72563f}
+.invoice-field input,.invoice-field select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #dfcfbc;border-radius:10px;background:#fffdf9;color:var(--ink);font:inherit;outline:none}
+.invoice-field input:focus,.invoice-field select:focus{border-color:#a88b6c;box-shadow:0 0 0 3px #e9d7bd80}
+.invoice-amount-input{display:flex;align-items:center;gap:8px;padding-left:12px;border:1px solid #dfcfbc;border-radius:10px;background:#fffdf9}.invoice-amount-input span{font-size:13px;font-weight:900;color:#897866}.invoice-amount-input input{border:0;background:transparent;box-shadow:none!important}
+.invoice-issue-btn{width:100%;min-height:48px;border:0;border-radius:11px;background:#5c432e;color:#fff;font:inherit;font-weight:950;cursor:pointer}.invoice-issue-btn:hover{background:#493522}
+.invoice-safety-note{margin:12px 0 0;color:#9b6b45;font-size:12px;line-height:1.7}
+.invoice-preview-card{background:#fffaf2}.invoice-preview-top{display:flex;justify-content:space-between;align-items:center}.invoice-preview-top h3{margin-bottom:14px}.invoice-preview-top span{font-size:10px;letter-spacing:.15em;font-weight:950;color:#a88b6c}
+.invoice-paper{max-width:390px;margin:0 auto;padding:22px 20px;background:#fff;border:1px dashed #d8c6ae;border-radius:5px;box-shadow:0 5px 18px #392d2310}.invoice-paper-brand{text-align:center;font-size:18px;font-weight:950;letter-spacing:.08em}.invoice-paper-title{text-align:center;margin:6px 0 20px;color:#897866;font-size:12px;font-weight:800}.invoice-paper-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #f0e8de;font-size:13px}.invoice-paper-row span{color:#897866}.invoice-paper-row strong{text-align:right;overflow-wrap:anywhere}.invoice-paper-total{display:flex;justify-content:space-between;align-items:center;padding:16px 0;margin-top:4px;border-bottom:2px solid #5c432e;font-weight:950}.invoice-paper-total strong{font-size:22px;color:#5c432e}.invoice-paper-foot{text-align:center;margin-top:16px;color:#b34d3e;font-size:11px;font-weight:850}.invoice-result{margin-top:14px;padding:12px 14px;border-radius:11px;background:#f4eadb;color:#705b48;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+@media(max-width:760px){.invoice-layout{grid-template-columns:1fr}.invoice-page-head{align-items:center}.invoice-card{padding:16px}}
 </style></head><body>
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
 <div id="app" class="app" style="display:none">
-<aside class="sidebar"><div class="brand">馬鈴吉碳烤</div><button class="nav active" data-icon="🧾" onclick="showView('cashier',this)">收銀台</button><button class="nav" data-icon="📋" onclick="showView('orders',this)">今日訂單</button><button class="nav" data-icon="⚙️" onclick="showView('interface-settings',this)">介面設定</button><div class="side-foot">POS 系統・即時同步</div></aside>
+<aside class="sidebar"><div class="brand">馬鈴吉碳烤</div><button class="nav active" data-icon="🧾" onclick="showView('cashier',this)">收銀台</button><button class="nav" data-icon="📋" onclick="showView('orders',this)">今日訂單</button><button class="nav" data-icon="🧾" onclick="showView('invoices',this)">開立發票</button><button class="nav" data-icon="⚙️" onclick="showView('interface-settings',this)">介面設定</button><div class="side-foot">POS 系統・即時同步</div></aside>
 <main><div class="top"><div class="top-left"><h1 id="page-title">收銀台</h1><span class="pill" id="today-label"></span></div><div class="top-right channels"><button class="channel active" data-channel="onsite" onclick="setChannel('onsite')">現場</button><button class="channel" data-channel="ubereats" onclick="setChannel('ubereats')">UberEats</button><button class="channel" data-channel="foodpanda" onclick="setChannel('foodpanda')">foodpanda</button></div></div>
 <section id="cashier">
 <div class="layout"><section class="panel product-panel"><div class="quick-options"><div class="quick-group spice-group"><strong>辣度</strong><div class="quick-buttons" id="quick-spice"></div></div><div class="quick-group"><strong>醬料</strong><div class="quick-buttons" id="quick-sauce"></div></div><div class="quick-group"><strong>胡椒</strong><div class="quick-buttons" id="quick-pepper"></div></div></div><div class="category" id="categories"></div><div class="products" id="products"><div class="empty">載入品項中…</div></div></section>
@@ -415,6 +433,36 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 </section>
 <section id="orders" class="orders"><div class="order-summary" id="summary"></div><div class="order-tabs"><button onclick="filterOrders('all')">全部</button><button onclick="filterOrders('onsite')">現場</button><button onclick="filterOrders('ubereats')">UberEats</button><button onclick="filterOrders('foodpanda')">foodpanda</button></div><div class="order-query"><label>查詢日期</label><button type="button" class="date-trigger" id="date-trigger" onclick="toggleDatePicker(event)" aria-haspopup="dialog" aria-expanded="false"><span class="date-icon">▦</span><span class="date-text" id="date-trigger-text"></span></button><button class="query-btn" type="button" onclick="applyOrderDate()">查詢訂單</button><button class="today-btn" type="button" onclick="backToToday()">回到今天</button><span class="query-date-label" id="query-date-label"></span><div class="date-picker" id="date-picker" role="dialog" aria-label="選擇日期" onclick="event.stopPropagation()"><div class="dp-header"><button type="button" class="dp-nav" onclick="changePickerMonth(-1)" aria-label="上個月">‹</button><div class="dp-title" id="dp-title"></div><button type="button" class="dp-nav" onclick="changePickerMonth(1)" aria-label="下個月">›</button></div><div class="dp-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="dp-days" id="dp-days"></div><div class="dp-footer"><button type="button" class="dp-today-btn" onclick="pickToday()">今天</button><button type="button" class="dp-confirm-btn" onclick="confirmPickerDate()">確認查詢</button></div></div></div><div id="today-orders" class="order-list"></div></section>
 <section id="interface-settings" class="interface-settings"><div class="interface-settings-card"><h2>介面設定</h2><p>調整 POS 操作介面的顯示方式。</p><div class="interface-setting-row"><div><strong>背景設定</strong><p>使用圓形調色盤選擇收銀介面的背景顏色。</p></div><button type="button" onclick="openBackgroundColorPicker()">設定背景顏色</button></div></div></section>
+<section id="invoices" class="invoice-view">
+  <div class="invoice-page-head"><div><h2>開立發票</h2><p>第一階段測試介面｜目前僅供操作流程預覽，不會開立真正發票。</p></div><span class="invoice-demo-tag">模擬模式</span></div>
+  <div class="invoice-layout">
+    <section class="invoice-card">
+      <h3>發票資料</h3>
+      <div class="invoice-field"><label for="invoice-kind">發票類型</label><select id="invoice-kind" onchange="updateInvoicePreview()"><option value="二聯式">二聯式（個人）</option><option value="三聯式">三聯式（公司／店家）</option></select></div>
+      <div class="invoice-field"><label for="invoice-buyer">買受人名稱（選填）</label><input id="invoice-buyer" type="text" placeholder="例如：王小明" oninput="updateInvoicePreview()"></div>
+      <div class="invoice-field" id="invoice-tax-field" style="display:none"><label for="invoice-tax">統一編號</label><input id="invoice-tax" type="text" inputmode="numeric" maxlength="8" placeholder="請輸入 8 碼統編" oninput="updateInvoicePreview()"></div>
+      <div class="invoice-field"><label for="invoice-item">品名</label><input id="invoice-item" type="text" value="碳烤餐點" oninput="updateInvoicePreview()"></div>
+      <div class="invoice-field"><label for="invoice-amount">含稅總金額</label><div class="invoice-amount-input"><span>NT$</span><input id="invoice-amount" type="number" min="1" step="1" placeholder="請輸入金額" oninput="updateInvoicePreview()"></div></div>
+      <div class="invoice-field"><label for="invoice-carrier">載具（選填）</label><input id="invoice-carrier" type="text" placeholder="例如：手機條碼 / 自然人憑證" oninput="updateInvoicePreview()"></div>
+      <button class="invoice-issue-btn" type="button" onclick="issueDemoInvoice()">模擬開立（不會真的開票）</button>
+      <p class="invoice-safety-note">提醒：目前所有資料只在此頁面暫時預覽，不會送出平台、不會寫入資料庫，也不具備正式發票效力。</p>
+    </section>
+    <section class="invoice-card invoice-preview-card">
+      <div class="invoice-preview-top"><h3>發票預覽</h3><span>PREVIEW</span></div>
+      <div class="invoice-paper" id="invoice-preview">
+        <div class="invoice-paper-brand">馬鈴吉碳烤</div><div class="invoice-paper-title">電子發票（模擬）</div>
+        <div class="invoice-paper-row"><span>類型</span><strong id="preview-kind">二聯式</strong></div>
+        <div class="invoice-paper-row"><span>買受人</span><strong id="preview-buyer">個人</strong></div>
+        <div class="invoice-paper-row"><span>統一編號</span><strong id="preview-tax">—</strong></div>
+        <div class="invoice-paper-row"><span>品名</span><strong id="preview-item">碳烤餐點</strong></div>
+        <div class="invoice-paper-total"><span>總計</span><strong id="preview-amount">NT$ 0</strong></div>
+        <div class="invoice-paper-row"><span>載具</span><strong id="preview-carrier">—</strong></div>
+        <div class="invoice-paper-foot">此為畫面示意，非正式電子發票</div>
+      </div>
+      <div id="invoice-result" class="invoice-result" aria-live="polite">填寫左側資料後，可在此預覽模擬開立結果。</div>
+    </section>
+  </div>
+</section>
 </main></div>
 <div id="background-color-overlay" class="color-wheel-overlay" onclick="if(event.target===this)closeBackgroundColorPicker()"><div class="color-wheel-dialog" role="dialog" aria-modal="true" aria-labelledby="color-wheel-title"><h2 id="color-wheel-title">背景顏色</h2><p>按住圓形調色盤並滑動，選擇想要的背景顏色</p><div class="color-wheel-canvas-wrap"><canvas id="background-color-wheel" class="wheel" width="368" height="368"></canvas></div><div class="color-wheel-preview"><span id="background-color-swatch" class="color-wheel-swatch"></span><span id="background-color-hex">#F6F3EE</span></div><div class="color-wheel-actions"><button type="button" class="color-wheel-cancel" onclick="closeBackgroundColorPicker()">取消</button><button type="button" class="color-wheel-save" onclick="saveBackgroundColor()">保存</button></div></div></div>
 <div id="edit-overlay" class="edit-overlay" onclick="if(event.target===this)closeEditOrder()"><div class="edit-dialog"><h3 id="edit-title">修改訂單</h3><div id="edit-body"></div><div class="edit-actions"><button type="button" class="edit-cancel" onclick="closeEditOrder()">取消</button><button type="button" class="edit-save" onclick="saveEditOrder()">儲存修改</button></div></div></div>
@@ -675,7 +723,7 @@ function renderOrders(){
 }
 function filterOrders(f){orderFilter=f;renderOrders()}
 async function setOrderStatus(id,status){const {error}=await sb.from('pos_orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error){alert('更新失敗：'+error.message);return}await loadOrders()}
-function showView(view,button){document.getElementById('cashier').style.display=view==='cashier'?'block':'none';document.getElementById('orders').style.display=view==='orders'?'block':'none';document.getElementById('interface-settings').style.display=view==='interface-settings'?'block':'none';document.getElementById('page-title').textContent=view==='cashier'?'收銀台':view==='orders'?'今日訂單':'介面設定';document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b===button));if(view==='orders')loadOrders()}
+function showView(view,button){document.getElementById('cashier').style.display=view==='cashier'?'block':'none';document.getElementById('orders').style.display=view==='orders'?'block':'none';document.getElementById('interface-settings').style.display=view==='interface-settings'?'block':'none';document.getElementById('invoices').style.display=view==='invoices'?'block':'none';document.getElementById('page-title').textContent=view==='cashier'?'收銀台':view==='orders'?'今日訂單':view==='invoices'?'開立發票':'介面設定';document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b===button));if(view==='orders')loadOrders();if(view==='invoices')updateInvoicePreview()}
 
 let editingOrderId=null,editingItems=[],editAddCategory='',editAddSpice='不辣',editAddSauce='',editAddPepper='';
 function openEditOrder(id){
@@ -857,5 +905,36 @@ function chooseBackgroundColorFromPointer(event){const canvas=document.getElemen
 function hslToHex(h,s,l){const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;const color=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*color).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4).toUpperCase()}
 function saveBackgroundColor(){document.body.style.backgroundColor=pendingPosBackgroundColor;try{localStorage.setItem(POS_BG_COLOR_KEY,pendingPosBackgroundColor)}catch(e){}closeBackgroundColorPicker()}
 (function setupBackgroundColorWheel(){const canvas=document.getElementById('background-color-wheel');if(!canvas)return;let dragging=false;canvas.addEventListener('pointerdown',e=>{dragging=true;canvas.setPointerCapture?.(e.pointerId);chooseBackgroundColorFromPointer(e)});canvas.addEventListener('pointermove',e=>{if(dragging)chooseBackgroundColorFromPointer(e)});['pointerup','pointercancel','lostpointercapture'].forEach(type=>canvas.addEventListener(type,()=>{dragging=false}));applySavedPosBackgroundColor()})();
+
+
+// ===== 開立發票：第一階段僅做本機模擬，不呼叫 API、不寫入資料庫 =====
+let demoInvoiceSequence=0;
+function updateInvoicePreview(){
+  const kind=document.getElementById('invoice-kind')?.value||'二聯式';
+  const buyer=document.getElementById('invoice-buyer')?.value.trim()||'';
+  const tax=document.getElementById('invoice-tax')?.value.trim()||'';
+  const item=document.getElementById('invoice-item')?.value.trim()||'';
+  const amount=Math.max(0,Number(document.getElementById('invoice-amount')?.value)||0);
+  const carrier=document.getElementById('invoice-carrier')?.value.trim()||'';
+  const taxField=document.getElementById('invoice-tax-field');
+  if(taxField)taxField.style.display=kind==='三聯式'?'block':'none';
+  document.getElementById('preview-kind').textContent=kind;
+  document.getElementById('preview-buyer').textContent=buyer||'個人';
+  document.getElementById('preview-tax').textContent=kind==='三聯式'?(tax||'待填寫'):'—';
+  document.getElementById('preview-item').textContent=item||'—';
+  document.getElementById('preview-amount').textContent='NT$ '+amount.toLocaleString('zh-TW');
+  document.getElementById('preview-carrier').textContent=carrier||'—';
+}
+function issueDemoInvoice(){
+  const kind=document.getElementById('invoice-kind').value;
+  const amount=Number(document.getElementById('invoice-amount').value)||0;
+  const tax=document.getElementById('invoice-tax').value.trim();
+  if(amount<=0){alert('請先輸入大於 0 的發票金額');return;}
+  if(kind==='三聯式'&&!/^\d{8}$/.test(tax)){alert('三聯式發票請輸入 8 碼統一編號（目前僅做格式測試）');return;}
+  demoInvoiceSequence+=1;
+  const now=new Date();
+  const demoNo='DEMO-'+now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'-'+String(demoInvoiceSequence).padStart(3,'0');
+  document.getElementById('invoice-result').innerHTML='<strong>模擬開立完成</strong><br>測試編號：'+demoNo+'<br>金額：NT$ '+amount.toLocaleString('zh-TW')+'<br><span style="color:#b34d3e;font-weight:900">此編號僅供畫面測試，不是政府核發的發票號碼。</span>';
+}
 </script></body></html>
 
