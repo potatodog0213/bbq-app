@@ -453,6 +453,23 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 @media(max-width:850px){.invoice-layout{grid-template-columns:1fr}.invoice-preview{position:static}}
 @media(max-width:560px){.invoice-card{padding:14px}.invoice-form-grid{grid-template-columns:1fr}.invoice-form-grid .full{grid-column:auto}.invoice-type-options{gap:7px}.invoice-type-option{padding:10px}.invoice-intro{padding:14px}.invoice-preview-body{padding:14px}}
 
+
+.invoice-setup-card{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;margin-bottom:16px;border:1px solid #e5d2b9;border-radius:15px;background:#fff}
+.invoice-setup-copy strong{display:block;color:#493727;font-size:15px;margin-bottom:4px}
+.invoice-setup-copy p{margin:0;color:#897866;font-size:12px;line-height:1.6}
+.invoice-setup-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.invoice-local-switch{border:0;border-radius:999px;padding:10px 15px;background:#eee5da;color:#705b48;font:inherit;font-size:12px;font-weight:950;cursor:pointer;min-width:118px}
+.invoice-local-switch.on{background:#e2f2e6;color:#287341}
+.invoice-local-state{font-size:11px;font-weight:900;color:#9a6b35;white-space:nowrap}
+.invoice-mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:15px}
+.invoice-mode-option{display:block;padding:12px;border:1px solid #e4d2bd;border-radius:12px;background:#fffdf9;cursor:pointer}
+.invoice-mode-option.active{border-color:#9c7652;background:#fff7ec;box-shadow:inset 0 0 0 1px #9c7652}
+.invoice-mode-option input{position:absolute;opacity:0;pointer-events:none}
+.invoice-mode-option strong{display:block;font-size:13px;color:#493727;margin-bottom:4px}
+.invoice-mode-option small{display:block;color:#897866;font-size:11px;line-height:1.5}
+.invoice-future-note{padding:12px 14px;margin-top:14px;border:1px dashed #d9c5ab;border-radius:11px;background:#fffaf3;color:#806b56;font-size:12px;line-height:1.65}
+@media(max-width:560px){.invoice-setup-card{align-items:flex-start;flex-direction:column}.invoice-setup-actions{width:100%;justify-content:space-between}.invoice-mode-grid{gap:7px}.invoice-mode-option{padding:10px}}
+
 </style></head><body>
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
 <div id="app" class="app" style="display:none">
@@ -465,28 +482,36 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 <section id="orders" class="orders"><div class="order-summary" id="summary"></div><div class="order-tabs"><button onclick="filterOrders('all')">全部</button><button onclick="filterOrders('onsite')">現場</button><button onclick="filterOrders('ubereats')">UberEats</button><button onclick="filterOrders('foodpanda')">foodpanda</button></div><div class="order-query"><label>查詢日期</label><button type="button" class="date-trigger" id="date-trigger" onclick="toggleDatePicker(event)" aria-haspopup="dialog" aria-expanded="false"><span class="date-icon">▦</span><span class="date-text" id="date-trigger-text"></span></button><button class="query-btn" type="button" onclick="applyOrderDate()">查詢訂單</button><button class="today-btn" type="button" onclick="backToToday()">回到今天</button><span class="query-date-label" id="query-date-label"></span><div class="date-picker" id="date-picker" role="dialog" aria-label="選擇日期" onclick="event.stopPropagation()"><div class="dp-header"><button type="button" class="dp-nav" onclick="changePickerMonth(-1)" aria-label="上個月">‹</button><div class="dp-title" id="dp-title"></div><button type="button" class="dp-nav" onclick="changePickerMonth(1)" aria-label="下個月">›</button></div><div class="dp-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="dp-days" id="dp-days"></div><div class="dp-footer"><button type="button" class="dp-today-btn" onclick="pickToday()">今天</button><button type="button" class="dp-confirm-btn" onclick="confirmPickerDate()">確認查詢</button></div></div></div><div id="today-orders" class="order-list"></div></section>
 <section id="interface-settings" class="interface-settings"><div class="interface-settings-card"><h2>介面設定</h2><p>調整 POS 操作介面的顯示方式。</p><div class="interface-setting-row"><div><strong>背景設定</strong><p>使用圓形調色盤選擇收銀介面的背景顏色。</p></div><button type="button" onclick="openBackgroundColorPicker()">設定背景顏色</button></div></div></section>
 <section id="invoices" class="invoice-view">
-  <div class="invoice-intro"><div class="invoice-intro-icon">🧾</div><div><strong>發票開立作業</strong><p>先選擇一筆已完成的消費資料，再確認發票類型與買受人資訊。現在是介面試作，僅供熟悉流程與預覽，不會真的開立發票、產生發票號碼或傳送財政部。</p></div></div>
+  <div class="invoice-intro"><div class="invoice-intro-icon">🧾</div><div><strong>電子發票功能建置</strong><p>第一階段先完成操作介面與流程準備。現在不會開出正式發票、不會產生正式發票號碼，也不會呼叫財政部或修改 Supabase 資料。</p></div></div>
+  <div class="invoice-setup-card">
+    <div class="invoice-setup-copy"><strong>電子發票功能預備開關</strong><p>這個開關目前只控制本機介面預覽，並非正式開票開關。正式開立仍須等營業人資格、字軌、憑證及系統檢測完成。</p></div>
+    <div class="invoice-setup-actions"><span class="invoice-local-state" id="invoice-local-state">目前關閉</span><button type="button" class="invoice-local-switch" id="invoice-local-switch" onclick="toggleInvoicePreparation()">預備功能：OFF</button></div>
+  </div>
   <div class="invoice-layout">
     <section class="invoice-card">
-      <h2 class="invoice-section-title"><span class="invoice-step">1</span>選擇消費訂單</h2>
-      <label class="invoice-field"><span>要開立發票的訂單</span><select id="invoice-order-select" onchange="renderInvoicePreview()"><option value="">載入訂單中…</option></select></label>
-      <div class="invoice-hint">這裡會帶入 POS「今日訂單」目前查詢日期的訂單資料。選擇訂單後，右側會顯示該筆消費金額與品項。</div>
-      <h2 class="invoice-section-title"><span class="invoice-step">2</span>選擇發票類型</h2>
-      <div class="invoice-type-options">
-        <label class="invoice-type-option active" id="invoice-type-two-card"><input type="radio" name="invoice-type" value="two" checked onchange="setInvoiceType('two')"><strong>二聯式發票</strong><small>一般個人消費使用，不需要填寫統一編號</small></label>
-        <label class="invoice-type-option" id="invoice-type-three-card"><input type="radio" name="invoice-type" value="three" onchange="setInvoiceType('three')"><strong>三聯式發票</strong><small>公司或行號報帳使用，需要填寫統一編號與買受人抬頭</small></label>
+      <h2 class="invoice-section-title"><span class="invoice-step">1</span>選擇消費訂單（介面預覽）</h2>
+      <label class="invoice-field"><span>要預覽的訂單</span><select id="invoice-order-select" onchange="renderInvoicePreview()"><option value="">載入訂單中…</option></select></label>
+      <div class="invoice-hint">這裡只讀取 POS 已有訂單供畫面預覽。現有「送出訂單」是送往廚房，不是收款結帳，因此不會在送單時自動開立發票。</div>
+      <h2 class="invoice-section-title"><span class="invoice-step">2</span>選擇客人發票需求</h2>
+      <div class="invoice-mode-grid">
+        <label class="invoice-mode-option active" id="invoice-mode-personal-card"><input type="radio" name="invoice-mode" value="personal" checked onchange="setInvoiceMode('personal')"><strong>一般個人（二聯式）</strong><small>一般消費，不需填寫統一編號</small></label>
+        <label class="invoice-mode-option" id="invoice-mode-company-card"><input type="radio" name="invoice-mode" value="company" onchange="setInvoiceMode('company')"><strong>公司報帳（三聯式）</strong><small>填寫公司抬頭及 8 碼統一編號</small></label>
+        <label class="invoice-mode-option" id="invoice-mode-carrier-card"><input type="radio" name="invoice-mode" value="carrier" onchange="setInvoiceMode('carrier')"><strong>手機條碼載具</strong><small>將電子發票存入客人的手機條碼</small></label>
+        <label class="invoice-mode-option" id="invoice-mode-donate-card"><input type="radio" name="invoice-mode" value="donate" onchange="setInvoiceMode('donate')"><strong>捐贈發票</strong><small>輸入客人指定的捐贈碼</small></label>
       </div>
-      <h2 class="invoice-section-title"><span class="invoice-step">3</span>填寫買受人資料</h2>
+      <h2 class="invoice-section-title"><span class="invoice-step">3</span>填寫必要資料</h2>
       <div class="invoice-form-grid">
-        <label class="invoice-field full"><span>買受人／公司抬頭</span><input id="invoice-buyer" type="text" placeholder="例如：王小明／○○有限公司" oninput="renderInvoicePreview()"></label>
-        <label class="invoice-field"><span>統一編號（選填）</span><input id="invoice-tax-id" type="text" inputmode="numeric" maxlength="8" disabled placeholder="二聯式不需要填寫" oninput="renderInvoicePreview()"></label>
-        <label class="invoice-field"><span>聯絡備註（選填）</span><input id="invoice-note" type="text" placeholder="例如：公司報帳" oninput="renderInvoicePreview()"></label>
+        <label class="invoice-field full" id="invoice-buyer-field"><span>買受人／公司抬頭</span><input id="invoice-buyer" type="text" placeholder="公司報帳時填寫公司抬頭" oninput="renderInvoicePreview()"></label>
+        <label class="invoice-field full" id="invoice-tax-field"><span>統一編號</span><input id="invoice-tax-id" type="text" inputmode="numeric" maxlength="8" placeholder="請輸入 8 碼統一編號" oninput="renderInvoicePreview()"></label>
+        <label class="invoice-field full" id="invoice-carrier-field" style="display:none"><span>手機條碼載具</span><input id="invoice-carrier" type="text" maxlength="8" placeholder="例如：/ABC1234" oninput="renderInvoicePreview()"></label>
+        <label class="invoice-field full" id="invoice-donate-field" style="display:none"><span>愛心碼／捐贈碼</span><input id="invoice-donate" type="text" inputmode="numeric" placeholder="請輸入客人提供的捐贈碼" oninput="renderInvoicePreview()"></label>
+        <label class="invoice-field full"><span>備註（選填）</span><input id="invoice-note" type="text" placeholder="內部備註，不會傳送至正式發票" oninput="renderInvoicePreview()"></label>
       </div>
-      <div class="invoice-hint">小提醒：一般個人消費通常選二聯式；需要公司報帳時通常選三聯式並填寫統一編號及公司抬頭。正式開立前仍須依實際電子發票服務及規定設定。</div>
+      <div class="invoice-future-note"><strong>未來正式自動開立流程：</strong>應在 POS 真正完成收款後觸發，而不是目前的「送出訂單」。目前版本沒有獨立收款／結帳流程，所以這一階段先不把開票接到送單按鈕，避免廚房收到訂單就誤開發票。</div>
       <div class="invoice-actions"><button type="button" class="invoice-refresh" onclick="refreshInvoiceOrders()">重新載入訂單</button><button type="button" class="invoice-preview-btn" onclick="renderInvoicePreview(true)">更新右側預覽</button></div>
     </section>
     <aside class="invoice-preview">
-      <div class="invoice-preview-head"><strong>發票內容預覽</strong><span>DESIGN PREVIEW</span></div>
+      <div class="invoice-preview-head"><strong>發票內容預覽</strong><span>LOCAL PREVIEW</span></div>
       <div class="invoice-preview-body" id="invoice-preview-body"><div class="invoice-empty">正在準備發票預覽…</div></div>
     </aside>
   </div>
@@ -753,12 +778,18 @@ function filterOrders(f){orderFilter=f;renderOrders()}
 async function setOrderStatus(id,status){const {error}=await sb.from('pos_orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error){alert('更新失敗：'+error.message);return}await loadOrders()}
 function showView(view,button){document.getElementById('cashier').style.display=view==='cashier'?'block':'none';document.getElementById('orders').style.display=view==='orders'?'block':'none';document.getElementById('interface-settings').style.display=view==='interface-settings'?'block':'none';const invoiceView=document.getElementById('invoices');if(invoiceView)invoiceView.style.display=view==='invoices'?'block':'none';const channelBar=document.querySelector('.top-right.channels');if(channelBar)channelBar.style.display=view==='invoices'?'none':'flex';document.getElementById('page-title').textContent=view==='cashier'?'收銀台':view==='orders'?'今日訂單':view==='invoices'?'開立發票':'介面設定';document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b===button));if(view==='orders')loadOrders();if(view==='invoices'){renderInvoiceView();loadOrders().then(renderInvoiceView)}}
 
-// 發票介面試作：只讀取目前已載入的訂單並在本機顯示預覽，不寫入資料庫、不呼叫開票服務。
-let invoiceType='two';
-function setInvoiceType(type){invoiceType=type==='three'?'three':'two';const two=document.getElementById('invoice-type-two-card'),three=document.getElementById('invoice-type-three-card');if(two)two.classList.toggle('active',invoiceType==='two');if(three)three.classList.toggle('active',invoiceType==='three');const tax=document.getElementById('invoice-tax-id');if(tax){tax.placeholder=invoiceType==='three'?'三聯式請填寫 8 碼':'二聯式不需要填寫';tax.disabled=invoiceType==='two';if(invoiceType==='two')tax.value=''}renderInvoicePreview()}
+// 電子發票第一階段：只做本機介面預備與訂單預覽，不寫入資料庫、不呼叫開票服務。
+let invoiceMode='personal';
+const INVOICE_PREP_KEY='malinji_invoice_preparation_ui_v1';
+function invoicePreparationEnabled(){try{return localStorage.getItem(INVOICE_PREP_KEY)==='1'}catch(e){return false}}
+function toggleInvoicePreparation(){const next=!invoicePreparationEnabled();try{localStorage.setItem(INVOICE_PREP_KEY,next?'1':'0')}catch(e){alert('瀏覽器不允許保存本機設定；本次畫面仍可繼續預覽。')}updateInvoicePreparationUI()}
+function updateInvoicePreparationUI(){const on=invoicePreparationEnabled(),btn=document.getElementById('invoice-local-switch'),state=document.getElementById('invoice-local-state');if(btn){btn.textContent=on?'預備功能：ON':'預備功能：OFF';btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',String(on))}if(state)state.textContent=on?'本機預備模式已開啟':'目前關閉'}
+function setInvoiceMode(mode){invoiceMode=['personal','company','carrier','donate'].includes(mode)?mode:'personal';['personal','company','carrier','donate'].forEach(k=>{const card=document.getElementById('invoice-mode-'+k+'-card');if(card)card.classList.toggle('active',invoiceMode===k)});const show=(id,yes)=>{const el=document.getElementById(id);if(el)el.style.display=yes?'':'none'};show('invoice-buyer-field',invoiceMode==='company');show('invoice-tax-field',invoiceMode==='company');show('invoice-carrier-field',invoiceMode==='carrier');show('invoice-donate-field',invoiceMode==='donate');renderInvoicePreview()}
 function renderInvoiceView(){const select=document.getElementById('invoice-order-select');if(!select)return;const previous=select.value;const list=Array.isArray(orders)?orders:[];select.innerHTML='<option value="">請選擇一筆訂單</option>'+list.map(o=>`<option value="${esc(String(o.id))}">#${esc(o.order_no||'—')}｜${new Date(o.created_at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}｜${money(o.total_amount)}</option>`).join('');if(list.some(o=>String(o.id)===previous))select.value=previous;else if(list.length)select.value=String(list[0].id);renderInvoicePreview()}
 function refreshInvoiceOrders(){loadOrders().then(renderInvoiceView)}
-function renderInvoicePreview(showMessage=false){const box=document.getElementById('invoice-preview-body');if(!box)return;const select=document.getElementById('invoice-order-select');const id=select?.value;const order=(Array.isArray(orders)?orders:[]).find(o=>String(o.id)===String(id));if(!order){box.innerHTML='<div class="invoice-empty">目前查詢日期沒有可預覽的訂單。<br>請先到「今日訂單」選擇日期，或確認該日期已有訂單。</div>';return}const items=Array.isArray(order.items)?order.items:[];const rows=items.map(i=>{const qty=Math.max(0,Number(i.quantity)||0),unit=Number(i.unit_price)||0,sub=i.is_gift?0:(Number(i.subtotal)||unit*qty);return `<tr><td>${esc(i.name||i.product_name||'餐點')}${i.is_gift?'（贈品）':''}</td><td>${qty}</td><td>${i.is_gift?'—':money(sub)}</td></tr>`}).join('')||'<tr><td colspan="3">（此訂單沒有品項明細）</td></tr>';const buyer=(document.getElementById('invoice-buyer')?.value||'').trim()||'（尚未填寫）';const tax=invoiceType==='three'?((document.getElementById('invoice-tax-id')?.value||'').trim()||'（尚未填寫）'):'一般消費者';const note=(document.getElementById('invoice-note')?.value||'').trim();const title=invoiceType==='three'?'三聯式統一發票':'二聯式統一發票';box.innerHTML=`<div class="invoice-preview-status">模擬預覽・尚未開立</div><h3 class="invoice-preview-name">${title}</h3><p class="invoice-preview-sub">馬鈴吉碳烤｜此畫面不是正式發票</p><div class="invoice-preview-meta"><div>訂單編號<b>#${esc(order.order_no||'—')}</b></div><div>消費時間<b>${new Date(order.created_at).toLocaleString('zh-TW')}</b></div><div>買受人<b>${esc(buyer)}</b></div><div>${invoiceType==='three'?'統一編號':'買受人類型'}<b>${esc(tax)}</b></div></div><table class="invoice-preview-lines"><thead><tr><th>品項</th><th>數量</th><th>金額</th></tr></thead><tbody>${rows}</tbody></table><div class="invoice-preview-total"><span>消費總額</span><strong>${money(order.total_amount)}</strong></div>${note?`<div class="invoice-preview-note">備註：${esc(note)}</div>`:''}<div class="invoice-preview-note">此為介面設計用的模擬預覽，沒有正式發票號碼、QR Code 或財政部傳輸紀錄。確認流程前不會建立任何發票資料。</div>`;if(showMessage)console.info('發票模擬預覽已更新；未執行實際開立。')}
+function initializeInvoiceModule(){updateInvoicePreparationUI();setInvoiceMode('personal')}
+
+function renderInvoicePreview(showMessage=false){const box=document.getElementById('invoice-preview-body');if(!box)return;const select=document.getElementById('invoice-order-select');const id=select?.value;const order=(Array.isArray(orders)?orders:[]).find(o=>String(o.id)===String(id));if(!order){box.innerHTML='<div class="invoice-empty">目前查詢日期沒有可預覽的訂單。<br>請先到「今日訂單」選擇日期，或確認該日期已有訂單。</div>';return}const items=Array.isArray(order.items)?order.items:[];const rows=items.map(i=>{const qty=Math.max(0,Number(i.quantity)||0),unit=Number(i.unit_price)||0,sub=i.is_gift?0:(Number(i.subtotal)||unit*qty);return `<tr><td>${esc(i.name||i.product_name||'餐點')}${i.is_gift?'（贈品）':''}</td><td>${qty}</td><td>${i.is_gift?'—':money(sub)}</td></tr>`}).join('')||'<tr><td colspan="3">（此訂單沒有品項明細）</td></tr>';const buyer=(document.getElementById('invoice-buyer')?.value||'').trim();const tax=(document.getElementById('invoice-tax-id')?.value||'').trim();const carrier=(document.getElementById('invoice-carrier')?.value||'').trim();const donate=(document.getElementById('invoice-donate')?.value||'').trim();const note=(document.getElementById('invoice-note')?.value||'').trim();const titleMap={personal:'一般個人（二聯式）',company:'公司報帳（三聯式）',carrier:'手機條碼載具',donate:'捐贈發票'};let recipient='一般消費者';if(invoiceMode==='company')recipient=(buyer||'公司抬頭未填')+'｜統編：'+(tax||'未填');if(invoiceMode==='carrier')recipient='手機條碼：'+(carrier||'尚未填寫');if(invoiceMode==='donate')recipient='捐贈碼：'+(donate||'尚未填寫');box.innerHTML=`<div class="invoice-preview-status">本機模擬預覽・尚未開立</div><h3 class="invoice-preview-name">${titleMap[invoiceMode]}</h3><p class="invoice-preview-sub">馬鈴吉碳烤｜此畫面不是正式發票</p><div class="invoice-preview-meta"><div>訂單編號<b>#${esc(order.order_no||'—')}</b></div><div>消費時間<b>${new Date(order.created_at).toLocaleString('zh-TW')}</b></div><div>發票需求<b>${esc(titleMap[invoiceMode])}</b></div><div>買受人／載具<b>${esc(recipient)}</b></div></div><table class="invoice-preview-lines"><thead><tr><th>品項</th><th>數量</th><th>金額</th></tr></thead><tbody>${rows}</tbody></table><div class="invoice-preview-total"><span>消費總額</span><strong>${money(order.total_amount)}</strong></div>${note?`<div class="invoice-preview-note">內部備註：${esc(note)}</div>`:''}<div class="invoice-preview-note">這是第一階段介面預覽，不會建立發票紀錄、不會產生正式發票號碼，也不會傳送財政部。</div>`;if(showMessage)console.info('發票本機預覽已更新；未執行實際開立。')}
 
 
 let editingOrderId=null,editingItems=[],editAddCategory='',editAddSpice='不辣',editAddSauce='',editAddPepper='';
@@ -941,5 +972,6 @@ function chooseBackgroundColorFromPointer(event){const canvas=document.getElemen
 function hslToHex(h,s,l){const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;const color=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*color).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4).toUpperCase()}
 function saveBackgroundColor(){document.body.style.backgroundColor=pendingPosBackgroundColor;try{localStorage.setItem(POS_BG_COLOR_KEY,pendingPosBackgroundColor)}catch(e){}closeBackgroundColorPicker()}
 (function setupBackgroundColorWheel(){const canvas=document.getElementById('background-color-wheel');if(!canvas)return;let dragging=false;canvas.addEventListener('pointerdown',e=>{dragging=true;canvas.setPointerCapture?.(e.pointerId);chooseBackgroundColorFromPointer(e)});canvas.addEventListener('pointermove',e=>{if(dragging)chooseBackgroundColorFromPointer(e)});['pointerup','pointercancel','lostpointercapture'].forEach(type=>canvas.addEventListener(type,()=>{dragging=false}));applySavedPosBackgroundColor()})();
+initializeInvoiceModule();
 </script></body></html>
 
