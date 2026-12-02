@@ -470,11 +470,19 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 .invoice-future-note{padding:12px 14px;margin-top:14px;border:1px dashed #d9c5ab;border-radius:11px;background:#fffaf3;color:#806b56;font-size:12px;line-height:1.65}
 @media(max-width:560px){.invoice-setup-card{align-items:flex-start;flex-direction:column}.invoice-setup-actions{width:100%;justify-content:space-between}.invoice-mode-grid{gap:7px}.invoice-mode-option{padding:10px}}
 
+
+.network-status{display:flex;align-items:center;gap:10px;padding:11px 14px;margin:0 0 16px;border:1px solid #b9dfc4;border-radius:12px;background:#eff9f1;color:#23643a;font-size:13px;font-weight:850}
+.network-status.offline{border-color:#e8b7b7;background:#fff0f0;color:#9c2929}
+.network-status .network-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#2d9b52;box-shadow:0 0 0 4px #2d9b521c}
+.network-status.offline .network-dot{background:#c93636;box-shadow:0 0 0 4px #c936361c}
+.network-status strong{font-weight:950}.network-status span:last-child{font-weight:700;opacity:.9}
+.submit:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.25)}
 </style></head><body>
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
 <div id="app" class="app" style="display:none">
 <aside class="sidebar"><div class="brand">馬鈴吉碳烤</div><button class="nav active" data-icon="🧾" onclick="showView('cashier',this)">收銀台</button><button class="nav" data-icon="📋" onclick="showView('orders',this)">今日訂單</button><button class="nav" data-icon="🧾" onclick="showView('invoices',this)">開立發票</button><button class="nav" data-icon="⚙️" onclick="showView('interface-settings',this)">介面設定</button><div class="side-foot">POS 系統・即時同步</div></aside>
 <main><div class="top"><div class="top-left"><h1 id="page-title">收銀台</h1><span class="pill" id="today-label"></span></div><div class="top-right channels"><button class="channel active" data-channel="onsite" onclick="setChannel('onsite')">現場</button><button class="channel" data-channel="ubereats" onclick="setChannel('ubereats')">UberEats</button><button class="channel" data-channel="foodpanda" onclick="setChannel('foodpanda')">foodpanda</button></div></div>
+<div id="network-status" class="network-status" role="status" aria-live="polite"><span class="network-dot"></span><strong id="network-status-title">正在確認網路…</strong><span id="network-status-detail">連線狀態確認中</span></div>
 <section id="cashier">
 <div class="layout"><section class="panel product-panel"><div class="quick-options"><div class="quick-group spice-group"><strong>辣度</strong><div class="quick-buttons" id="quick-spice"></div></div><div class="quick-group"><strong>醬料</strong><div class="quick-buttons" id="quick-sauce"></div></div><div class="quick-group"><strong>胡椒</strong><div class="quick-buttons" id="quick-pepper"></div></div></div><div class="category" id="categories"></div><div class="products" id="products"><div class="empty">載入品項中…</div></div></section>
 <aside class="panel cart-panel"><div class="cart-head"><h2>目前點餐</h2><div style="display:flex;align-items:center;gap:8px"><button type="button" class="pos-fs-btn" id="pos-fs-btn" onclick="togglePosFullscreen()">⛶ 全螢幕</button><span id="cart-channel" class="pill">現場</span></div></div><div class="cart-table-head"><span>商品名稱</span><span>價格</span><span>數量</span><span>小計</span></div><div id="cart" class="cart-scroll"></div><div class="cart-footer"><div id="cart-selected-actions" class="cart-selected-actions"></div><div class="cart-qty-total"><span>商品總數量</span><span id="cart-quantity">0</span></div><div class="sum"><span>訂單總金額</span><span id="total">$0</span></div><button id="submit" class="submit" onclick="submitOrder()">送出訂單</button></div></aside></div>
@@ -544,6 +552,21 @@ function syncPosFullscreenButton(){const btn=document.getElementById('pos-fs-btn
 async function togglePosFullscreen(){try{if(document.fullscreenElement||document.webkitFullscreenElement){if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen()}else{const root=document.documentElement;if(root.requestFullscreen)await root.requestFullscreen();else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();else{alert('此瀏覽器不支援全螢幕功能');return}}}catch(error){alert('無法切換全螢幕：'+(error?.message||error))}syncPosFullscreenButton()}
 document.addEventListener('fullscreenchange',syncPosFullscreenButton);document.addEventListener('webkitfullscreenchange',syncPosFullscreenButton);
 
+function updateNetworkStatus(){
+  const online=!!navigator.onLine;
+  const bar=document.getElementById('network-status');
+  const title=document.getElementById('network-status-title');
+  const detail=document.getElementById('network-status-detail');
+  const submit=document.getElementById('submit');
+  if(bar){bar.classList.toggle('offline',!online);bar.setAttribute('aria-label',online?'網路已連線':'網路中斷');}
+  if(title)title.textContent=online?'網路連線正常':'網路中斷｜請改用原本的離線 POS';
+  if(detail)detail.textContent=online?'本系統訂單同步功能可使用；發票仍須等正式資格與串接完成後才能開立。':'本系統暫停送單與電子發票功能，不會離線暫存訂單。';
+  if(submit){submit.disabled=!online||submittingOrder;submit.title=online?'送出訂單':'網路中斷，請改用原本的離線 POS';}
+}
+window.addEventListener('online',updateNetworkStatus);
+window.addEventListener('offline',updateNetworkStatus);
+updateNetworkStatus();
+
 async function boot(){const {data:{session}}=await sb.auth.getSession();if(!session){showLogin();return}const {data:{user}}=await sb.auth.getUser();if(user?.app_metadata?.role!=='store_owner'){await sb.auth.signOut();showLogin('此帳號未授權為店家管理帳號');return}document.getElementById('login').style.display='none';document.getElementById('app').style.display='grid';document.getElementById('today-label').textContent=localDate(new Date());await loadMenu();updateDateTriggerText();await loadOrders();subscribe();showView('cashier',document.querySelector('.nav'))}
 function showLogin(msg=''){document.getElementById('login').style.display='flex';document.getElementById('login-error').textContent=msg}
 async function signIn(){const {data,error}=await sb.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});if(error){showLogin('登入失敗：'+error.message);return}await boot()}
@@ -610,6 +633,11 @@ function renderCart(){let excess=Math.max(0,selectedGiftCount()-giftLimit());for
 
 async function submitOrder(){
   if(submittingOrder)return;
+  if(!navigator.onLine){
+    updateNetworkStatus();
+    alert("目前網路中斷，這套 POS 無法連線同步訂單或開立電子發票。請改用店內原本的離線 POS 系統處理，網路恢復後再使用本系統。此筆訂單不會送出。");
+    return;
+  }
 
   const entries=Object.values(cart);
   if(!entries.length){
@@ -702,7 +730,7 @@ async function submitOrder(){
     alert('送單失敗：'+(e?.message||'請稍後再試'));
   }finally{
     submittingOrder=false;
-    button.disabled=false;
+    button.disabled=!navigator.onLine;
     button.textContent='送出訂單';
   }
 }
