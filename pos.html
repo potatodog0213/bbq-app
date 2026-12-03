@@ -932,26 +932,26 @@ function subscribe(){if(realtime)sb.removeChannel(realtime);realtime=sb.channel(
 
 // 外送平台擷取與資料庫匯入：使用既有 pos_orders 欄位，不修改 Supabase 結構
 const DELIVERY_BRIDGE_URL='http://127.0.0.1:8765/snapshot';
+const DELIVERY_STATUS_URL='http://127.0.0.1:8765/status';
 let deliveryBridgeTimer=null,deliveryImportBusy={ubereats:false,foodpanda:false};
 const deliveryOrders={ubereats:[],foodpanda:[]};
 const deliverySelectedDates={ubereats:localDate(new Date()),foodpanda:localDate(new Date())};
 let deliveryPickerChannel=null,deliveryPickerYear=null,deliveryPickerMonth=null,deliveryTempPickerDate=null;
-function renderDeliveryCapture(channel,snap){
+function renderDeliveryCapture(channel,heartbeat){
   const status=document.getElementById(channel+'-connection');
   const dot=document.getElementById(channel+'-dot');
   if(!status||!dot)return;
   const label=channel==='ubereats'?'UberEats':'foodpanda';
-  const rawStamp=snap&&(snap.receivedAt??snap.received_at??snap.updatedAt??snap.updated_at??snap.lastSeenAt??snap.last_seen_at??snap.timestamp??snap.time);
+  const rawStamp=heartbeat&&(heartbeat.lastHeartbeatAt??heartbeat.last_heartbeat_at??heartbeat.receivedAt??heartbeat.timestamp);
   let stamp=typeof rawStamp==='number'?rawStamp:Date.parse(rawStamp||'');
   if(Number.isFinite(stamp)&&stamp>0&&stamp<1000000000000)stamp*=1000;
-  const rawText=snap&&(snap.text??snap.rawText??snap.raw_text??snap.content??snap.payload);
-  const hasPayload=typeof rawText==='string'&&rawText.trim().length>0;
   const age=Number.isFinite(stamp)&&stamp>0?Math.max(0,Date.now()-stamp):Infinity;
-  // 只有該平台在兩分鐘內送來有效快照，才顯示已連線；不以 bridge 可連線代替平台連線。
-  const online=!!snap&&hasPayload&&age<=120000;
+  // 心跳每 10 秒傳送；超過 30 秒未收到才視為離線。與訂單快照更新時間完全分離。
+  const online=Number.isFinite(age)&&age<=30000;
   status.textContent=label+(online?' 已連線':' 未連線');
   dot.className='delivery-dot '+(online?'online':'offline');
 }
+
 
 function escapeDeliveryText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function parseUberEatsSnapshot(raw){
@@ -1084,7 +1084,25 @@ function renderDeliveryOrders(channel){
 
 
 async function setDeliveryOrderStatus(id,status,channel){const {error}=await sb.from('pos_orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error){alert('更新失敗：'+error.message);return}await loadDeliveryOrders(channel);if(selectedOrderDate===localDate(new Date()))await loadOrders();}
-async function pollDeliveryBridge(){try{const r=await fetch(DELIVERY_BRIDGE_URL,{cache:'no-store'});if(!r.ok)throw new Error('bridge '+r.status);const data=await r.json();['ubereats','foodpanda'].forEach(ch=>renderDeliveryCapture(ch,data[ch]||null));if(data.ubereats)await importUberEatsSnapshot(data.ubereats);if(data.foodpanda)await importFoodpandaSnapshot(data.foodpanda);}catch(e){['ubereats','foodpanda'].forEach(ch=>renderDeliveryCapture(ch,null))}}
+async function pollDeliveryBridge(){
+  // 先獨立讀取心跳；沒有新訂單也能維持已連線狀態。
+  try{
+    const sr=await fetch(DELIVERY_STATUS_URL,{cache:'no-store'});
+    if(!sr.ok)throw new Error('bridge status '+sr.status);
+    const statusData=await sr.json();
+    ['ubereats','foodpanda'].forEach(ch=>renderDeliveryCapture(ch,statusData[ch]||null));
+  }catch(e){
+    ['ubereats','foodpanda'].forEach(ch=>renderDeliveryCapture(ch,null));
+  }
+  // 訂單快照仍走原本流程；心跳不會觸發匯入或寫入 Supabase。
+  try{
+    const r=await fetch(DELIVERY_BRIDGE_URL,{cache:'no-store'});
+    if(!r.ok)throw new Error('bridge snapshot '+r.status);
+    const data=await r.json();
+    if(data.ubereats)await importUberEatsSnapshot(data.ubereats);
+    if(data.foodpanda)await importFoodpandaSnapshot(data.foodpanda);
+  }catch(e){console.warn('外送訂單快照讀取失敗：',e);}
+}
 function startDeliveryBridgePolling(){if(deliveryBridgeTimer)return;pollDeliveryBridge();deliveryBridgeTimer=setInterval(pollDeliveryBridge,2500)}
 startDeliveryBridgePolling();
 
