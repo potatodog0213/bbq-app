@@ -932,7 +932,33 @@ function subscribe(){if(realtime)sb.removeChannel(realtime);realtime=sb.channel(
 const DELIVERY_BRIDGE_URL='http://127.0.0.1:8765/snapshot';
 let deliveryBridgeTimer=null,deliveryImportBusy={ubereats:false,foodpanda:false};
 const deliveryOrders={ubereats:[],foodpanda:[]};
-function renderDeliveryCapture(channel,snap){const target=document.getElementById(channel+'-capture');const status=document.getElementById(channel+'-connection');const dot=document.getElementById(channel+'-dot');if(!target)return;if(!snap){status.textContent='尚未收到資料';dot.className='delivery-dot offline';target.className='delivery-capture-empty';target.textContent='尚未收到平台頁面資料。請確認商家後台分頁已登入、輔助程式已啟動。';return}const age=Math.max(0,Math.floor((Date.now()-Number(snap.receivedAt||0))/1000));status.textContent='已收到資料｜最後變動 '+age+' 秒前';dot.className='delivery-dot online';target.className='delivery-capture-card';const heading=snap.title||'已讀取頁面';let body=String(snap.text||'').slice(0,9000);body=body.replace(/\n?【MALINJI_(?:UBER|FOODPANDA)_ROWS_JSON】[\s\S]*$/,'');target.innerHTML='<h3>'+escapeDeliveryText(heading)+'</h3><div class="delivery-capture-meta">來源：'+(channel==='ubereats'?'Uber Eats':'foodpanda')+'｜最後收到頁面變動：'+new Date(Number(snap.receivedAt||Date.now())).toLocaleTimeString('zh-TW')+'</div><div class="delivery-capture-body"></div>';target.querySelector('.delivery-capture-body').textContent=body||'頁面已連線，但尚未取得可讀取的訂單文字。';}
+function renderDeliveryCapture(channel,snap){
+  const target=document.getElementById(channel+'-capture');
+  const status=document.getElementById(channel+'-connection');
+  const dot=document.getElementById(channel+'-dot');
+  if(!target)return;
+  if(!snap){
+    status.textContent='尚未收到資料';
+    dot.className='delivery-dot offline';
+    target.className='delivery-capture-empty';
+    target.textContent=channel==='foodpanda'?'等待 foodpanda 訂單資料。請確認商家後台與外送擷取輔助程式已啟動。':'尚未收到平台頁面資料。請確認商家後台分頁已登入、輔助程式已啟動。';
+    return;
+  }
+  const age=Math.max(0,Math.floor((Date.now()-Number(snap.receivedAt||0))/1000));
+  status.textContent='已連線｜資料 '+age+' 秒前更新';
+  dot.className='delivery-dot online';
+  target.className='delivery-capture-card';
+  if(channel==='foodpanda'){
+    // foodpanda 原始頁面文字與 JSON 僅供背景解析，不顯示在 POS 操作介面。
+    target.innerHTML='<div class="delivery-capture-meta">foodpanda 已連線</div><div class="delivery-capture-body">正在自動接收訂單；成功匯入的訂單會顯示在下方列表。</div>';
+    return;
+  }
+  const heading=snap.title||'已讀取頁面';
+  let body=String(snap.text||'').slice(0,9000);
+  body=body.replace(/\n?【MALINJI_(?:UBER|FOODPANDA)_ROWS_JSON】[\s\S]*$/,'');
+  target.innerHTML='<h3>'+escapeDeliveryText(heading)+'</h3><div class="delivery-capture-meta">來源：Uber Eats｜最後收到頁面變動：'+new Date(Number(snap.receivedAt||Date.now())).toLocaleTimeString('zh-TW')+'</div><div class="delivery-capture-body"></div>';
+  target.querySelector('.delivery-capture-body').textContent=body||'頁面已連線，但尚未取得可讀取的訂單文字。';
+}
 function escapeDeliveryText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function parseUberEatsSnapshot(raw){
   const marker='【MALINJI_UBER_ROWS_JSON】';const markerAt=raw.indexOf(marker);if(markerAt<0)return null;
