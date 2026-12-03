@@ -369,7 +369,7 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 .interface-settings-card h2{margin:0 0 8px;font-size:20px}
 .interface-settings-card p{margin:0;color:var(--muted);line-height:1.7}
 .interface-setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:13px;background:#fffaf4}
-.interface-setting-row strong{display:block;margin-bottom:5px}
+.interface-setting-row strong{display:block;margin:0;font-size:15px}
 .interface-setting-row button{border:0;border-radius:10px;padding:11px 17px;background:#5c432e;color:#fff;font:inherit;font-weight:900;white-space:nowrap;cursor:pointer}
 .color-wheel-overlay{position:fixed;inset:0;z-index:1500;display:none;align-items:center;justify-content:center;padding:16px;background:#241b14a6;backdrop-filter:blur(5px)}
 .color-wheel-overlay.show{display:flex}
@@ -418,12 +418,7 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 .interface-category-head{display:flex;align-items:center;gap:9px;margin-bottom:12px}
 .interface-category-mark{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#f1e4d2;color:#5c432e}
 .interface-category-head h3{margin:0;font-size:16px;color:#493727}
-.background-target-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;min-width:0;flex:1}
-.background-target-option{min-height:52px;padding:10px 12px;border:1px solid #e4d2bd;border-radius:11px;background:#fffdf9;color:#72563f;font:inherit;font-size:13px;font-weight:850;text-align:left;cursor:pointer}
-.background-target-option.active{border-color:#9c7652;background:#fff2df;box-shadow:inset 0 0 0 1px #9c7652;color:#493727}
 .interface-setting-row{align-items:flex-start}
-.interface-setting-row .background-target-controls{flex:1}
-@media(max-width:560px){.background-target-options{grid-template-columns:1fr}}
 
 .invoice-card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:17px;padding:19px;box-shadow:0 5px 18px #4c32100a}
 .invoice-section-title{display:flex;align-items:center;gap:9px;margin:0 0 14px;font-size:16px;font-weight:950;color:#493727}
@@ -475,10 +470,10 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
 <div id="app" class="app" style="display:none">
 <aside class="sidebar"><div class="brand">馬鈴吉碳烤</div><button class="nav active" data-icon="🧾" onclick="showView('cashier',this)">收銀台</button><button class="nav nav-inline" data-icon="🟢" onclick="showView('ubereats-orders',this)">UberEats 訂單</button><button class="nav nav-inline" data-icon="🐼" onclick="showView('foodpanda-orders',this)">foodpanda 訂單</button><button class="nav nav-inline" data-icon="📋" onclick="showView('orders',this)">現場訂單</button><button class="nav" data-icon="🧾" onclick="showView('invoices',this)">開立發票</button><button class="nav" data-icon="⚙️" onclick="showView('interface-settings',this)">介面設定</button><div class="side-foot">POS 系統・即時同步</div></aside>
-<main><div class="top"><div class="top-left"><h1 id="page-title">收銀台</h1><span class="pill" id="today-label"></span></div><div class="top-right channels"><button class="channel active" data-channel="onsite" onclick="setChannel('onsite')">現場</button><button class="channel" data-channel="ubereats" onclick="setChannel('ubereats')">UberEats</button><button class="channel" data-channel="foodpanda" onclick="setChannel('foodpanda')">foodpanda</button></div></div>
+<main><div class="top"><div class="top-left"><h1 id="page-title">收銀台</h1><span class="pill" id="today-label"></span></div><div class="top-right channels"><button type="button" class="pos-fs-btn" id="pos-fs-btn" onclick="togglePosFullscreen()">⛶ 全螢幕</button><button class="channel active" data-channel="onsite" onclick="setChannel('onsite')">現場</button><button class="channel" data-channel="ubereats" onclick="setChannel('ubereats')">UberEats</button><button class="channel" data-channel="foodpanda" onclick="setChannel('foodpanda')">foodpanda</button></div></div>
 <section id="cashier">
 <div class="layout"><section class="panel product-panel"><div class="quick-options"><div class="quick-group spice-group"><strong>辣度</strong><div class="quick-buttons" id="quick-spice"></div></div><div class="quick-group"><strong>醬料</strong><div class="quick-buttons" id="quick-sauce"></div></div><div class="quick-group"><strong>胡椒</strong><div class="quick-buttons" id="quick-pepper"></div></div></div><div class="category" id="categories"></div><div class="products" id="products"><div class="empty">載入品項中…</div></div></section>
-<aside class="panel cart-panel"><div class="cart-head"><h2>目前點餐</h2><div style="display:flex;align-items:center;gap:8px"><button type="button" class="pos-fs-btn" id="pos-fs-btn" onclick="togglePosFullscreen()">⛶ 全螢幕</button><span id="cart-channel" class="pill">現場</span></div></div><div class="cart-table-head"><span>商品名稱</span><span>價格</span><span>數量</span><span>小計</span></div><div id="cart" class="cart-scroll"></div><div class="cart-footer"><div id="cart-selected-actions" class="cart-selected-actions"></div><div class="cart-qty-total"><span>商品總數量</span><span id="cart-quantity">0</span></div><div class="sum"><span>訂單總金額</span><span id="total">$0</span></div><button id="submit" class="submit" onclick="submitOrder()">送出訂單</button></div></aside></div>
+<aside class="panel cart-panel"><div class="cart-head"><h2>目前點餐</h2><div style="display:flex;align-items:center;gap:8px"><span id="cart-channel" class="pill">現場</span></div></div><div class="cart-table-head"><span>商品名稱</span><span>價格</span><span>數量</span><span>小計</span></div><div id="cart" class="cart-scroll"></div><div class="cart-footer"><div id="cart-selected-actions" class="cart-selected-actions"></div><div class="cart-qty-total"><span>商品總數量</span><span id="cart-quantity">0</span></div><div class="sum"><span>訂單總金額</span><span id="total">$0</span></div><button id="submit" class="submit" onclick="submitOrder()">送出訂單</button></div></aside></div>
 </section>
 <section id="orders" class="orders onsite-orders-view"><div class="order-summary" id="summary"></div><div class="order-query"><label>查詢日期</label><button type="button" class="date-trigger" id="date-trigger" onclick="toggleDatePicker(event)" aria-haspopup="dialog" aria-expanded="false"><span class="date-icon">▦</span><span class="date-text" id="date-trigger-text"></span></button><button class="query-btn" type="button" onclick="applyOrderDate()">查詢訂單</button><button class="today-btn" type="button" onclick="backToToday()">回到今天</button><span class="query-date-label" id="query-date-label"></span><div class="date-picker" id="date-picker" role="dialog" aria-label="選擇日期" onclick="event.stopPropagation()"><div class="dp-header"><button type="button" class="dp-nav" onclick="changePickerMonth(-1)" aria-label="上個月">‹</button><div class="dp-title" id="dp-title"></div><button type="button" class="dp-nav" onclick="changePickerMonth(1)" aria-label="下個月">›</button></div><div class="dp-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="dp-days" id="dp-days"></div><div class="dp-footer"><button type="button" class="dp-today-btn" onclick="pickToday()">今天</button><button type="button" class="dp-confirm-btn" onclick="confirmPickerDate()">確認查詢</button></div></div></div><div id="today-orders" class="order-list"></div></section>
 <section id="ubereats-orders" class="delivery-platform-view delivery-platform-ubereats"><div class="delivery-platform-wrap"><div class="delivery-platform-head"><h2>UberEats 訂單</h2><div class="delivery-connection"><span class="delivery-dot offline" id="ubereats-dot"></span><span id="ubereats-connection">UberEats 未連線</span></div></div><div class="order-summary" id="ubereats-summary"></div><div class="order-query delivery-order-query"><label>查詢日期</label><button type="button" class="date-trigger" id="ubereats-date-trigger" onclick="toggleDeliveryDatePicker('ubereats',event)" aria-haspopup="dialog" aria-expanded="false"><span class="date-icon">▦</span><span class="date-text" id="ubereats-date-trigger-text"></span></button><button class="query-btn" type="button" onclick="applyDeliveryOrderDate('ubereats')">查詢訂單</button><button class="today-btn" type="button" onclick="backToDeliveryToday('ubereats')">回到今天</button><span class="query-date-label" id="ubereats-query-date-label"></span><div class="date-picker" id="ubereats-date-picker" role="dialog" aria-label="選擇 UberEats 訂單日期" onclick="event.stopPropagation()"><div class="dp-header"><button type="button" class="dp-nav" onclick="changeDeliveryPickerMonth(-1)" aria-label="上個月">‹</button><div class="dp-title" id="ubereats-dp-title"></div><button type="button" class="dp-nav" onclick="changeDeliveryPickerMonth(1)" aria-label="下個月">›</button></div><div class="dp-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="dp-days" id="ubereats-dp-days"></div><div class="dp-footer"><button type="button" class="dp-today-btn" onclick="pickDeliveryToday()">今天</button><button type="button" class="dp-confirm-btn" onclick="confirmDeliveryPickerDate()">確認查詢</button></div></div></div><div id="ubereats-saved-orders" class="delivery-saved-orders order-list"><div class="empty">載入訂單中…</div></div></div></section>
@@ -488,16 +483,20 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
   <section class="interface-category" aria-labelledby="interface-category-layout">
     <div class="interface-category-head"><span class="interface-category-mark">🎨</span><h3 id="interface-category-layout">版面設計</h3></div>
     <div class="interface-setting-row">
-      <div class="background-target-controls">
-        <strong>背景顏色</strong>
-        <div class="background-target-options" id="background-target-options">
-          <button type="button" class="background-target-option" data-target="ubereats-orders" onclick="selectBackgroundTarget('ubereats-orders')">UberEats 背景顏色</button>
-          <button type="button" class="background-target-option" data-target="foodpanda-orders" onclick="selectBackgroundTarget('foodpanda-orders')">Foodpanda 背景顏色</button>
-          <button type="button" class="background-target-option" data-target="onsite-orders" onclick="selectBackgroundTarget('onsite-orders')">現場訂單背景顏色</button>
-          <button type="button" class="background-target-option" data-target="other" onclick="selectBackgroundTarget('other')">其他介面背景顏色</button>
-        </div>
-      </div>
-      <button type="button" onclick="openBackgroundColorPicker()">調整背景顏色</button>
+      <strong>UberEats 背景顏色</strong>
+      <button type="button" onclick="openBackgroundColorPickerFor('ubereats-orders')">調整顏色</button>
+    </div>
+    <div class="interface-setting-row">
+      <strong>Foodpanda 背景顏色</strong>
+      <button type="button" onclick="openBackgroundColorPickerFor('foodpanda-orders')">調整顏色</button>
+    </div>
+    <div class="interface-setting-row">
+      <strong>現場訂單背景顏色</strong>
+      <button type="button" onclick="openBackgroundColorPickerFor('onsite-orders')">調整顏色</button>
+    </div>
+    <div class="interface-setting-row">
+      <strong>其他介面背景顏色</strong>
+      <button type="button" onclick="openBackgroundColorPickerFor('other')">調整顏色</button>
     </div>
   </section>
 </div></section>
@@ -1174,6 +1173,7 @@ function backgroundTargetElement(target){return target==='onsite-orders'?documen
 function applyBackgroundTargetColor(target,color){const el=backgroundTargetElement(target);if(el)el.style.backgroundColor=normalizeHexColor(color)}
 function applySavedPosBackgroundColor(){try{const raw=localStorage.getItem(POS_BG_COLOR_KEY);if(raw){const parsed=JSON.parse(raw);if(parsed&&typeof parsed==='object')savedPosBackgroundColors=parsed;else savedPosBackgroundColors.other=normalizeHexColor(raw)}else{const legacy=localStorage.getItem('malinji_pos_background_color_v1');if(legacy)savedPosBackgroundColors.other=normalizeHexColor(legacy)}Object.entries(savedPosBackgroundColors).forEach(([target,color])=>applyBackgroundTargetColor(target,color))}catch(e){}}
 function selectBackgroundTarget(target){pendingBackgroundTarget=['ubereats-orders','foodpanda-orders','onsite-orders','other'].includes(target)?target:'other';document.querySelectorAll('.background-target-option').forEach(btn=>btn.classList.toggle('active',btn.dataset.target===pendingBackgroundTarget))}
+function openBackgroundColorPickerFor(target){selectBackgroundTarget(target);openBackgroundColorPicker()}
 function openBackgroundColorPicker(){const overlay=document.getElementById('background-color-overlay'),canvas=document.getElementById('background-color-wheel');const target=backgroundTargetElement(pendingBackgroundTarget);const computed=getComputedStyle(target||document.body).backgroundColor;const rgb=computed.match(/\d+/g)?.slice(0,3)||[246,243,238];const computedHex='#'+rgb.map(v=>Number(v).toString(16).padStart(2,'0')).join('');pendingPosBackgroundColor=normalizeHexColor(savedPosBackgroundColors[pendingBackgroundTarget]||computedHex);drawBackgroundColorWheelBase(canvas.getContext('2d'),canvas);updateBackgroundColorPreview(pendingPosBackgroundColor);document.getElementById('color-wheel-title').textContent='設定背景顏色';document.querySelector('#background-color-overlay .color-wheel-dialog p').textContent='正在調整：'+({ 'ubereats-orders':'UberEats 背景顏色','foodpanda-orders':'Foodpanda 背景顏色','onsite-orders':'現場訂單背景顏色','other':'其他介面背景顏色'}[pendingBackgroundTarget]||'其他介面');overlay.classList.add('show')}
 function closeBackgroundColorPicker(){document.getElementById('background-color-overlay').classList.remove('show')}
 function hexToRgb(hex){const h=normalizeHexColor(hex).slice(1);return {r:parseInt(h.slice(0,2),16),g:parseInt(h.slice(2,4),16),b:parseInt(h.slice(4,6),16)}}
