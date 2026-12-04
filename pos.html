@@ -1212,8 +1212,11 @@ function parseFoodpandaSnapshot(raw){
   let rows=[];try{rows=JSON.parse(raw.slice(markerAt+marker.length).trim())}catch(e){return null;}
   const detailMarker='【foodpanda 目前開啟的完整訂單明細】';const at=raw.indexOf(detailMarker);if(at<0)return null;
   let detail;try{const json=raw.slice(at+detailMarker.length).split(marker)[0].trim();detail=JSON.parse(json)}catch(e){return null;}
-  if(!detail?.orderId||!detail?.placedAt||!Array.isArray(detail.items)||!detail.items.length)return null;
-  const row=rows.find(r=>r.orderId===detail.orderId&&r.placedAt===detail.placedAt);if(!row)return null;
+  if(!detail?.orderId||!detail?.rowId||!detail?.placedAt||!Array.isArray(detail.items)||!detail.items.length)return null;
+  // detail.orderId 是 POS 顯示用短單號（例如 #716）；列表 rows.orderId 是平台長單號。
+  // 必須用 detail.rowId 對應列表，不能拿短單號去比對長單號。
+  const platformOrderId=String(detail.rowId);
+  const row=rows.find(r=>String(r.orderId||r.rowId||'')===platformOrderId&&r.placedAt===detail.placedAt);if(!row)return null;
   const placed=new Date(detail.placedAt);if(Number.isNaN(placed.getTime()))return null;
   const dateKey=value=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(value);const get=t=>parts.find(p=>p.type===t)?.value||'';return `${get('year')}-${get('month')}-${get('day')}`};
   const today=dateKey(new Date());const orderDate=dateKey(placed);
