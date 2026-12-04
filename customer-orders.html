@@ -1589,6 +1589,7 @@ html.customer-orders-standalone #sub-view{display:block!important}
         let customerAdminPendingProductImageFiles = {};
         let customerAdminPendingProductImageRemovals = new Set();
         let customerAdminRefreshTimer = null;
+        let customerAdminRealtimeInitialSubscribed = false;
         let customerAdminCurrentView = 'orders';
         let customerAdminReminderPollTimer = null;
         let customerAdminNotifiedPickupIds = new Set((()=>{try{return JSON.parse(localStorage.getItem('customerAdminNotifiedPickupIds')||'[]').filter(x=>typeof x==='string');}catch(e){return [];}})());
@@ -2172,7 +2173,14 @@ html.customer-orders-standalone #sub-view{display:block!important}
                 if(a.error||r.error||h.error)console.error('讀取訂單異動、修改申請或修改稽核失敗',a.error||r.error||h.error);
                 if(loadToken!==customerAdminOrdersLoadToken)return;
                 const addons=a.data||[],requests=r.data||[],audits=h.data||[];
-                customerAdminOrders=orders.map(o=>({...o,addons:addons.filter(x=>x.order_id===o.id),change_requests:requests.filter(x=>x.order_id===o.id),change_audits:audits.filter(x=>x.order_id===o.id)}));
+                // 每筆關聯資料只走訪一次，避免逐筆訂單反覆 filter 全部異動資料。
+                const groupByOrderId=rows=>{
+                    const grouped=new Map();
+                    for(const row of rows){const key=String(row.order_id);if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(row);}
+                    return grouped;
+                };
+                const addonsByOrder=groupByOrderId(addons),requestsByOrder=groupByOrderId(requests),auditsByOrder=groupByOrderId(audits);
+                customerAdminOrders=orders.map(o=>{const key=String(o.id);return {...o,addons:addonsByOrder.get(key)||[],change_requests:requestsByOrder.get(key)||[],change_audits:auditsByOrder.get(key)||[]};});
             })());
             await Promise.allSettled(backgroundTasks);
             if(loadToken===customerAdminOrdersLoadToken)renderCustomerAdminOrderCards();
@@ -2249,11 +2257,19 @@ html.customer-orders-standalone #sub-view{display:block!important}
 
                 function subscribeCustomerAdminRealtime(){
             if(customerOrderRealtime)_supabase.removeChannel(customerOrderRealtime);
+            customerAdminRealtimeInitialSubscribed=false;
             customerOrderRealtime=_supabase.channel('customer-orders-owner')
                 .on('postgres_changes',{event:'*',schema:'public',table:'customer_orders'},(payload)=>{if(customerAdminCurrentView!=='orders'){if(payload?.eventType==='INSERT'){showAppToast('收到新訂單','有新訂單送入，訂單工作台會即時更新。','success');}return;}if(customerAdminRefreshTimer)clearTimeout(customerAdminRefreshTimer);customerAdminRefreshTimer=setTimeout(()=>{if(customerAdminCurrentView==='orders'&&document.getElementById('customer-admin-order-list'))refreshCustomerAdminOrders(false);},350);})
                 .on('postgres_changes',{event:'*',schema:'public',table:'customer_order_addons'},()=>{if(customerAdminCurrentView!=='orders')return;if(customerAdminRefreshTimer)clearTimeout(customerAdminRefreshTimer);customerAdminRefreshTimer=setTimeout(()=>{if(customerAdminCurrentView==='orders'&&document.getElementById('customer-admin-order-list'))refreshCustomerAdminOrders(false);},350);})
                 .on('postgres_changes',{event:'*',schema:'public',table:'customer_order_change_requests'},()=>{if(customerAdminCurrentView!=='orders')return;if(customerAdminRefreshTimer)clearTimeout(customerAdminRefreshTimer);customerAdminRefreshTimer=setTimeout(()=>{if(customerAdminCurrentView==='orders'&&document.getElementById('customer-admin-order-list'))refreshCustomerAdminOrders(false);},350);})
-                .subscribe((status)=>{if(status==='SUBSCRIBED'&&customerAdminCurrentView==='orders')refreshCustomerAdminOrders(false);});
+                .subscribe((status)=>{
+                    // 首次 SUBSCRIBED 不再重抓：renderCustomerOrderAdmin 已先完成初始查詢。
+                    // 同一個 channel 後續重新連線時才補抓，避免漏掉離線期間的異動。
+                    if(status==='SUBSCRIBED'){
+                        if(!customerAdminRealtimeInitialSubscribed){customerAdminRealtimeInitialSubscribed=true;return;}
+                        if(customerAdminCurrentView==='orders'&&document.getElementById('customer-admin-order-list'))refreshCustomerAdminOrders(false);
+                    }
+                });
             if(customerAdminReminderPollTimer)clearInterval(customerAdminReminderPollTimer);
             customerAdminReminderPollTimer=setInterval(()=>{/* 訂單列表改走 Realtime；此處只做取餐提醒輪詢 */if(customerAdminCurrentView==='menu'||customerAdminCurrentView==='orders')customerRefreshPickupReminderOrders();},60000);
             if(!window._customerAdminVisibilityHandler){window._customerAdminVisibilityHandler=()=>{if(!document.hidden&&customerAdminCurrentView==='orders'&&document.getElementById('customer-admin-order-list'))refreshCustomerAdminOrders(false);else if(!document.hidden&&customerAdminCurrentView==='menu')customerRefreshPickupReminderOrders();};document.addEventListener('visibilitychange',window._customerAdminVisibilityHandler);window.addEventListener('focus',window._customerAdminVisibilityHandler);}
@@ -2288,31 +2304,107 @@ async function compressCustomerMenuImage(file){if(!file||!file.type.startsWith('
         function updateCustomerMenuSupplyCount(){const total=document.getElementById('customer-menu-total-count'),available=document.getElementById('customer-menu-available-count');if(total)total.textContent=String(customerAdminProducts.length);if(available)available.textContent=String(customerAdminProducts.filter(p=>!document.getElementById('soldout-'+String(p.id))?.checked).length);}
         async function saveCustomerMenuManagement(){
             const products=customerAdminProducts||[],today=customerLocalDateValue(new Date());
-            const spicy={...(customerAdminSettingsJson.customerOrderSpicySettings||{})},soldOut=[];
-            for(const p of products){const id=String(p.id),enabled=document.getElementById('spicy-enabled-'+id)?.checked!==false,levels=[...document.querySelectorAll('.spicy-level-'+CSS.escape(id)+':checked')].map(x=>x.value);if(enabled&&!levels.length){customerOrderAlert(`「${p.name}」已開放辣度，至少請勾選一種辣度。`);return;}spicy[id]={enabled,levels};if(document.getElementById('soldout-'+id)?.checked)soldOut.push(id);}
+            const originalSettings=customerAdminSettingsJson||{};
+            const originalSpicy=originalSettings.customerOrderSpicySettings||{};
+            const originalMenuSettings=originalSettings.menuItemSettings||{};
+            const settingsPatch={};
+            const sameArray=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+            const normalizedIds=values=>[...new Set((Array.isArray(values)?values:[]).map(String))].sort();
+            const defaultLevels=['不辣','小辣','中辣','大辣'];
+
+            // 僅驗證及更新真正有變動的餐點辣度設定。
+            const spicyPatch={};
+            for(const p of products){
+                const id=String(p.id),enabled=document.getElementById('spicy-enabled-'+id)?.checked!==false;
+                const levels=[...document.querySelectorAll('.spicy-level-'+CSS.escape(id)+':checked')].map(x=>x.value);
+                if(enabled&&!levels.length){customerOrderAlert(`「${p.name}」已開放辣度，至少請勾選一種辣度。`);return;}
+                const before=originalSpicy[id]||{enabled:true,levels:defaultLevels};
+                const beforeValue={enabled:before.enabled!==false,levels:Array.isArray(before.levels)?before.levels:defaultLevels};
+                const nextValue={enabled,levels};
+                if(!sameArray([beforeValue.enabled,beforeValue.levels],[nextValue.enabled,nextValue.levels]))spicyPatch[id]=nextValue;
+            }
+            if(Object.keys(spicyPatch).length)settingsPatch.customerOrderSpicySettings={...originalSpicy,...spicyPatch};
+
+            // 今日售完狀態只有在勾選結果真的不同時才更新日期及清單。
+            const selectedSoldOut=products.filter(p=>document.getElementById('soldout-'+String(p.id))?.checked).map(p=>String(p.id));
+            const previousSoldOut=originalSettings.customerOrderSoldOutDate===today?normalizedIds(originalSettings.customerOrderSoldOutProductIds):[];
+            if(!sameArray(normalizedIds(selectedSoldOut),previousSoldOut)){
+                settingsPatch.customerOrderSoldOutProductIds=selectedSoldOut;
+                settingsPatch.customerOrderSoldOutDate=today;
+            }
+
+            const drinkProducts=products.filter(p=>customerCategory(p,originalMenuSettings)==='飲品類');
             const giftDrinkIds=[...document.querySelectorAll('.gift-drink-option:checked')].map(x=>String(x.value));
-            const menuItemSettings={...(customerAdminSettingsJson.menuItemSettings||{})};for(const p of products){const id=String(p.id),category=document.getElementById('customer-category-'+id)?.value||'碳烤伴餐類';menuItemSettings[id]={...(menuItemSettings[id]||{}),category};}
+            const previousGiftIds=Array.isArray(originalSettings.customerOrderGiftDrinkProductIds)
+                ?originalSettings.customerOrderGiftDrinkProductIds.map(String)
+                :drinkProducts.map(p=>String(p.id));
+            if(!sameArray(normalizedIds(giftDrinkIds),normalizedIds(previousGiftIds)))settingsPatch.customerOrderGiftDrinkProductIds=giftDrinkIds;
+
+            // 分類只更新有變動的商品，保留每筆設定中的其他欄位。
+            const categoryPatch={};
+            for(const p of products){
+                const id=String(p.id),category=document.getElementById('customer-category-'+id)?.value||'碳烤伴餐類';
+                const previousCategory=customerCategory(p,originalMenuSettings);
+                if(category!==previousCategory)categoryPatch[id]={...(originalMenuSettings[id]||{}),category};
+            }
+            if(Object.keys(categoryPatch).length)settingsPatch.menuItemSettings={...originalMenuSettings,...categoryPatch};
+
             const leaderboardIds=[1,2,3].map(rank=>String(document.getElementById('customer-leaderboard-rank-'+rank)?.value||'')).filter(Boolean);
             if(new Set(leaderboardIds).size!==leaderboardIds.length){customerOrderAlert('排行榜第一至第三名不可重複選擇同一餐點。');return;}
-            const saveButton=document.querySelector('.customer-manage-save');if(saveButton){saveButton.disabled=true;saveButton.textContent='儲存中…';}
-            const nextImageMap={...(customerAdminProductImages||{})},pathsToRemove=[],newPaths=[],uploadedProductIds=Object.keys(customerAdminPendingProductImageFiles),removedProductIds=[...customerAdminPendingProductImageRemovals];
+            const previousLeaderboard=(Array.isArray(originalSettings.customerOrderLeaderboardProductIds)?originalSettings.customerOrderLeaderboardProductIds:[]).map(String).filter(Boolean);
+            if(!sameArray(leaderboardIds,previousLeaderboard))settingsPatch.customerOrderLeaderboardProductIds=leaderboardIds;
+
+            const pendingFiles=customerAdminPendingProductImageFiles||{};
+            const pendingRemovals=customerAdminPendingProductImageRemovals||new Set();
+            const hasImageChanges=Object.keys(pendingFiles).length>0||pendingRemovals.size>0;
+            if(!Object.keys(settingsPatch).length&&!hasImageChanges){customerOrderAlert('目前沒有任何設定變更，無需儲存。');return;}
+
+            const saveButton=document.querySelector('.customer-manage-save');
+            if(saveButton){saveButton.disabled=true;saveButton.textContent='儲存中…';}
+            const nextImageMap={...(customerAdminProductImages||{})},pathsToRemove=[],newPaths=[];
+            const uploadedProductIds=Object.keys(pendingFiles),removedProductIds=[...pendingRemovals];
             try{
-                for(const id of customerAdminPendingProductImageRemovals){const old=nextImageMap[id];if(old?.path)pathsToRemove.push(old.path);delete nextImageMap[id];}
-                // 多張照片同時壓縮、上傳，避免逐張等待。
-                const uploaded=await Promise.all(Object.entries(customerAdminPendingProductImageFiles).map(async([id,file])=>{const blob=await compressCustomerMenuImage(file),path=`${id}/${crypto.randomUUID()}.webp`;const {error}=await _supabase.storage.from('customer-menu-images').upload(path,blob,{contentType:'image/webp',upsert:false,cacheControl:'31536000'});if(error)throw error;newPaths.push(path);const {data}= _supabase.storage.from('customer-menu-images').getPublicUrl(path);return [id,{path,url:data.publicUrl}];}));
+                for(const id of pendingRemovals){const old=nextImageMap[id];if(old?.path)pathsToRemove.push(old.path);delete nextImageMap[id];}
+                // 只有本次新選取的照片才會壓縮及上傳。
+                const uploadResults=await Promise.allSettled(Object.entries(pendingFiles).map(async([id,file])=>{
+                    const blob=await compressCustomerMenuImage(file),path=`${id}/${crypto.randomUUID()}.webp`;
+                    const {error}=await _supabase.storage.from('customer-menu-images').upload(path,blob,{contentType:'image/webp',upsert:false,cacheControl:'31536000'});
+                    if(error)throw error;
+                    newPaths.push(path);
+                    const {data}=_supabase.storage.from('customer-menu-images').getPublicUrl(path);
+                    return [id,{path,url:data.publicUrl}];
+                }));
+                const uploadFailure=uploadResults.find(result=>result.status==='rejected');
+                if(uploadFailure)throw uploadFailure.reason;
+                const uploaded=uploadResults.map(result=>result.value);
                 for(const [id,info] of uploaded){const old=nextImageMap[id];if(old?.path)pathsToRemove.push(old.path);nextImageMap[id]=info;}
-                // 一次讀取最新 JSON、一次寫入全部管理設定，避免 RPC／相容寫入重複往返。
-                const {data:latestRow,error:readError}=await _supabase.from('menu_generator_settings').select('settings_json').eq('id','default').maybeSingle();if(readError)throw new Error('無法讀取原有設定：'+readError.message);
-                const merged={...(latestRow?.settings_json||{})};merged.customerOrderSpicySettings=spicy;merged.customerOrderSoldOutProductIds=soldOut;merged.customerOrderSoldOutDate=today;merged.customerOrderGiftDrinkProductIds=giftDrinkIds;merged.menuItemSettings=menuItemSettings;merged.customerOrderLeaderboardProductIds=leaderboardIds;merged.customerOrderProductImages=nextImageMap;
-                const {error:saveError}=await _supabase.from('menu_generator_settings').upsert({id:'default',settings_json:merged,updated_at:new Date().toISOString()},{onConflict:'id'});if(saveError)throw saveError;
-                customerAdminProductImages=nextImageMap;customerAdminPendingProductImageFiles={};customerAdminPendingProductImageRemovals.clear();
-                customerAdminSettingsJson={...customerAdminSettingsJson,...merged};customerAdminSettingsLoaded=true;
-                // 設定寫入成功即回報完成；舊照片刪除改在背景執行，不阻塞儲存按鈕。
+                if(hasImageChanges)settingsPatch.customerOrderProductImages=nextImageMap;
+
+                // 讀取最新 JSON 後只合併差異欄位，避免覆蓋其他頁面或其他管理者的新設定。
+                const {data:latestRow,error:readError}=await _supabase.from('menu_generator_settings').select('settings_json').eq('id','default').maybeSingle();
+                if(readError)throw new Error('無法讀取原有設定：'+readError.message);
+                const latestSettings=latestRow?.settings_json||{};
+                const merged={...latestSettings,...settingsPatch};
+                const {error:saveError}=await _supabase.from('menu_generator_settings').upsert({id:'default',settings_json:merged,updated_at:new Date().toISOString()},{onConflict:'id'});
+                if(saveError)throw saveError;
+
+                customerAdminProductImages=merged.customerOrderProductImages||customerAdminProductImages||{};
+                customerAdminPendingProductImageFiles={};
+                customerAdminPendingProductImageRemovals.clear();
+                customerAdminSettingsJson=merged;
+                customerAdminSettingsLoaded=true;
+                // 寫入成功後才清理舊照片；清理失敗不影響已保存的新設定。
                 if(pathsToRemove.length){_supabase.storage.from('customer-menu-images').remove(pathsToRemove).then(({error})=>{if(error)console.warn('舊照片清理失敗',error);}).catch(error=>console.warn('舊照片清理失敗',error));}
                 for(const id of uploadedProductIds){const status=document.getElementById('customer-menu-image-status-'+id);if(status)status.textContent='✓ 已儲存';}
                 for(const id of removedProductIds){const status=document.getElementById('customer-menu-image-status-'+id);if(status)status.textContent='照片已移除';}
-                if(saveButton){saveButton.textContent='✓ 已儲存';setTimeout(()=>{if(saveButton.isConnected){saveButton.textContent='儲存餐點管理設定';saveButton.disabled=false;}},1600);}customerOrderAlert('餐點管理設定已儲存，客人點餐頁將同步更新。');
-            }catch(error){if(newPaths.length){try{await _supabase.storage.from('customer-menu-images').remove(newPaths);}catch(cleanupError){console.warn('清理未完成的照片上傳失敗',cleanupError);}}console.error('儲存餐點管理失敗',error);customerOrderAlert('儲存餐點管理失敗：'+(error?.message||'請稍後再試'));if(saveButton){saveButton.textContent='儲存餐點管理設定';saveButton.disabled=false;}}
+                if(saveButton){saveButton.textContent='✓ 已儲存';setTimeout(()=>{if(saveButton.isConnected){saveButton.textContent='儲存餐點管理設定';saveButton.disabled=false;}},1600);}
+                customerOrderAlert('餐點管理設定已儲存，客人點餐頁將同步更新。');
+            }catch(error){
+                if(newPaths.length){try{await _supabase.storage.from('customer-menu-images').remove(newPaths);}catch(cleanupError){console.warn('清理未完成的照片上傳失敗',cleanupError);}}
+                console.error('儲存餐點管理失敗',error);
+                customerOrderAlert('儲存餐點管理失敗：'+(error?.message||'請稍後再試'));
+                if(saveButton){saveButton.textContent='儲存餐點管理設定';saveButton.disabled=false;}
+            }
         }
         // 舊函式名稱保留相容，避免既有入口呼叫失效。
         async function renderCustomerSpicySettings(){return renderCustomerMenuManagement();}
