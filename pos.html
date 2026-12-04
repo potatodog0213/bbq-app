@@ -1147,7 +1147,8 @@ function subscribe(){if(realtime)sb.removeChannel(realtime);realtime=sb.channel(
 // 外送平台擷取與資料庫匯入：使用既有 pos_orders 欄位，不修改 Supabase 結構
 const DELIVERY_BRIDGE_URL='http://127.0.0.1:8765/snapshot';
 const DELIVERY_STATUS_URL='http://127.0.0.1:8765/status';
-let deliveryBridgeTimer=null,deliveryImportBusy={ubereats:false,foodpanda:false};
+const DELIVERY_ACK_URL='http://127.0.0.1:8765/ack';
+let deliveryBridgeTimer=null,deliveryBridgePolling=false;
 const deliveryOrders={ubereats:[],foodpanda:[]};
 const deliverySelectedDates={ubereats:localDate(new Date()),foodpanda:localDate(new Date())};
 let deliveryPickerChannel=null,deliveryPickerYear=null,deliveryPickerMonth=null,deliveryTempPickerDate=null;
@@ -1194,18 +1195,19 @@ function parseUberEatsSnapshot(raw){
   return {orderId:String(matching[0].orderId),total,items};
 }
 async function importUberEatsSnapshot(snap){
-  if(deliveryImportBusy.ubereats||!snap?.text)return;const parsed=parseUberEatsSnapshot(String(snap.text));if(!parsed)return;
-  deliveryImportBusy.ubereats=true;
+  if(!snap?.text)return false;
+  const parsed=parseUberEatsSnapshot(String(snap.text));
+  if(!parsed){console.warn('[外送訂單] UberEats 快照尚無法解析，保留在 Bridge 佇列等待檢查：',snap.id||'無 ID');return false;}
   try{
     const note='外送平台訂單編號：'+parsed.orderId;
     const {data:existing,error:checkError}=await sb.from('pos_orders').select('id').eq('channel','ubereats').eq('note',note).limit(1);
-    if(checkError)throw checkError;if(existing?.length)return;
+    if(checkError)throw checkError;
+    if(existing?.length)return true;
     const payload={channel:'ubereats',items:parsed.items,total_amount:parsed.total,note,status:'new'};
     const {error}=await sb.from('pos_orders').insert(payload);if(error)throw error;
-    await loadDeliveryOrders('ubereats');if(selectedOrderDate===localDate(new Date()))await loadOrders();
     console.info('[外送訂單] UberEats 已保存至 pos_orders：',parsed.orderId);
-  }catch(e){console.error('[外送訂單] UberEats 匯入失敗：',e);const status=document.getElementById('ubereats-connection');if(status)status.textContent='資料讀取成功，但保存失敗';}
-  finally{deliveryImportBusy.ubereats=false;}
+    return true;
+  }catch(e){console.error('[外送訂單] UberEats 匯入失敗，快照保留待重試：',e);const status=document.getElementById('ubereats-connection');if(status)status.textContent='資料讀取成功，但保存失敗';return false;}
 }
 function parseFoodpandaSnapshot(raw){
   const marker='【MALINJI_FOODPANDA_ROWS_JSON】';const markerAt=raw.indexOf(marker);if(markerAt<0)return null;
@@ -1228,17 +1230,24 @@ function parseFoodpandaSnapshot(raw){
   return {orderId:String(detail.orderId),total,items,placedAt:detail.placedAt};
 }
 async function importFoodpandaSnapshot(snap){
-  if(deliveryImportBusy.foodpanda||!snap?.text)return;const parsed=parseFoodpandaSnapshot(String(snap.text));if(!parsed)return;
-  deliveryImportBusy.foodpanda=true;
+  if(!snap?.text)return false;
+  const parsed=parseFoodpandaSnapshot(String(snap.text));
+  if(!parsed){console.warn('[外送訂單] foodpanda 快照尚無法解析，保留在 Bridge 佇列等待檢查：',snap.id||'無 ID');return false;}
   try{
     const note='外送平台訂單編號：'+parsed.orderId;
     const {data:existing,error:checkError}=await sb.from('pos_orders').select('id').eq('channel','foodpanda').eq('note',note).limit(1);
-    if(checkError)throw checkError;if(existing?.length)return;
+    if(checkError)throw checkError;
+    if(existing?.length)return true;
     const {error}=await sb.from('pos_orders').insert({channel:'foodpanda',items:parsed.items,total_amount:parsed.total,note,status:'new'});if(error)throw error;
-    await loadDeliveryOrders('foodpanda');if(selectedOrderDate===localDate(new Date()))await loadOrders();
     console.info('[外送訂單] foodpanda 已保存至 pos_orders：',parsed.orderId);
-  }catch(e){console.error('[外送訂單] foodpanda 匯入失敗：',e);const status=document.getElementById('foodpanda-connection');if(status)status.textContent='資料讀取成功，但保存失敗';}
-  finally{deliveryImportBusy.foodpanda=false;}
+    return true;
+  }catch(e){console.error('[外送訂單] foodpanda 匯入失敗，快照保留待重試：',e);const status=document.getElementById('foodpanda-connection');if(status)status.textContent='資料讀取成功，但保存失敗';return false;}
+}
+async function acknowledgeDeliverySnapshot(channel,snapshotId){
+  if(!snapshotId)return false;
+  const response=await fetch(DELIVERY_ACK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({channel,ids:[snapshotId]})});
+  if(!response.ok)throw new Error('bridge ack '+response.status);
+  return true;
 }
 function updateDeliveryDateTriggerText(channel){const el=document.getElementById(channel+'-date-trigger-text');if(el)el.textContent=deliverySelectedDates[channel]||'選擇日期';const label=document.getElementById(channel+'-query-date-label');if(label)label.textContent='目前查詢：'+(deliverySelectedDates[channel]||'');}
 function toggleDeliveryDatePicker(channel,e){if(e)e.stopPropagation();const panel=document.getElementById(channel+'-date-picker');const trigger=document.getElementById(channel+'-date-trigger');if(!panel||!trigger)return;if(panel.classList.contains('show')){closeDeliveryDatePicker();return}deliveryPickerChannel=channel;const parts=(deliverySelectedDates[channel]||localDate(new Date())).split('-').map(Number);deliveryPickerYear=parts[0];deliveryPickerMonth=parts[1]-1;deliveryTempPickerDate=deliverySelectedDates[channel];renderDeliveryDatePicker();panel.classList.add('show');trigger.classList.add('open');trigger.setAttribute('aria-expanded','true');setTimeout(()=>document.addEventListener('click',onDeliveryDatePickerOutside),0)}
@@ -1302,23 +1311,41 @@ function renderDeliveryOrders(channel){
 
 async function setDeliveryOrderStatus(id,status,channel){const {error}=await sb.from('pos_orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error){alert('更新失敗：'+error.message);return}await loadDeliveryOrders(channel);if(selectedOrderDate===localDate(new Date()))await loadOrders();}
 async function pollDeliveryBridge(){
-  // 先獨立讀取心跳；沒有新訂單也能維持已連線狀態。
+  if(deliveryBridgePolling)return;
+  deliveryBridgePolling=true;
   try{
-    const sr=await fetch(DELIVERY_STATUS_URL,{cache:'no-store'});
-    if(!sr.ok)throw new Error('bridge status '+sr.status);
-    const statusData=await sr.json();
-    ['ubereats','foodpanda'].forEach(ch=>renderDeliveryCapture(ch,statusData[ch]||null));
-  }catch(e){
-    ['ubereats','foodpanda'].forEach(ch=>renderDeliveryCapture(ch,null));
-  }
-  // 訂單快照仍走原本流程；心跳不會觸發匯入或寫入 Supabase。
-  try{
+    // 心跳與訂單佇列分開讀取；心跳不會觸發匯入或寫入 Supabase。
+    try{
+      const sr=await fetch(DELIVERY_STATUS_URL,{cache:'no-store'});
+      if(!sr.ok)throw new Error('bridge status '+sr.status);
+      const statusData=await sr.json();
+      ['ubereats','foodpanda'].forEach(ch=>renderDeliveryCapture(ch,statusData[ch]||null));
+    }catch(e){['ubereats','foodpanda'].forEach(ch=>renderDeliveryCapture(ch,null));}
+
     const r=await fetch(DELIVERY_BRIDGE_URL,{cache:'no-store'});
     if(!r.ok)throw new Error('bridge snapshot '+r.status);
     const data=await r.json();
-    if(data.ubereats)await importUberEatsSnapshot(data.ubereats);
-    if(data.foodpanda)await importFoodpandaSnapshot(data.foodpanda);
-  }catch(e){console.warn('外送訂單快照讀取失敗：',e);}
+    for(const channel of ['ubereats','foodpanda']){
+      const snapshots=Array.isArray(data[channel])?data[channel]:(data[channel]?[data[channel]]:[]);
+      let insertedAny=false;
+      for(const snap of snapshots){
+        const handled=channel==='ubereats'
+          ?await importUberEatsSnapshot(snap)
+          :await importFoodpandaSnapshot(snap);
+        if(!handled)continue;
+        // 只有資料庫已存在（去重）或成功寫入後，才向 Bridge 確認移除該筆。
+        try{await acknowledgeDeliverySnapshot(channel,snap.id);}
+        catch(ackError){console.warn('[外送訂單] '+channel+' 訂單已處理，但 Bridge 確認失敗；下次輪詢會安全去重：',snap.id,ackError);}
+        // 查重後若已存在，重載清單也無害；確保每批多筆處理完畫面同步更新。
+        insertedAny=true;
+      }
+      if(insertedAny){
+        await loadDeliveryOrders(channel);
+        if(selectedOrderDate===localDate(new Date()))await loadOrders();
+      }
+    }
+  }catch(e){console.warn('外送訂單佇列讀取失敗：',e);}
+  finally{deliveryBridgePolling=false;}
 }
 function startDeliveryBridgePolling(){if(deliveryBridgeTimer)return;pollDeliveryBridge();deliveryBridgeTimer=setInterval(pollDeliveryBridge,2500)}
 startDeliveryBridgePolling();
