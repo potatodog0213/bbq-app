@@ -1575,6 +1575,7 @@ html.customer-orders-standalone #sub-view{display:block!important}
         let customerOrderRealtime = null;
         let customerOrderWatchTimer = null;
         let customerAdminOrders = [];
+        let customerAdminOrdersLoadToken = 0;
         let customerAdminLineProfiles = Object.create(null);
         let customerAdminStatusFilter = 'all';
         let customerAdminQuery = { type: 'today' };
@@ -2137,33 +2138,44 @@ html.customer-orders-standalone #sub-view{display:block!important}
             if(error){console.warn('取餐前提醒查詢失敗',error);return;}customerCheckPickupPrepReminders(data||[]);
         }
         async function refreshCustomerAdminOrders(initial=false){
-            const box=document.getElementById('customer-admin-order-list');if(!box)return;if(initial)box.textContent='載入訂單中…';
+            const box=document.getElementById('customer-admin-order-list');if(!box)return;
+            const loadToken=++customerAdminOrdersLoadToken;
+            if(initial)box.textContent='載入訂單中…';
             let query=_supabase.from('customer_orders').select('id,customer_name,customer_phone,line_user_id,line_display_name,pickup_time,items,total_amount,note,status,created_at,daily_sequence,confirmed_at,preparing_at,completed_at,cancelled_at').order('created_at',{ascending:false}).limit(500);
             if(customerAdminQuery.type==='today'){const today=customerLocalDateValue(new Date()),bounds=customerAdminLocalDateBounds(today);query=query.gte('created_at',bounds.start).lt('created_at',bounds.end);}
             else{if(customerAdminQuery.phone)query=query.eq('customer_phone',customerAdminQuery.phone);if(customerAdminQuery.start){const bounds=customerAdminLocalDateBounds(customerAdminQuery.start);query=query.gte('created_at',bounds.start);}if(customerAdminQuery.end){const bounds=customerAdminLocalDateBounds(customerAdminQuery.end);query=query.lt('created_at',bounds.end);}}
-            const {data,error}=await query;if(error){if(initial)box.innerHTML='<p style="color:#b91c1c;">目前無法載入訂單。</p>';console.error(error);return;}
+            const {data,error}=await query;if(loadToken!==customerAdminOrdersLoadToken)return;
+            if(error){if(initial)box.innerHTML='<p style="color:#b91c1c;">目前無法載入訂單。</p>';console.error(error);return;}
             const orders=data||[],ids=orders.map(o=>o.id);customerCheckPickupPrepReminders(orders);
+            // 先顯示訂單主資料，不讓頭像、加購與修改稽核查詢阻擋整個訂單畫面。
+            customerAdminOrders=orders.map(o=>({...o,addons:[],change_requests:[],change_audits:[]}));
+            renderCustomerAdminOrderCards();
+            if(!ids.length)return;
             const missingLineIds=[...new Set(orders.map(o=>String(o.line_user_id||'')).filter(id=>/^U[0-9a-fA-F]{32}$/.test(id)&&!Object.prototype.hasOwnProperty.call(customerAdminLineProfiles,id)))].slice(0,80);
+            const backgroundTasks=[];
             if(missingLineIds.length){
-                try{
-                    const {data:profileResult,error:profileError}=await _supabase.functions.invoke('customer-line-profiles',{body:{user_ids:missingLineIds}});
-                    if(!profileError&&profileResult?.ok){Object.assign(customerAdminLineProfiles,profileResult.profiles||{});}
-                    else console.warn('[訂單頭像] LINE 頭像載入失敗',profileError||profileResult?.error);
-                }catch(profileError){console.warn('[訂單頭像] LINE 頭像載入失敗',profileError);}
-                missingLineIds.forEach(id=>{if(!Object.prototype.hasOwnProperty.call(customerAdminLineProfiles,id))customerAdminLineProfiles[id]={pictureUrl:'',displayName:''};});
+                backgroundTasks.push((async()=>{
+                    try{
+                        const {data:profileResult,error:profileError}=await _supabase.functions.invoke('customer-line-profiles',{body:{user_ids:missingLineIds}});
+                        if(!profileError&&profileResult?.ok){Object.assign(customerAdminLineProfiles,profileResult.profiles||{});}
+                        else console.warn('[訂單頭像] LINE 頭像載入失敗',profileError||profileResult?.error);
+                    }catch(profileError){console.warn('[訂單頭像] LINE 頭像載入失敗',profileError);}
+                    missingLineIds.forEach(id=>{if(!Object.prototype.hasOwnProperty.call(customerAdminLineProfiles,id))customerAdminLineProfiles[id]={pictureUrl:'',displayName:''};});
+                })());
             }
-            let addons=[],requests=[];
-            if(ids.length){
+            backgroundTasks.push((async()=>{
                 const [a,r,h]=await Promise.all([
                     _supabase.from('customer_order_addons').select('id,order_id,items,total_amount,created_at').in('order_id',ids).order('created_at',{ascending:true}),
                     _supabase.from('customer_order_change_requests').select('id,order_id,proposal_text,reason,status,requested_at,reviewed_at,expires_at,completed_at').in('order_id',ids).order('requested_at',{ascending:false}),
                     _supabase.from('customer_order_change_audit').select('id,order_id,request_id,old_items,new_items,old_total_amount,new_total_amount,old_note,new_note,created_at').in('order_id',ids).order('created_at',{ascending:false})
                 ]);
-                if(a.error||r.error||h.error){console.error('讀取訂單異動、修改申請或修改稽核失敗',a.error||r.error||h.error);}
-                addons=a.data||[];requests=r.data||[];var audits=h.data||[];
-            }else{var audits=[];}
-            customerAdminOrders=orders.map(o=>({...o,addons:addons.filter(a=>a.order_id===o.id),change_requests:requests.filter(r=>r.order_id===o.id),change_audits:audits.filter(h=>h.order_id===o.id)}));
-            renderCustomerAdminOrderCards();
+                if(a.error||r.error||h.error)console.error('讀取訂單異動、修改申請或修改稽核失敗',a.error||r.error||h.error);
+                if(loadToken!==customerAdminOrdersLoadToken)return;
+                const addons=a.data||[],requests=r.data||[],audits=h.data||[];
+                customerAdminOrders=orders.map(o=>({...o,addons:addons.filter(x=>x.order_id===o.id),change_requests:requests.filter(x=>x.order_id===o.id),change_audits:audits.filter(x=>x.order_id===o.id)}));
+            })());
+            await Promise.allSettled(backgroundTasks);
+            if(loadToken===customerAdminOrdersLoadToken)renderCustomerAdminOrderCards();
         }
 
         function customerFormatOrderDetailTable(items){
@@ -2295,7 +2307,8 @@ async function compressCustomerMenuImage(file){if(!file||!file.type.startsWith('
                 const {error:saveError}=await _supabase.from('menu_generator_settings').upsert({id:'default',settings_json:merged,updated_at:new Date().toISOString()},{onConflict:'id'});if(saveError)throw saveError;
                 customerAdminProductImages=nextImageMap;customerAdminPendingProductImageFiles={};customerAdminPendingProductImageRemovals.clear();
                 customerAdminSettingsJson={...customerAdminSettingsJson,...merged};customerAdminSettingsLoaded=true;
-                for(const path of pathsToRemove){const {error}=await _supabase.storage.from('customer-menu-images').remove([path]);if(error)console.warn('舊照片清理失敗',error);}
+                // 設定寫入成功即回報完成；舊照片刪除改在背景執行，不阻塞儲存按鈕。
+                if(pathsToRemove.length){_supabase.storage.from('customer-menu-images').remove(pathsToRemove).then(({error})=>{if(error)console.warn('舊照片清理失敗',error);}).catch(error=>console.warn('舊照片清理失敗',error));}
                 for(const id of uploadedProductIds){const status=document.getElementById('customer-menu-image-status-'+id);if(status)status.textContent='✓ 已儲存';}
                 for(const id of removedProductIds){const status=document.getElementById('customer-menu-image-status-'+id);if(status)status.textContent='照片已移除';}
                 if(saveButton){saveButton.textContent='✓ 已儲存';setTimeout(()=>{if(saveButton.isConnected){saveButton.textContent='儲存餐點管理設定';saveButton.disabled=false;}},1600);}customerOrderAlert('餐點管理設定已儲存，客人點餐頁將同步更新。');
