@@ -8,7 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="馬鈴吉POS">
 <meta name="theme-color" content="#f6f3ee">
 <title>馬鈴吉碳烤｜POS 收銀台</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+</script>
 <style>
 :root{--cream:#f8eddb;--ink:#392d23;--muted:#897866;--line:#e8d8c4;--green:#09bf6a;--pink:#d60f63}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f6f3ee;color:var(--ink)}
@@ -484,6 +485,21 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
   overscroll-behavior:contain;
 }
 
+
+/* 商品大分類按鈕外觀設定 */
+.category button{background:var(--malinji-category-bg,#fffaf4);color:var(--malinji-category-text,#72563f);font-size:var(--malinji-category-font-size,16px)}
+.category button.active{background:var(--malinji-category-active,#5c432e);color:var(--malinji-category-text,#72563f);border-color:var(--malinji-category-active,#5c432e)}
+.current-color-display{display:inline-flex;align-items:center;gap:8px;margin-left:auto;margin-right:12px;color:#6f5b48;font-size:13px;white-space:nowrap}
+.current-color-display i{display:inline-block;width:24px;height:24px;border:1px solid #b9aa98;border-radius:7px;background:#f6f3ee;box-shadow:inset 0 0 0 1px #ffffff66}
+.current-color-display code,.category-color-control code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#5c4a39}
+.interface-setting-help{margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.65}
+.category-style-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.category-style-control{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fffdf9;color:#594632;font-weight:800}
+.category-color-control{display:inline-flex;align-items:center;gap:8px}
+.category-color-control input[type=color]{width:38px;height:32px;padding:2px;border:1px solid #d9cbbb;border-radius:8px;background:white;cursor:pointer}
+.category-style-control input[type=range]{width:44%;min-width:100px;accent-color:#76563a}
+.category-style-control strong{font-family:ui-monospace,Consolas,monospace;color:#5c432e}
+@media(max-width:700px){.category-style-grid{grid-template-columns:1fr}.current-color-display{margin-left:0;margin-right:0}.interface-setting-row{flex-wrap:wrap}}
 </style></head><body>
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
 <div id="app" class="app" style="display:none">
@@ -519,19 +535,33 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
     <div class="interface-category-head"><span class="interface-category-mark">🎨</span><h3 id="interface-category-layout">版面設計</h3></div>
     <div class="interface-setting-row">
       <strong>UberEats 背景顏色</strong>
+      <span class="current-color-display"><i id="bg-current-ubereats-orders"></i><code id="bg-current-ubereats-orders-hex">#F6F3EE</code></span>
       <button type="button" onclick="openBackgroundColorPickerFor('ubereats-orders')">調整顏色</button>
     </div>
     <div class="interface-setting-row">
       <strong>Foodpanda 背景顏色</strong>
+      <span class="current-color-display"><i id="bg-current-foodpanda-orders"></i><code id="bg-current-foodpanda-orders-hex">#F6F3EE</code></span>
       <button type="button" onclick="openBackgroundColorPickerFor('foodpanda-orders')">調整顏色</button>
     </div>
     <div class="interface-setting-row">
       <strong>現場訂單背景顏色</strong>
+      <span class="current-color-display"><i id="bg-current-onsite-orders"></i><code id="bg-current-onsite-orders-hex">#F6F3EE</code></span>
       <button type="button" onclick="openBackgroundColorPickerFor('onsite-orders')">調整顏色</button>
     </div>
     <div class="interface-setting-row">
       <strong>其他介面背景顏色</strong>
+      <span class="current-color-display"><i id="bg-current-other"></i><code id="bg-current-other-hex">#F6F3EE</code></span>
       <button type="button" onclick="openBackgroundColorPickerFor('other')">調整顏色</button>
+    </div>
+  </section>
+  <section class="interface-category" aria-labelledby="interface-category-buttons">
+    <div class="interface-category-head"><span class="interface-category-mark">🖌️</span><h3 id="interface-category-buttons">商品大分類按鈕設計</h3></div>
+    <p class="interface-setting-help">可調整收銀台商品大分類按鈕的底色、選取顏色、文字顏色與字體大小，設定會自動保存。</p>
+    <div class="category-style-grid">
+      <label class="category-style-control"><span>一般按鈕顏色</span><span class="category-color-control"><input type="color" id="category-bg-color" value="#FFFAF4" oninput="updateCategoryStyleSetting('bg',this.value)"><code id="category-bg-color-value">#FFFAF4</code></span></label>
+      <label class="category-style-control"><span>選取中按鈕顏色</span><span class="category-color-control"><input type="color" id="category-active-color" value="#5C432E" oninput="updateCategoryStyleSetting('active',this.value)"><code id="category-active-color-value">#5C432E</code></span></label>
+      <label class="category-style-control"><span>按鈕文字顏色</span><span class="category-color-control"><input type="color" id="category-text-color" value="#72563F" oninput="updateCategoryStyleSetting('text',this.value)"><code id="category-text-color-value">#72563F</code></span></label>
+      <label class="category-style-control"><span>按鈕字體大小 <strong id="category-font-size-value">16 px</strong></span><input type="range" id="category-font-size" min="12" max="26" step="1" value="16" oninput="updateCategoryStyleSetting('fontSize',this.value)"></label>
     </div>
   </section>
 </div></section>
@@ -1375,5 +1405,20 @@ function chooseBackgroundColorFromPointer(event){const canvas=document.getElemen
 function hslToHex(h,s,l){const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12,color=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*color).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4).toUpperCase()}
 function saveBackgroundColor(){savedPosBackgroundColors[pendingBackgroundTarget]=pendingPosBackgroundColor;applyBackgroundTargetColor(pendingBackgroundTarget,pendingPosBackgroundColor);try{localStorage.setItem(POS_BG_COLOR_KEY,JSON.stringify(savedPosBackgroundColors))}catch(e){}closeBackgroundColorPicker()}
 (function setupBackgroundColorWheel(){const canvas=document.getElementById('background-color-wheel');if(!canvas)return;let dragging=false;canvas.addEventListener('pointerdown',e=>{dragging=true;canvas.setPointerCapture?.(e.pointerId);chooseBackgroundColorFromPointer(e)});canvas.addEventListener('pointermove',e=>{if(dragging)chooseBackgroundColorFromPointer(e)});['pointerup','pointercancel','lostpointercapture'].forEach(type=>canvas.addEventListener(type,()=>{dragging=false}));applySavedPosBackgroundColor();selectBackgroundTarget(pendingBackgroundTarget);['ubereats','foodpanda'].forEach(ch=>updateDeliveryDateTriggerText(ch))})();
+
+// 商品大分類按鈕樣式：獨立保存，不影響商品、訂單或資料庫設定
+const POS_CATEGORY_STYLE_KEY='malinji_pos_category_button_style_v1';
+const DEFAULT_CATEGORY_STYLE={bg:'#FFFAF4',active:'#5C432E',text:'#72563F',fontSize:16};
+let savedCategoryButtonStyle={...DEFAULT_CATEGORY_STYLE};
+function normalizeCategoryStyleColor(value,fallback){const m=String(value||'').match(/^#?([0-9a-f]{6})$/i);return m?'#'+m[1].toUpperCase():fallback}
+function applyCategoryButtonStyle(){const root=document.documentElement,st=savedCategoryButtonStyle;root.style.setProperty('--malinji-category-bg',st.bg);root.style.setProperty('--malinji-category-active',st.active);root.style.setProperty('--malinji-category-text',st.text);root.style.setProperty('--malinji-category-font-size',Number(st.fontSize)+'px')}
+function updateCategoryStyleDisplays(){[['bg','category-bg-color','category-bg-color-value'],['active','category-active-color','category-active-color-value'],['text','category-text-color','category-text-color-value']].forEach(([key,inputId,valueId])=>{const input=document.getElementById(inputId),value=document.getElementById(valueId);if(input)input.value=savedCategoryButtonStyle[key];if(value)value.textContent=savedCategoryButtonStyle[key]});const range=document.getElementById('category-font-size'),label=document.getElementById('category-font-size-value');if(range)range.value=savedCategoryButtonStyle.fontSize;if(label)label.textContent=Number(savedCategoryButtonStyle.fontSize)+' px'}
+function updateCategoryStyleSetting(key,value){if(key==='fontSize')savedCategoryButtonStyle.fontSize=Math.max(12,Math.min(26,Number(value)||16));else if(['bg','active','text'].includes(key))savedCategoryButtonStyle[key]=normalizeCategoryStyleColor(value,DEFAULT_CATEGORY_STYLE[key]);applyCategoryButtonStyle();updateCategoryStyleDisplays();try{localStorage.setItem(POS_CATEGORY_STYLE_KEY,JSON.stringify(savedCategoryButtonStyle))}catch(e){}}
+function loadCategoryButtonStyle(){try{const raw=localStorage.getItem(POS_CATEGORY_STYLE_KEY);if(raw){const parsed=JSON.parse(raw)||{};savedCategoryButtonStyle={bg:normalizeCategoryStyleColor(parsed.bg,DEFAULT_CATEGORY_STYLE.bg),active:normalizeCategoryStyleColor(parsed.active,DEFAULT_CATEGORY_STYLE.active),text:normalizeCategoryStyleColor(parsed.text,DEFAULT_CATEGORY_STYLE.text),fontSize:Math.max(12,Math.min(26,Number(parsed.fontSize)||DEFAULT_CATEGORY_STYLE.fontSize))}}}catch(e){savedCategoryButtonStyle={...DEFAULT_CATEGORY_STYLE}}applyCategoryButtonStyle();updateCategoryStyleDisplays()}
+function updateCurrentBackgroundColorDisplays(){['ubereats-orders','foodpanda-orders','onsite-orders','other'].forEach(target=>{const el=backgroundTargetElement(target),saved=savedPosBackgroundColors[target],computed=getComputedStyle(el||document.body).backgroundColor,rgb=computed.match(/\d+/g)?.slice(0,3)||[246,243,238],hex=saved?normalizeHexColor(saved):'#'+rgb.map(v=>Number(v).toString(16).padStart(2,'0')).join('').toUpperCase(),swatch=document.getElementById('bg-current-'+target),label=document.getElementById('bg-current-'+target+'-hex');if(swatch)swatch.style.backgroundColor=hex;if(label)label.textContent=hex})}
+const originalSaveBackgroundColor=saveBackgroundColor;
+saveBackgroundColor=function(){originalSaveBackgroundColor();updateCurrentBackgroundColorDisplays()};
+(function setupInterfaceStyleSettings(){loadCategoryButtonStyle();updateCurrentBackgroundColorDisplays()})();
+
 </script></body></html>
 
