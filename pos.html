@@ -762,7 +762,8 @@ async function submitOrder(){
 function openSuccess(){document.getElementById('success-overlay').classList.add('show')}
 function closeSuccess(){document.getElementById('success-overlay').classList.remove('show')}
 function dateBounds(dateString){const [y,m,d]=dateString.split('-').map(Number);const start=new Date(y,m-1,d,0,0,0,0);const end=new Date(y,m-1,d+1,0,0,0,0);return {start,end}}
-async function loadOrders(){const {start,end}=dateBounds(selectedOrderDate);const {data,error}=await sb.from('pos_orders').select('*').gte('created_at',start.toISOString()).lt('created_at',end.toISOString()).order('created_at',{ascending:false});if(error){console.error(error);return}orders=data||[];renderOrders()} 
+let ordersRenderSignature='';
+async function loadOrders(){const {start,end}=dateBounds(selectedOrderDate);const {data,error}=await sb.from('pos_orders').select('*').gte('created_at',start.toISOString()).lt('created_at',end.toISOString()).order('created_at',{ascending:false});if(error){console.error(error);return}const next=data||[];const signature=JSON.stringify(next);if(signature===ordersRenderSignature)return;orders=next;ordersRenderSignature=signature;renderOrders()} 
 function applyOrderDate(){if(!selectedOrderDate)return;loadOrders()}
 function updateDateTriggerText(){const el=document.getElementById('date-trigger-text');if(el)el.textContent=selectedOrderDate||'選擇日期'}
 function toggleDatePicker(e){if(e)e.stopPropagation();const panel=document.getElementById('date-picker');const trigger=document.getElementById('date-trigger');const open=panel.classList.contains('show');if(open){closeDatePicker();return}const parts=(selectedOrderDate||localDate(new Date())).split('-').map(Number);pickerYear=parts[0];pickerMonth=parts[1]-1;tempPickerDate=selectedOrderDate;renderDatePicker();panel.classList.add('show');trigger.classList.add('open');trigger.setAttribute('aria-expanded','true');setTimeout(()=>document.addEventListener('click',onDatePickerOutside),0)}
@@ -1142,7 +1143,8 @@ async function saveEditOrder(){
   await loadOrders();
 }
 
-function subscribe(){if(realtime)sb.removeChannel(realtime);realtime=sb.channel('pos-orders-live').on('postgres_changes',{event:'*',schema:'public',table:'pos_orders'},()=>loadOrders()).on('postgres_changes',{event:'*',schema:'public',table:'customer_orders'},()=>{if(document.getElementById('customer-online')?.style.display!=='none')loadCustomerOnlineOrders()}).subscribe()}
+let posOrdersRealtimeTimer=null;
+function subscribe(){if(realtime)sb.removeChannel(realtime);realtime=sb.channel('pos-orders-live').on('postgres_changes',{event:'*',schema:'public',table:'pos_orders'},()=>{if(posOrdersRealtimeTimer)clearTimeout(posOrdersRealtimeTimer);posOrdersRealtimeTimer=setTimeout(()=>{posOrdersRealtimeTimer=null;loadOrders()},350)}).on('postgres_changes',{event:'*',schema:'public',table:'customer_orders'},()=>{if(document.getElementById('customer-online')?.style.display!=='none')loadCustomerOnlineOrders()}).subscribe()}
 
 // 外送平台擷取與資料庫匯入：使用既有 pos_orders 欄位，不修改 Supabase 結構
 const DELIVERY_BRIDGE_URL='http://127.0.0.1:8765/snapshot';
@@ -1264,7 +1266,6 @@ async function loadDeliveryOrders(channel){
   const target=document.getElementById(channel+'-saved-orders');if(!target)return;
   const selectedDate=deliverySelectedDates[channel]||localDate(new Date());
   const {start,end}=dateBounds(selectedDate);
-  target.innerHTML='<div class="delivery-saved-empty">載入訂單中…</div>';
   const {data,error}=await sb.from('pos_orders').select('*').eq('channel',channel).gte('created_at',start.toISOString()).lt('created_at',end.toISOString()).order('created_at',{ascending:false});
   if(error){console.error('[外送訂單] 讀取失敗',error);target.innerHTML='<div class="delivery-saved-empty">讀取失敗：'+escapeDeliveryText(error.message)+'</div>';return;}
   deliveryOrders[channel]=data||[];renderDeliveryOrders(channel);updateDeliveryDateTriggerText(channel);
