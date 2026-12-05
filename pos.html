@@ -486,9 +486,9 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 }
 
 
-/* 商品大分類按鈕外觀設定 */
-.category button{background:var(--malinji-category-bg,#fffaf4);color:var(--malinji-category-text,#72563f);font-size:var(--malinji-category-font-size,16px)}
-.category button.active{background:var(--malinji-category-active,#5c432e);color:var(--malinji-category-text,#72563f);border-color:var(--malinji-category-active,#5c432e)}
+/* 商品大分類按鈕外觀設定：每個分類使用自己的底色，選取時才套用共用選取色 */
+.category button{background:var(--category-item-bg,#fffaf4);color:var(--malinji-category-text,#72563f);font-size:var(--malinji-category-font-size,16px)}
+.category button.active{background:var(--malinji-category-active,#5c432e);color:var(--malinji-category-active-text,#fff);border-color:var(--malinji-category-active,#5c432e)}
 .current-color-display{display:inline-flex;align-items:center;gap:8px;margin-left:auto;margin-right:12px;color:#6f5b48;font-size:13px;white-space:nowrap}
 .current-color-display i{display:inline-block;width:24px;height:24px;border:1px solid #b9aa98;border-radius:7px;background:#f6f3ee;box-shadow:inset 0 0 0 1px #ffffff66}
 .current-color-display code,.category-color-control code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#5c4a39}
@@ -966,15 +966,23 @@ function renderCustomerOnlineOrders(){
   if(!list)return;
   list.innerHTML=rows.map(o=>{
     const items=Array.isArray(o.items)?o.items:[];
-    const itemRows=items.map(i=>{
-      const qty=Number(i.quantity)||0;
-      const unit=Number(i.unit_price)||0;
-      const sub=i.subtotal!=null?Number(i.subtotal):unit*qty;
-      const opts=[];
-      if(i.sauce_level)opts.push(esc(i.sauce_level));
-      if(i.pepper_level)opts.push(esc(i.pepper_level));
-      if(i.spice_level)opts.push('辣度：'+esc(i.spice_level));
-      return `<div class="oi-row ${i.is_gift?'order-item-gift':''}"><div class="oi-name">${esc(i.name||i.product_name||'餐點')}${i.is_gift?'<span class="gift-badge">贈品</span>':''}${opts.length?`<small class="order-item-opts">${opts.join('・')}</small>`:''}</div><div class="oi-unit">${i.is_gift?'—':money(unit)}</div><div class="oi-qty">${qty}</div><div class="oi-sub">${i.is_gift?'—':money(sub)}</div></div>`;
+    const spiceOrder=['不辣','小辣','中辣','大辣'];
+    const bySpice={};
+    items.forEach(i=>{
+      const spice=spiceOrder.includes(i.spice_level)?i.spice_level:(i.is_gift?'贈品':(i.spice_level||'其他'));
+      (bySpice[spice]=bySpice[spice]||[]).push(i);
+    });
+    const itemRows=[...spiceOrder,'贈品','其他'].filter(sp=>bySpice[sp]?.length).map(sp=>{
+      const rowsHtml=bySpice[sp].map(i=>{
+        const qty=Number(i.quantity)||0;
+        const unit=Number(i.unit_price)||0;
+        const sub=i.subtotal!=null?Number(i.subtotal):unit*qty;
+        const opts=[];
+        if(i.sauce_level)opts.push(esc(i.sauce_level));
+        if(i.pepper_level)opts.push(esc(i.pepper_level));
+        return `<div class="oi-row ${i.is_gift?'order-item-gift':''}"><div class="oi-name">${esc(i.name||i.product_name||'餐點')}${i.is_gift?'<span class="gift-badge">贈品</span>':''}${opts.length?`<small class="order-item-opts">${opts.join('・')}</small>`:''}</div><div class="oi-unit">${i.is_gift?'—':money(unit)}</div><div class="oi-qty">${qty}</div><div class="oi-sub">${i.is_gift?'—':money(sub)}</div></div>`;
+      }).join('');
+      return `<div class="oi-spice-group"><div class="oi-spice-title">${esc(sp)}</div><div class="oi-head"><span>商品名稱</span><span>單價</span><span>數量</span><span>小計</span></div>${rowsHtml}</div>`;
     }).join('')||'<div style="color:#897866;padding:8px 0">（無品項）</div>';
     const state=o.status||'new';
     const actions=(state==='confirmed'?`<button class="start-btn" onclick="updateCustomerOnlineStatus('${esc(String(o.id))}','preparing')">開始製作</button>`:'')+
@@ -984,7 +992,7 @@ function renderCustomerOnlineOrders(){
     return `<article class="order-card ch-customer">
       <div class="order-card-head"><span>客人線上 #${esc(o.daily_sequence||String(o.id).slice(0,6))}</span><span class="status-pill ${esc(state)}">${statusMap[state]||esc(state)}</span></div>
       <div class="order-card-body">
-        <div class="order-items-table"><div class="oi-head"><span>商品名稱</span><span>單價</span><span>數量</span><span>小計</span></div>${itemRows}</div>
+        <div class="order-items-table">${itemRows}</div>
         <div class="order-meta"><span>下單時間：${new Date(o.created_at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}</span><span>取餐時間：${esc(pickup)}</span><span class="order-amount">${money(o.total_amount)}</span></div>
         <div class="order-meta"><span>客人：${esc(name)}</span>${o.customer_phone?`<span>電話：${esc(o.customer_phone)}</span>`:''}</div>
         ${o.note?`<p>備註：${esc(o.note)}</p>`:''}
@@ -1431,7 +1439,7 @@ const DEFAULT_CATEGORY_STYLE={categories:{...DEFAULT_CATEGORY_COLORS},active:'#5
 let savedCategoryButtonStyle={categories:{...DEFAULT_CATEGORY_COLORS},active:DEFAULT_CATEGORY_STYLE.active,text:DEFAULT_CATEGORY_STYLE.text,fontSize:DEFAULT_CATEGORY_STYLE.fontSize};
 function normalizeCategoryStyleColor(value,fallback){const m=String(value||'').match(/^#?([0-9a-f]{6})$/i);return m?'#'+m[1].toUpperCase():fallback}
 function getCategoryButtonColor(categoryName){return normalizeCategoryStyleColor(savedCategoryButtonStyle.categories?.[categoryName],DEFAULT_CATEGORY_COLORS[categoryName]||'#FFFAF4')}
-function applyCategoryButtonStyle(){const root=document.documentElement,st=savedCategoryButtonStyle;root.style.setProperty('--malinji-category-active',st.active);root.style.setProperty('--malinji-category-text',st.text);root.style.setProperty('--malinji-category-font-size',Number(st.fontSize)+'px');document.querySelectorAll('#categories button').forEach(button=>{const name=button.textContent.trim();button.style.setProperty('--category-item-bg',getCategoryButtonColor(name))})}
+function applyCategoryButtonStyle(){const root=document.documentElement,st=savedCategoryButtonStyle;root.style.setProperty('--malinji-category-active',st.active);root.style.setProperty('--malinji-category-text',st.text);root.style.setProperty('--malinji-category-active-text','#FFFFFF');root.style.setProperty('--malinji-category-font-size',Number(st.fontSize)+'px');document.querySelectorAll('#categories button').forEach(button=>{const name=button.textContent.trim();button.style.setProperty('--category-item-bg',getCategoryButtonColor(name))})}
 function updateCategoryStyleDisplays(){CATEGORY_STYLE_NAMES.forEach(name=>{const color=getCategoryButtonColor(name),input=document.getElementById('category-color-'+name),value=document.getElementById('category-color-value-'+name);if(input)input.value=color;if(value)value.textContent=color});[['active','category-active-color','category-active-color-value'],['text','category-text-color','category-text-color-value']].forEach(([key,inputId,valueId])=>{const input=document.getElementById(inputId),value=document.getElementById(valueId);if(input)input.value=savedCategoryButtonStyle[key];if(value)value.textContent=savedCategoryButtonStyle[key]});const range=document.getElementById('category-font-size'),label=document.getElementById('category-font-size-value');if(range)range.value=savedCategoryButtonStyle.fontSize;if(label)label.textContent=Number(savedCategoryButtonStyle.fontSize)+' px'}
 function updateCategoryStyleSetting(key,value){if(key.startsWith('category:')){const name=key.slice(9);if(CATEGORY_STYLE_NAMES.includes(name))savedCategoryButtonStyle.categories[name]=normalizeCategoryStyleColor(value,DEFAULT_CATEGORY_COLORS[name])}else if(key==='fontSize')savedCategoryButtonStyle.fontSize=Math.max(12,Math.min(26,Number(value)||16));else if(['active','text'].includes(key))savedCategoryButtonStyle[key]=normalizeCategoryStyleColor(value,DEFAULT_CATEGORY_STYLE[key]);applyCategoryButtonStyle();updateCategoryStyleDisplays();const status=document.getElementById('category-style-save-status');if(status)status.textContent='尚未保存'}
 function saveCategoryButtonStyle(){try{localStorage.setItem(POS_CATEGORY_STYLE_KEY,JSON.stringify(savedCategoryButtonStyle));const status=document.getElementById('category-style-save-status');if(status)status.textContent='設定已保存';}catch(e){const status=document.getElementById('category-style-save-status');if(status)status.textContent='保存失敗，請檢查瀏覽器儲存空間'}}
