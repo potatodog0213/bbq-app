@@ -470,24 +470,64 @@ function notifyNewOrders(list){
 
 function showLogin(msg=''){document.getElementById('login').style.display='flex';document.getElementById('error').textContent=msg}
 async function signIn(){const {error}=await sb.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});if(error){showLogin(error.message);return}boot()}
-async function boot(){const {data:{session}}=await sb.auth.getSession();if(!session){showLogin();return}const {data:{user}}=await sb.auth.getUser();if(user?.app_metadata?.role!=='store_owner'){await sb.auth.signOut();showLogin('此帳號未授權');return}document.getElementById('login').style.display='none';document.getElementById('screen').style.display='block';await refresh();subscribe();
+async function boot(){const {data:{session}}=await sb.auth.getSession();if(!session){showLogin();return}const {data:{user}}=await sb.auth.getUser();if(user?.app_metadata?.role!=='store_owner'){await sb.auth.signOut();showLogin('此帳號未授權');return}document.getElementById('login').style.display='none';document.getElementById('screen').style.display='block';subscribe();await refresh();startKitchenFallbackPolling();
   syncNotifyBtn();
   if(orderNotifyEnabled){
     ensureKitchenServiceWorker().catch(function(e){console.warn('SW',e);});
   }}
 
+// 同步保護：避免即時事件與補查同時執行，造成舊查詢結果覆蓋較新的訂單狀態。
+let kitchenRefreshInFlight=false;
+let kitchenRefreshPending=false;
+let kitchenRefreshTimer=null;
+let kitchenPollTimer=null;
+
 async function refresh(){
-  const start=new Date();start.setHours(0,0,0,0);
-  const end=new Date(start);end.setDate(end.getDate()+1);
-  const [p,c]=await Promise.all([
-    sb.from('pos_orders').select('*').gte('created_at',start.toISOString()).lt('created_at',end.toISOString()).order('created_at',{ascending:true}),
-    sb.from('customer_orders').select('id,customer_name,customer_phone,line_display_name,pickup_time,items,total_amount,note,status,created_at,daily_sequence').gte('created_at',start.toISOString()).lt('created_at',end.toISOString()).order('created_at',{ascending:true})
-  ]);
-  if(p.error)console.error('POS 訂單讀取失敗',p.error);
-  if(c.error)console.error('客人線上訂單讀取失敗',c.error);
-  pos=p.data||[];
-  customer=c.data||[];
-  render();
+  if(kitchenRefreshInFlight){
+    kitchenRefreshPending=true;
+    return;
+  }
+  kitchenRefreshInFlight=true;
+  try{
+    do{
+      kitchenRefreshPending=false;
+      const start=new Date();start.setHours(0,0,0,0);
+      const end=new Date(start);end.setDate(end.getDate()+1);
+      const [p,c]=await Promise.all([
+        sb.from('pos_orders').select('*').gte('created_at',start.toISOString()).lt('created_at',end.toISOString()).order('created_at',{ascending:true}),
+        sb.from('customer_orders').select('id,customer_name,customer_phone,line_display_name,pickup_time,items,total_amount,note,status,created_at,daily_sequence').gte('created_at',start.toISOString()).lt('created_at',end.toISOString()).order('created_at',{ascending:true})
+      ]);
+      if(p.error){
+        console.error('POS 訂單讀取失敗',p.error);
+      }else{
+        pos=p.data||[];
+      }
+      if(c.error){
+        console.error('客人線上訂單讀取失敗',c.error);
+      }else{
+        customer=c.data||[];
+      }
+      // 查詢失敗時保留上一批成功資料，避免畫面突然清空。
+      render();
+    }while(kitchenRefreshPending);
+  }catch(error){
+    console.error('廚房訂單同步發生例外',error);
+  }finally{
+    kitchenRefreshInFlight=false;
+    if(kitchenRefreshPending)refresh();
+  }
+}
+
+// 即時事件短暫合併，避免同一筆訂單連續寫入多個欄位時重複查詢。
+function scheduleKitchenRefresh(){
+  clearTimeout(kitchenRefreshTimer);
+  kitchenRefreshTimer=setTimeout(()=>refresh(),180);
+}
+
+// 即時訂閱失聯時仍定期補查；正常即時訂閱時也會用來補回漏掉的事件。
+function startKitchenFallbackPolling(){
+  if(kitchenPollTimer)clearInterval(kitchenPollTimer);
+  kitchenPollTimer=setInterval(()=>refresh(),5000);
 }
 
 function setActiveChannel(ch){
@@ -587,10 +627,17 @@ async function updateCustomer(id,status){
 function subscribe(){
   if(live)sb.removeChannel(live);
   live=sb.channel('malinji-kitchen-live')
-    .on('postgres_changes',{event:'*',schema:'public',table:'pos_orders'},refresh)
-    .on('postgres_changes',{event:'*',schema:'public',table:'customer_orders'},refresh)
-    .on('postgres_changes',{event:'*',schema:'public',table:'customer_order_addons'},refresh)
-    .subscribe();
+    .on('postgres_changes',{event:'*',schema:'public',table:'pos_orders'},scheduleKitchenRefresh)
+    .on('postgres_changes',{event:'*',schema:'public',table:'customer_orders'},scheduleKitchenRefresh)
+    .on('postgres_changes',{event:'*',schema:'public',table:'customer_order_addons'},scheduleKitchenRefresh)
+    .subscribe((status,error)=>{
+      if(status==='SUBSCRIBED'){
+        console.info('[馬鈴吉廚房] Supabase 即時訂閱已連線');
+        scheduleKitchenRefresh();
+      }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+        console.warn('[馬鈴吉廚房] 即時訂閱狀態異常，將由定時補查維持更新：',status,error||'');
+      }
+    });
 }
 
 function syncFsBtn(){
