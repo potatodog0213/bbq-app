@@ -432,6 +432,27 @@ function toggleOrderNotify(){
 function orderKey(o){
   return (o._source||'')+':'+(o.id||'')+':'+(o.status||'');
 }
+// 現場每日流水號由當日全部現場 POS 訂單計算；不改寫資料庫 order_no。
+function buildOnsiteSequenceMap(list){
+  const onsite=(Array.isArray(list)?list:[]).filter(o=>(o._channel||o.channel||'onsite')==='onsite').slice().sort((a,b)=>{
+    const diff=new Date(a.created_at)-new Date(b.created_at);
+    if(diff)return diff;
+    return String(a.order_no??'').localeCompare(String(b.order_no??''),undefined,{numeric:true});
+  });
+  const map=new Map();
+  onsite.forEach((o,index)=>map.set(String(o.id),String(index+1).padStart(3,'0')));
+  return map;
+}
+function extractPlatformOrderId(note){
+  const match=String(note??'').match(/外送平台訂單編號：\s*([\s\S]*)/);
+  return match?match[1].trim():'';
+}
+function getKitchenDisplayNumber(o,onsiteMap){
+  if(o._source==='customer')return o.daily_sequence||String(o.id).slice(0,6);
+  const channel=o._channel||o.channel||'onsite';
+  if(channel==='ubereats'||channel==='foodpanda')return extractPlatformOrderId(o.note)||'—';
+  return onsiteMap?.get(String(o.id))||'—';
+}
 function playNotifyBeep(){
   try{
     const ctx=new (window.AudioContext||window.webkitAudioContext)();
@@ -459,7 +480,8 @@ function notifyNewOrders(list){
   if(firstLoad||!orderNotifyEnabled||!arrivals.length)return;
   playNotifyBeep();
   const first=arrivals[0];
-  const body=(labels[first._channel]||first._channel||'訂單')+' #'+(first.order_no||first.daily_sequence||'')+(arrivals.length>1?' 等 '+arrivals.length+' 筆':'');
+  const onsiteMap=buildOnsiteSequenceMap(pos);
+  const body=(labels[first._channel]||first._channel||'訂單')+' #'+getKitchenDisplayNumber(first,onsiteMap)+(arrivals.length>1?' 等 '+arrivals.length+' 筆':'');
   if('Notification'in window&&Notification.permission==='granted'){
     try{
       const notice=new Notification('馬鈴吉廚房｜新訂單',{body,tag:'kitchen-order',renotify:true,requireInteraction:false});
@@ -560,22 +582,20 @@ function renderTickets(){
     ...customer.filter(o=>!['completed','cancelled'].includes(o.status)).map(o=>({...o,_source:'customer',_channel:'customer'}))
   ];
   const active=all.filter(o=>!['completed','cancelled'].includes(o.status) && o._channel===activeChannel);
-  // 最新在前 → 搭配 direction:rtl 後顯示在最右邊
-  active.sort((a,b)=>{
-    const na=Number(a.order_no||a.daily_sequence)||0;
-    const nb=Number(b.order_no||b.daily_sequence)||0;
-    if(na&&nb&&na!==nb)return na-nb;
-    return new Date(a.created_at)-new Date(b.created_at);
-  });
+  // 依建立時間排序；不使用跨通路共用的資料庫 identity 當顯示流水號。
+  active.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  const onsiteMap=buildOnsiteSequenceMap(pos);
   const rail=document.getElementById('ticket-rail');
   rail.innerHTML=active.length
-    ? active.map(o=>ticket(o)).join('')
+    ? active.map(o=>ticket(o,onsiteMap)).join('')
     : '<div class="empty">目前沒有待處理訂單</div>';
 }
 
-function ticket(o){
+function ticket(o,onsiteMap){
   const isCustomer=o._source==='customer',state=o.status;
-  const number=isCustomer?(o.daily_sequence||String(o.id).slice(0,6)):o.order_no;
+  const channel=o._channel||o.channel||'onsite';
+  const number=getKitchenDisplayNumber(o,onsiteMap);
+  const orderLabel=isCustomer?'客人線上':(labels[channel]||'現場 POS');
   const items=Array.isArray(o.items)?o.items:[];
   const statusLabel=isCustomer&&state==='new'?'尚未確認訂單':({new:'待處理',confirmed:'已確認',preparing:'製作中',completed:'已完成',cancelled:'已取消'}[state]||state);
   function ticketItemRow(i){
@@ -600,7 +620,7 @@ function ticket(o){
   }).join('');
   const chClass='ch-'+(o._channel||(isCustomer?'customer':'onsite'));
   return '<article class="ticket '+chClass+(state==='completed'?' done':'')+'">'+
-    '<div class="ticket-top"><span>'+(isCustomer?'客人線上':'POS')+' #'+esc(number)+'</span><span class="tag">'+statusLabel+'</span></div>'+
+    '<div class="ticket-top"><span>'+esc(orderLabel)+' #'+esc(number)+'</span><span class="tag">'+statusLabel+'</span></div>'+
     '<div class="ticket-body">'+
       '<div class="ticket-time">'+new Date(o.created_at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})+(isCustomer&&o.pickup_time?'　取餐 '+new Date(o.pickup_time).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}):'')+'</div>'+
       '<div class="ticket-items">'+(itemHtml||'（無餐點明細）')+'</div>'+

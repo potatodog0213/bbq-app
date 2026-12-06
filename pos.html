@@ -811,6 +811,28 @@ function openSuccess(){document.getElementById('success-overlay').classList.add(
 function closeSuccess(){document.getElementById('success-overlay').classList.remove('show')}
 function dateBounds(dateString){const [y,m,d]=dateString.split('-').map(Number);const start=new Date(y,m-1,d,0,0,0,0);const end=new Date(y,m-1,d+1,0,0,0,0);return {start,end}}
 let ordersRenderSignature='';
+// 現場 POS 每日編號只在畫面計算，不修改資料庫 order_no。
+// 以當日所有現場訂單（包含已完成／已取消）依建立時間排序，避免狀態變更造成號碼跳動。
+function buildOnsiteSequenceMap(list){
+  const onsite=(Array.isArray(list)?list:[]).filter(o=>(o.channel||'onsite')==='onsite').slice().sort((a,b)=>{
+    const diff=new Date(a.created_at)-new Date(b.created_at);
+    if(diff)return diff;
+    return String(a.order_no??'').localeCompare(String(b.order_no??''),undefined,{numeric:true});
+  });
+  const map=new Map();
+  onsite.forEach((o,index)=>map.set(String(o.id),String(index+1).padStart(3,'0')));
+  return map;
+}
+function extractPlatformOrderId(note){
+  const match=String(note??'').match(/外送平台訂單編號：\s*([\s\S]*)/);
+  return match?match[1].trim():'';
+}
+function getOrderDisplayNumber(o,onsiteMap=buildOnsiteSequenceMap(orders)){
+  const channel=o?.channel||'onsite';
+  if(channel==='onsite')return onsiteMap.get(String(o.id))||'—';
+  if(channel==='ubereats'||channel==='foodpanda')return extractPlatformOrderId(o.note)||'—';
+  return o?.order_no??'—';
+}
 async function loadOrders(){const {start,end}=dateBounds(selectedOrderDate);const {data,error}=await sb.from('pos_orders').select('*').gte('created_at',start.toISOString()).lt('created_at',end.toISOString()).order('created_at',{ascending:false});if(error){console.error(error);return}const next=data||[];const signature=JSON.stringify(next);if(signature===ordersRenderSignature)return;orders=next;ordersRenderSignature=signature;renderOrders()} 
 function applyOrderDate(){if(!selectedOrderDate)return;loadOrders()}
 function updateDateTriggerText(){const el=document.getElementById('date-trigger-text');if(el)el.textContent=selectedOrderDate||'選擇日期'}
@@ -862,7 +884,7 @@ function renderOrders(){
     const st=o.status||'new';
     const actions=`<button class="order-edit-btn" onclick="openEditOrder('${o.id}')">修改訂單</button>`+(st==='new'?`<button class="start-btn" onclick="setOrderStatus('${o.id}','preparing')">開始製作</button>`:'')+(st==='preparing'?`<button class="done-btn" onclick="setOrderStatus('${o.id}','completed')">完成</button>`:'');
     return `<article class="order-card ${chClass}">
-      <div class="order-card-head"><span>#${esc(o.order_no)}・${esc(CHANNELS[ch]?.label||ch)}</span><span class="status-pill ${st}">${statusMap[st]||st}</span></div>
+      <div class="order-card-head"><span>#${esc(getOrderDisplayNumber(o))}・${esc(CHANNELS[ch]?.label||ch)}</span><span class="status-pill ${st}">${statusMap[st]||st}</span></div>
       <div class="order-card-body">
         <div class="order-items-table">${itemsHtml}</div>
         <div class="order-meta">
@@ -1018,7 +1040,7 @@ function renderInvoiceView(){
   if(!select)return;
   const previous=select.value;
   const list=(Array.isArray(orders)?orders:[]).filter(o=>o.status==='completed');
-  select.innerHTML='<option value="">請選擇一筆已完成的訂單</option>'+list.map(o=>`<option value="${esc(String(o.id))}">#${esc(o.order_no||'—')}｜${new Date(o.created_at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}｜${money(o.total_amount)}</option>`).join('');
+  select.innerHTML='<option value="">請選擇一筆已完成的訂單</option>'+list.map(o=>`<option value="${esc(String(o.id))}">#${esc(getOrderDisplayNumber(o))}｜${new Date(o.created_at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}｜${money(o.total_amount)}</option>`).join('');
   if(list.some(o=>String(o.id)===previous))select.value=previous;
   else select.value='';
   updateInvoiceDateTriggerText();
@@ -1037,7 +1059,7 @@ function confirmInvoicePickerDate(){if(!invoiceTempPickerDate)return;selectedOrd
 function applyInvoiceOrderDate(){if(!selectedOrderDate)return;closeInvoiceDatePicker();loadOrders().then(renderInvoiceView)}
 function backToInvoiceToday(){selectedOrderDate=localDate(new Date());updateDateTriggerText();updateInvoiceDateTriggerText();closeInvoiceDatePicker();loadOrders().then(renderInvoiceView)}
 function refreshInvoiceOrders(){loadOrders().then(renderInvoiceView)}
-function renderInvoicePreview(showMessage=false){const box=document.getElementById('invoice-preview-body');if(!box)return;const select=document.getElementById('invoice-order-select');const id=select?.value;const order=(Array.isArray(orders)?orders:[]).find(o=>String(o.id)===String(id));if(!order){const hasCompleted=(Array.isArray(orders)?orders:[]).some(o=>o.status==='completed');box.innerHTML=hasCompleted?'<div class="invoice-empty">請先選擇一筆已完成的訂單。</div>':'<div class="invoice-empty">目前查詢日期沒有已完成的訂單。</div>';return}const items=Array.isArray(order.items)?order.items:[];const rows=items.map(i=>{const qty=Math.max(0,Number(i.quantity)||0),unit=Number(i.unit_price)||0,sub=i.is_gift?0:(Number(i.subtotal)||unit*qty);return `<tr><td>${esc(i.name||i.product_name||'餐點')}${i.is_gift?'（贈品）':''}</td><td>${qty}</td><td>${i.is_gift?'—':money(sub)}</td></tr>`}).join('')||'<tr><td colspan="3">（此訂單沒有品項明細）</td></tr>';const buyer=(document.getElementById('invoice-buyer')?.value||'').trim()||'（尚未填寫）';const tax=invoiceType==='three'?((document.getElementById('invoice-tax-id')?.value||'').trim()||'（尚未填寫）'):'一般消費者';const note=(document.getElementById('invoice-note')?.value||'').trim();const title=invoiceType==='three'?'三聯式統一發票':'二聯式統一發票';box.innerHTML=`<div class="invoice-preview-status">模擬預覽・尚未開立</div><h3 class="invoice-preview-name">${title}</h3><p class="invoice-preview-sub">馬鈴吉碳烤｜此畫面不是正式發票</p><div class="invoice-preview-meta"><div>訂單編號<b>#${esc(order.order_no||'—')}</b></div><div>消費時間<b>${new Date(order.created_at).toLocaleString('zh-TW')}</b></div><div>買受人<b>${esc(buyer)}</b></div><div>${invoiceType==='three'?'統一編號':'買受人類型'}<b>${esc(tax)}</b></div></div><table class="invoice-preview-lines"><thead><tr><th>品項</th><th>數量</th><th>金額</th></tr></thead><tbody>${rows}</tbody></table><div class="invoice-preview-total"><span>消費總額</span><strong>${money(order.total_amount)}</strong></div>${note?`<div class="invoice-preview-note">備註：${esc(note)}</div>`:''}<div class="invoice-preview-note">此為介面設計用的模擬預覽，沒有正式發票號碼、QR Code 或財政部傳輸紀錄。確認流程前不會建立任何發票資料。</div>`;if(showMessage)console.info('發票模擬預覽已更新；未執行實際開立。')}
+function renderInvoicePreview(showMessage=false){const box=document.getElementById('invoice-preview-body');if(!box)return;const select=document.getElementById('invoice-order-select');const id=select?.value;const order=(Array.isArray(orders)?orders:[]).find(o=>String(o.id)===String(id));if(!order){const hasCompleted=(Array.isArray(orders)?orders:[]).some(o=>o.status==='completed');box.innerHTML=hasCompleted?'<div class="invoice-empty">請先選擇一筆已完成的訂單。</div>':'<div class="invoice-empty">目前查詢日期沒有已完成的訂單。</div>';return}const items=Array.isArray(order.items)?order.items:[];const rows=items.map(i=>{const qty=Math.max(0,Number(i.quantity)||0),unit=Number(i.unit_price)||0,sub=i.is_gift?0:(Number(i.subtotal)||unit*qty);return `<tr><td>${esc(i.name||i.product_name||'餐點')}${i.is_gift?'（贈品）':''}</td><td>${qty}</td><td>${i.is_gift?'—':money(sub)}</td></tr>`}).join('')||'<tr><td colspan="3">（此訂單沒有品項明細）</td></tr>';const buyer=(document.getElementById('invoice-buyer')?.value||'').trim()||'（尚未填寫）';const tax=invoiceType==='three'?((document.getElementById('invoice-tax-id')?.value||'').trim()||'（尚未填寫）'):'一般消費者';const note=(document.getElementById('invoice-note')?.value||'').trim();const title=invoiceType==='three'?'三聯式統一發票':'二聯式統一發票';box.innerHTML=`<div class="invoice-preview-status">模擬預覽・尚未開立</div><h3 class="invoice-preview-name">${title}</h3><p class="invoice-preview-sub">馬鈴吉碳烤｜此畫面不是正式發票</p><div class="invoice-preview-meta"><div>訂單編號<b>#${esc(getOrderDisplayNumber(order))}</b></div><div>消費時間<b>${new Date(order.created_at).toLocaleString('zh-TW')}</b></div><div>買受人<b>${esc(buyer)}</b></div><div>${invoiceType==='three'?'統一編號':'買受人類型'}<b>${esc(tax)}</b></div></div><table class="invoice-preview-lines"><thead><tr><th>品項</th><th>數量</th><th>金額</th></tr></thead><tbody>${rows}</tbody></table><div class="invoice-preview-total"><span>消費總額</span><strong>${money(order.total_amount)}</strong></div>${note?`<div class="invoice-preview-note">備註：${esc(note)}</div>`:''}<div class="invoice-preview-note">此為介面設計用的模擬預覽，沒有正式發票號碼、QR Code 或財政部傳輸紀錄。確認流程前不會建立任何發票資料。</div>`;if(showMessage)console.info('發票模擬預覽已更新；未執行實際開立。')}
 
 
 let editingOrderId=null,editingItems=[],editAddCategory='',editAddSpice='不辣',editAddSauce='',editAddPepper='';
@@ -1060,7 +1082,7 @@ function openEditOrder(id){
   const cats=CATEGORY_ORDER.filter(c=>products.some(pr=>productCategory(pr)===c));
   editAddCategory=cats[0]||'碳烤伴餐類';
   editAddSpice='不辣';editAddSauce='';editAddPepper='';
-  document.getElementById('edit-title').textContent='修改訂單 #'+(o.order_no||'');
+  document.getElementById('edit-title').textContent='修改訂單 #'+getOrderDisplayNumber(o);
   renderEditBody();
   document.getElementById('edit-overlay').classList.add('show');
 }
@@ -1360,7 +1382,8 @@ function renderDeliveryOrders(channel){
       return `<div class="oi-spice-group"><div class="oi-spice-title">${escapeDeliveryText(sp)}</div><div class="oi-head"><span>商品名稱</span><span>單價</span><span>數量</span><span>小計</span></div>${rows}</div>`;
     }).join('')||'<div style="color:#897866;padding:8px 0">（無品項）</div>';
     const actions=(st==='new'?`<button class="start-btn" onclick="setDeliveryOrderStatus('${o.id}','preparing','${channel}')">開始製作</button>`:'')+(st==='preparing'?`<button class="done-btn" onclick="setDeliveryOrderStatus('${o.id}','completed','${channel}')">完成</button>`:'');
-    const orderTitle=escapeDeliveryText(o.note||`${label} 訂單`);
+    const platformId=extractPlatformOrderId(o.note);
+    const orderTitle=escapeDeliveryText(platformId?`${label} #${platformId}`:(o.note||`${label} 訂單`));
     return `<article class="order-card ch-${channel}"><div class="order-card-head"><span>${orderTitle}</span><span class="status-pill ${st}">${statusMap[st]||st}</span></div><div class="order-card-body"><div class="order-items-table">${itemsHtml}</div><div class="order-meta"><span>${new Date(o.created_at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}</span><span class="order-amount">${money(o.total_amount)}</span></div><div class="status-actions">${actions}</div></div></article>`;
   }).join('')||'<div class="empty">這一天沒有已保存的訂單</div>';
 }
