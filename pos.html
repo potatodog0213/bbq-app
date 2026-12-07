@@ -1255,28 +1255,54 @@ function renderDeliveryCapture(channel,heartbeat){
 
 function escapeDeliveryText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function parseUberEatsSnapshot(raw){
-  const marker='【MALINJI_UBER_ROWS_JSON】';const markerAt=raw.indexOf(marker);if(markerAt<0)return null;
-  let listRows=[];try{const json=raw.slice(markerAt+marker.length).trim();listRows=JSON.parse(json)}catch(e){return null;}
-  const detailStart=raw.indexOf('【Uber Eats 目前開啟的完整訂單明細】');if(detailStart<0)return null;
-  const detail=raw.slice(detailStart).split(marker)[0].replace('【Uber Eats 目前開啟的完整訂單明細】','').trim();
-  const subtotalMatch=detail.match(/小計\s*\n?\s*\$\s*([\d,]+(?:\.\d{1,2})?)/);if(!subtotalMatch)return null;
-  const total=Math.round(Number(subtotalMatch[1].replace(/,/g,'')));if(!Number.isFinite(total)||total<=0)return null;
-  const matching=(listRows||[]).filter(r=>Number(r.amount)===total&&r.orderId);
-  if(matching.length!==1)return null;
-  const lines=detail.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const items=[];
+  const fail=(reason,extra={})=>{console.warn('[外送訂單] UberEats 快照解析未通過：',reason,extra);return null;};
+  if(typeof raw!=='string'||!raw.trim())return fail('快照文字為空');
+  const marker='【MALINJI_UBER_ROWS_JSON】';
+  const markerAt=raw.indexOf(marker);
+  if(markerAt<0)return fail('找不到 MALINJI_UBER_ROWS_JSON 標記',{preview:raw.slice(0,500)});
+  let listRows=[];
+  try{listRows=JSON.parse(raw.slice(markerAt+marker.length).trim())}catch(e){return fail('列表識別資料 JSON 格式錯誤',{error:e.message,tail:raw.slice(markerAt,markerAt+800)});}
+  if(!Array.isArray(listRows))return fail('列表識別資料不是陣列',{type:typeof listRows});
+  const detailMarker='【Uber Eats 目前開啟的完整訂單明細】';
+  const detailStart=raw.indexOf(detailMarker);
+  if(detailStart<0)return fail('找不到完整訂單明細標記');
+  const detail=raw.slice(detailStart+detailMarker.length).split(marker)[0].trim();
+  const subtotalMatch=detail.match(/小計\s*\n?\s*(?:NT\$|\$)\s*([\d,]+(?:\.\d{1,2})?)/i);
+  if(!subtotalMatch)return fail('明細中找不到小計金額',{detail:detail.slice(-1200)});
+  const total=Math.round(Number(subtotalMatch[1].replace(/,/g,'')));
+  if(!Number.isFinite(total)||total<=0)return fail('小計金額無效',{matched:subtotalMatch[0]});
+  const idMatches=listRows.filter(r=>r&&String(r.orderId||'').trim());
+  let matching=idMatches.filter(r=>Math.round(Number(r.amount))===total);
+  if(matching.length!==1){
+    const byShortId=idMatches.filter(r=>String(r.orderId).trim().toUpperCase()===String((detail.match(/訂單編號\s*[:：#]?\s*([A-Z0-9-]+)/i)||[])[1]||'').toUpperCase());
+    if(byShortId.length===1)matching=byShortId;
+  }
+  if(matching.length!==1&&idMatches.length===1)matching=idMatches;
+  if(matching.length!==1)return fail('無法唯一對應列表訂單',{subtotal:total,rows:listRows.map(r=>({orderId:r?.orderId,amount:r?.amount})),candidateCount:matching.length});
+  const lines=detail.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const items=[];
   for(let i=0;i<lines.length;i++){
-    const price=lines[i].match(/^NT\$\s*([\d,]+(?:\.\d{1,2})?)$/);if(!price)continue;
-    const name=lines[i-1]||'';const qtyText=lines[i-2]||'';const quantity=/^\d+$/.test(qtyText)?Math.max(1,Number(qtyText)):1;
-    if(!name||/^(小計|預估費用|特別優惠|口味調整|備註)/.test(name))continue;
-    const unit=Math.round(Number(price[1].replace(/,/g,'')));if(!unit)continue;
-    let nextPriceIndex=lines.findIndex((line,index)=>index>i&&/^NT\$\s*[\d,]+(?:\.\d{1,2})?$/.test(line));if(nextPriceIndex<0)nextPriceIndex=Math.min(lines.length,i+8);
+    const price=lines[i].match(/^(?:NT\$|\$)\s*([\d,]+(?:\.\d{1,2})?)$/i);
+    if(!price)continue;
+    const name=lines[i-1]||'';
+    const qtyText=lines[i-2]||'';
+    const quantity=/^\d+$/.test(qtyText)?Math.max(1,Number(qtyText)):1;
+    if(!name||/^(小計|預估費用|特別優惠|口味調整|備註|顧客訂購)/.test(name))continue;
+    const unit=Math.round(Number(price[1].replace(/,/g,'')));
+    if(!unit)continue;
+    let nextPriceIndex=lines.findIndex((line,index)=>index>i&&/^(?:NT\$|\$)\s*[\d,]+(?:\.\d{1,2})?$/i.test(line));
+    if(nextPriceIndex<0)nextPriceIndex=Math.min(lines.length,i+8);
     const optionLines=lines.slice(i+1,nextPriceIndex);
     const spice=optionLines.find(x=>['不辣','小辣','中辣','大辣'].includes(x))||'不辣';
-    const sauceIndex=optionLines.findIndex(x=>/醬料|醬汁/.test(x));const pepperIndex=optionLines.findIndex(x=>/胡椒/.test(x));
-    const sauce=sauceIndex>=0?optionLines[sauceIndex+1]||null:null;const pepper=pepperIndex>=0?optionLines[pepperIndex+1]||null:null;
+    const sauceIndex=optionLines.findIndex(x=>/醬料|醬汁/.test(x));
+    const pepperIndex=optionLines.findIndex(x=>/胡椒/.test(x));
+    const sauce=sauceIndex>=0?optionLines[sauceIndex+1]||null:null;
+    const pepper=pepperIndex>=0?optionLines[pepperIndex+1]||null:null;
     items.push({name,quantity,unit_price:unit,subtotal:unit*quantity,is_gift:false,spice_level:spice,sauce_level:sauce,pepper_level:pepper});
   }
-  if(!items.length)return null;
+  if(!items.length)return fail('明細未解析出商品列',{lines:lines.slice(0,80)});
+  const itemSum=items.reduce((sum,item)=>sum+item.subtotal,0);
+  if(itemSum!==total)return fail('商品合計與平台小計不一致',{orderId:matching[0].orderId,itemCount:items.length,itemSum,total,items});
   return {orderId:String(matching[0].orderId),platformOrderId:String(matching[0].platformOrderId||''),total,items};
 }
 async function importUberEatsSnapshot(snap){
@@ -1401,6 +1427,13 @@ async function pollDeliveryBridge(){
   if(deliveryBridgePolling)return;
   deliveryBridgePolling=true;
   try{
+    // 必須先確認 POS 已登入；未登入時不嘗試寫入 Supabase，也不 ACK，快照會留在 Bridge 等待下次輪詢。
+    const {data:authData,error:authError}=await sb.auth.getSession();
+    if(authError)throw authError;
+    if(!authData?.session){
+      console.info('[外送訂單] POS 尚未登入，Bridge 訂單暫不匯入；登入後會自動重試。');
+      return;
+    }
     // 心跳與訂單佇列分開讀取；心跳不會觸發匯入或寫入 Supabase。
     try{
       const sr=await fetch(DELIVERY_STATUS_URL,{cache:'no-store'});
@@ -1414,6 +1447,7 @@ async function pollDeliveryBridge(){
     const data=await r.json();
     for(const channel of ['ubereats','foodpanda']){
       const snapshots=Array.isArray(data[channel])?data[channel]:(data[channel]?[data[channel]]:[]);
+      if(snapshots.length)console.info('[外送訂單] '+channel+' Bridge 待匯入快照：',snapshots.length,snapshots.map(x=>({id:x?.id,receivedAt:x?.receivedAt,textLength:String(x?.text||'').length})));
       let insertedAny=false;
       for(const snap of snapshots){
         const handled=channel==='ubereats'
@@ -1430,8 +1464,11 @@ async function pollDeliveryBridge(){
         insertedAny=true;
       }
       if(insertedAny){
+        // 新訂單匯入後切回當日，避免使用者先前查詢舊日期而誤以為訂單沒有流入。
+        const today=localDate(new Date());
+        if(deliverySelectedDates[channel]!==today){deliverySelectedDates[channel]=today;updateDeliveryDateTriggerText(channel);}
         await loadDeliveryOrders(channel);
-        if(selectedOrderDate===localDate(new Date()))await loadOrders();
+        if(selectedOrderDate===today)await loadOrders();
       }
     }
   }catch(e){console.warn('外送訂單佇列讀取失敗：',e);}
