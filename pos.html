@@ -824,8 +824,13 @@ function buildOnsiteSequenceMap(list){
   return map;
 }
 function extractPlatformOrderId(note){
-  const match=String(note??'').match(/外送平台訂單編號：\s*([\s\S]*)/);
+  const match=String(note??'').match(/外送平台訂單編號：\s*([^\r\n|]+)/);
   return match?match[1].trim():'';
+}
+function buildDeliveryOrderNote(parsed){
+  const displayId=String(parsed?.orderId??'').trim();
+  const stableId=String(parsed?.platformOrderId??'').trim();
+  return '外送平台訂單編號：'+displayId+(stableId?'\n平台識別碼：'+stableId:'');
 }
 function getOrderDisplayNumber(o,onsiteMap=buildOnsiteSequenceMap(orders)){
   const channel=o?.channel||'onsite';
@@ -1272,14 +1277,14 @@ function parseUberEatsSnapshot(raw){
     items.push({name,quantity,unit_price:unit,subtotal:unit*quantity,is_gift:false,spice_level:spice,sauce_level:sauce,pepper_level:pepper});
   }
   if(!items.length)return null;
-  return {orderId:String(matching[0].orderId),total,items};
+  return {orderId:String(matching[0].orderId),platformOrderId:String(matching[0].platformOrderId||''),total,items};
 }
 async function importUberEatsSnapshot(snap){
   if(!snap?.text)return false;
   const parsed=parseUberEatsSnapshot(String(snap.text));
   if(!parsed){console.warn('[外送訂單] UberEats 快照尚無法解析，保留在 Bridge 佇列等待檢查：',snap.id||'無 ID');return false;}
   try{
-    const note='外送平台訂單編號：'+parsed.orderId;
+    const note=buildDeliveryOrderNote(parsed);
     const {data:existing,error:checkError}=await sb.from('pos_orders').select('id').eq('channel','ubereats').eq('note',note).limit(1);
     if(checkError)throw checkError;
     if(existing?.length)return true;
@@ -1301,20 +1306,22 @@ function parseFoodpandaSnapshot(raw){
   const row=rows.find(r=>String(r.orderId||r.rowId||'')===platformOrderId&&r.placedAt===detail.placedAt);if(!row)return null;
   const placed=new Date(detail.placedAt);if(Number.isNaN(placed.getTime()))return null;
   const dateKey=value=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(value);const get=t=>parts.find(p=>p.type===t)?.value||'';return `${get('year')}-${get('month')}-${get('day')}`};
-  const today=dateKey(new Date());const orderDate=dateKey(placed);
-  if(orderDate<today||orderDate!==row.taipeiDate)return null;
+  const orderDate=dateKey(placed);
+  // placedAt 是擷取當下的觀察時間，不是平台下單時間；允許前一天尚未 ACK 的佇列跨日匯入。
+  // 只驗證快照內部日期一致，避免錯配到另一個觀察批次。
+  if(orderDate!==row.taipeiDate)return null;
   const total=Math.round(Number(detail.total));if(!Number.isFinite(total)||total<=0)return null;
   const items=detail.items.map(i=>({name:String(i.name||'').trim(),quantity:Math.max(1,Number(i.quantity)||1),unit_price:Number(i.unit_price)||0,subtotal:Number(i.subtotal)||0,is_gift:false,spice_level:i.spice_level||'不辣',sauce_level:i.sauce_level||null,pepper_level:i.pepper_level||null})).filter(i=>i.name&&i.subtotal>0);
   if(!items.length)return null;
   const itemSum=items.reduce((sum,i)=>sum+i.subtotal,0);if(itemSum!==total)return null;
-  return {orderId:String(detail.orderId),total,items,placedAt:detail.placedAt};
+  return {orderId:String(detail.orderId),platformOrderId:String(detail.rowId),total,items,placedAt:detail.placedAt};
 }
 async function importFoodpandaSnapshot(snap){
   if(!snap?.text)return false;
   const parsed=parseFoodpandaSnapshot(String(snap.text));
   if(!parsed){console.warn('[外送訂單] foodpanda 快照尚無法解析，保留在 Bridge 佇列等待檢查：',snap.id||'無 ID');return false;}
   try{
-    const note='外送平台訂單編號：'+parsed.orderId;
+    const note=buildDeliveryOrderNote(parsed);
     const {data:existing,error:checkError}=await sb.from('pos_orders').select('id').eq('channel','foodpanda').eq('note',note).limit(1);
     if(checkError)throw checkError;
     if(existing?.length)return true;
@@ -1412,7 +1419,10 @@ async function pollDeliveryBridge(){
         const handled=channel==='ubereats'
           ?await importUberEatsSnapshot(snap)
           :await importFoodpandaSnapshot(snap);
-        if(!handled)continue;
+        if(!handled){
+          console.warn('[外送訂單] '+channel+' 前一筆快照尚未成功處理，暫停此平台後續訂單以維持 FIFO：',snap.id||'無 ID');
+          break;
+        }
         // 只有資料庫已存在（去重）或成功寫入後，才向 Bridge 確認移除該筆。
         try{await acknowledgeDeliverySnapshot(channel,snap.id);}
         catch(ackError){console.warn('[外送訂單] '+channel+' 訂單已處理，但 Bridge 確認失敗；下次輪詢會安全去重：',snap.id,ackError);}
