@@ -768,6 +768,30 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
   .edit-item-option-btn{min-width:58px;min-height:38px;padding:6px 8px;font-size:13px}
 }
 
+
+/* ===== 2026-12-09：商品選項按鈕移到商品名稱右側；分類按鈕五加四平均分欄 ===== */
+@media (min-width:851px){
+  .edit-item-top{display:grid!important;grid-template-columns:minmax(72px,1fr) auto auto!important;align-items:center!important;column-gap:9px!important}
+  .edit-item-main{min-width:0!important;flex:initial!important}
+  .edit-item-option-actions{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:5px!important;grid-column:2;grid-row:1}
+  .edit-item-right{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;max-width:none!important;grid-column:3;grid-row:1}
+  .edit-item-option-btn{min-width:54px!important;min-height:40px!important;padding:6px 8px!important;font-size:13px!important;white-space:nowrap!important}
+}
+.edit-add-cats{display:grid!important;grid-template-columns:repeat(20,minmax(0,1fr))!important;gap:7px!important;width:100%!important}
+.edit-add-cats button{grid-column:span 4;width:100%!important;min-width:0!important;min-height:40px!important;padding:7px 4px!important;text-align:center!important;white-space:nowrap!important}
+.edit-add-cats button:nth-child(n+6){grid-column:span 5}
+@media(max-width:850px){
+  .edit-item-top{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:8px!important}
+  .edit-item-option-actions{grid-column:2;grid-row:1;display:flex!important;flex-wrap:nowrap!important;gap:4px!important}
+  .edit-item-right{grid-column:1 / -1;grid-row:2;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end!important;max-width:none!important}
+  .edit-add-cats{grid-template-columns:repeat(20,minmax(0,1fr))!important}
+}
+@media(max-width:520px){
+  .edit-item-top{grid-template-columns:minmax(0,1fr) auto!important}
+  .edit-item-option-btn{min-width:46px!important;min-height:35px!important;padding:4px 5px!important;font-size:11px!important}
+  .edit-add-cats{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important}
+  .edit-add-cats button{min-height:36px!important;padding:5px 2px!important;font-size:11px!important}
+}
 </style></head><body>
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
 <div id="app" class="app" style="display:none">
@@ -1444,7 +1468,7 @@ function renderEditBody(){
   const renderItem=({item:i,idx})=>{
     if(i.is_gift)return `<article class="edit-item-card edit-gift-item"><div class="edit-item-top"><div class="edit-item-main"><strong class="edit-item-name">${esc(i.name)}</strong><div class="edit-item-price">免費飲料</div></div><div class="edit-item-right"><div class="edit-qty-control"><button type="button" onclick="editQtyStep(${idx},-1)" aria-label="減少數量">−</button><b>${i.quantity}</b><button type="button" onclick="editQtyStep(${idx},1)" aria-label="增加數量">＋</button></div><button type="button" class="edit-remove-btn" onclick="editRemove(${idx})">移除</button></div></div></article>`;
     const optionValue=(field,defaultText)=>i[field]||defaultText;
-    return `<article class="edit-item-card"><div class="edit-item-top"><div class="edit-item-main"><strong class="edit-item-name">${esc(i.name)}</strong><div class="edit-item-price">${money(i.unit_price)}／份</div></div><div class="edit-item-right"><div class="edit-item-option-actions"><button type="button" class="edit-item-option-btn" aria-label="設定辣度" title="設定辣度" onclick="openEditItemOptionDialog(${idx},'spice_level')">${esc(optionValue('spice_level','不辣'))}</button><button type="button" class="edit-item-option-btn" aria-label="設定醬料" title="設定醬料" onclick="openEditItemOptionDialog(${idx},'sauce_level')">${esc(optionValue('sauce_level','一般'))}</button><button type="button" class="edit-item-option-btn" aria-label="設定胡椒" title="設定胡椒" onclick="openEditItemOptionDialog(${idx},'pepper_level')">${esc(optionValue('pepper_level','一般').replace('胡椒','胡'))}</button></div><div class="edit-qty-control"><button type="button" onclick="editQtyStep(${idx},-1)" aria-label="減少數量">−</button><b>${i.quantity}</b><button type="button" onclick="editQtyStep(${idx},1)" aria-label="增加數量">＋</button></div><button type="button" class="edit-remove-btn" onclick="editRemove(${idx})">移除</button></div></div></article>`;
+    return `<article class="edit-item-card"><div class="edit-item-top"><div class="edit-item-main"><strong class="edit-item-name">${esc(i.name)}</strong><div class="edit-item-price">${money(i.unit_price)}／份</div></div><div class="edit-item-option-actions"><button type="button" class="edit-item-option-btn" aria-label="設定辣度" title="設定辣度" onclick="openEditItemOptionDialog(${idx},'spice_level')">${esc(optionValue('spice_level','不辣'))}</button><button type="button" class="edit-item-option-btn" aria-label="設定醬料" title="設定醬料" onclick="openEditItemOptionDialog(${idx},'sauce_level')">${esc(optionValue('sauce_level','一般'))}</button><button type="button" class="edit-item-option-btn" aria-label="設定胡椒" title="設定胡椒" onclick="openEditItemOptionDialog(${idx},'pepper_level')">${esc(optionValue('pepper_level','一般').replace('胡椒','胡'))}</button></div><div class="edit-item-right"><div class="edit-qty-control"><button type="button" onclick="editQtyStep(${idx},-1)" aria-label="減少數量">−</button><b>${i.quantity}</b><button type="button" onclick="editQtyStep(${idx},1)" aria-label="增加數量">＋</button></div><button type="button" class="edit-remove-btn" onclick="editRemove(${idx})">移除</button></div></div></article>`;
   };
   const rows=editingItems.length?spiceOrder.filter(sp=>grouped[sp]?.length).map(sp=>`<section class="edit-spice-section"><h4 class="edit-spice-section-title">${esc(sp)}</h4><div class="edit-current-list">${grouped[sp].map(renderItem).join('')}</div></section>`).join(''):'<div class="edit-empty">目前沒有品項，請從右側加點</div>';
   const cats=CATEGORY_ORDER.filter(c=>products.some(pr=>productCategory(pr)===c));
