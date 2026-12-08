@@ -637,63 +637,7 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
   white-space:nowrap;
 }
 
-</style>
-<style id="cart-table-column-separators-20261208">
-/* 購物車表格：表頭與所有商品列使用一致欄寬，欄位之間以實線分隔 */
-.cart-panel{width:100% !important;min-width:0 !important;}
-.cart-table-head,
-.cart-row{
-  width:100%;
-  grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1fr) !important;
-  column-gap:0 !important;
-}
-.cart-table-head{
-  border:1px solid #cbbba7;
-  padding:0;
-  overflow:hidden;
-}
-.cart-table-head span{
-  min-width:0;
-  padding:10px 6px;
-  border-right:1px solid #b9a58e;
-}
-.cart-table-head span:last-child{border-right:0;}
-.cart-table-head span:first-child{padding-left:10px;}
-.cart-row{
-  border-bottom:1px solid #e4d8ca;
-  padding:0;
-}
-.cart-row > div{
-  min-width:0;
-  min-height:46px;
-  padding:10px 6px;
-  border-right:1px solid #b9a58e;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-.cart-row > .cart-product-cell{
-  justify-content:flex-start;
-  padding-left:10px;
-}
-.cart-row > div:last-child{border-right:0;}
-.cart-row.selected{
-  background:#fff3df;
-  box-shadow:inset 4px 0 #8a6545;
-}
-.cart-row.selected > div{border-right:1px solid #b9a58e;}
-.cart-row.selected > div:last-child{border-right:0;}
-@media(max-width:700px){
-  .cart-table-head,.cart-row{
-    grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1fr) !important;
-  }
-  .cart-row > div{padding:8px 3px;min-height:42px;}
-  .cart-row > .cart-product-cell{padding-left:6px;}
-  .cart-table-head span{padding:9px 3px;}
-}
-</style>
-
-</head><body>
+</style></head><body>
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
 <div id="app" class="app" style="display:none">
 <aside class="sidebar"><div class="brand"><span>馬鈴吉碳烤</span><button type="button" class="pos-fs-btn" id="pos-fs-btn" onclick="togglePosFullscreen()" title="進入全螢幕" aria-label="進入全螢幕">⛶</button></div><button class="nav active" data-icon="🧾" onclick="showView('cashier',this)">收銀台</button><button class="nav nav-inline" data-icon="🌐" onclick="showView('customer-online',this)">客人線上</button><button class="nav nav-inline" data-icon="🟢" onclick="showView('ubereats-orders',this)">UberEats 訂單</button><button class="nav nav-inline" data-icon="🐼" onclick="showView('foodpanda-orders',this)">foodpanda 訂單</button><button class="nav nav-inline" data-icon="📋" onclick="showView('orders',this)">現場訂單</button><button class="nav" data-icon="🧾" onclick="showView('invoices',this)">開立發票</button><button class="nav" data-icon="⚙️" onclick="showView('interface-settings',this)">介面設定</button><div class="side-foot">POS 系統・即時同步</div></aside>
