@@ -728,6 +728,46 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 @media(max-width:850px){.edit-item-right{max-width:100%;justify-content:flex-start}.edit-change-groups{grid-template-columns:1fr}}
 @media(max-width:520px){.edit-add-options{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px!important;padding:7px!important}.edit-add-options .edit-option-btn{min-height:38px;font-size:10px;padding:4px 1px}.edit-item-right{width:100%;max-width:none;justify-content:space-between}.edit-item-option-actions{gap:4px}.edit-item-option-btn{min-height:35px;padding:4px 7px;font-size:11px}.edit-option-dialog{padding:20px 14px}.edit-option-dialog h2{font-size:21px}.edit-option-dialog .edit-option-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* ===== 2026-12-09 修改訂單版面微調：左右各半、滿高、商品四欄 ===== */
+@media (min-width:851px){
+  .edit-dialog{height:min(92dvh,900px)!important;display:flex;flex-direction:column;overflow:hidden!important}
+  #edit-body{flex:1;min-height:0;display:flex}
+  .edit-columns{flex:1;width:100%;height:100%;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:stretch;gap:14px}
+  .edit-current-column,.edit-add-column{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  .edit-current-column>.edit-current-list{flex:1;min-height:0;max-height:none!important;overflow:auto}
+  .edit-current-column>.edit-gift-panel{flex:0 0 auto;max-height:22%;overflow:auto}
+  .edit-current-column>.edit-change-summary{flex:0 0 auto;max-height:24%;overflow:auto;margin-top:8px;padding:9px}
+  .edit-current-total{flex:0 0 auto;margin-top:8px;padding:9px}
+  .edit-add-column>.edit-add-products{flex:1;min-height:0;max-height:none!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-content:start;overflow:auto}
+}
+.edit-item-option-btn{min-width:68px;min-height:44px;padding:8px 13px;font-size:15px;font-weight:950}
+.edit-item-option-btn small{display:none!important}
+.edit-option-dialog{width:min(760px,calc(100vw - 32px));padding:34px;min-height:280px}
+.edit-option-dialog h2{font-size:30px;margin-bottom:24px}
+.edit-option-dialog .edit-option-buttons{gap:12px}
+.edit-option-dialog .edit-option-btn{min-height:68px;font-size:19px;padding:12px 18px;border-radius:12px}
+.edit-option-dialog-actions{margin-top:28px}
+.edit-option-dialog-actions button{min-height:54px;padding:12px 26px;font-size:16px}
+.edit-change-summary{margin-top:8px!important;padding:9px!important}
+.edit-change-summary>strong{margin-bottom:5px}
+@media(max-width:850px){
+  .edit-columns{grid-template-columns:1fr!important}
+  .edit-dialog{height:auto!important;max-height:92dvh!important;display:block;overflow:auto!important}
+  #edit-body{display:block}
+  .edit-current-column,.edit-add-column{height:auto;display:block;overflow:visible}
+  .edit-current-column>.edit-current-list{max-height:38vh;overflow:auto}
+  .edit-add-column>.edit-add-products{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-height:35vh;overflow:auto}
+}
+@media(max-width:520px){
+  .edit-add-column>.edit-add-products{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .edit-option-dialog{width:calc(100vw - 20px);padding:22px 16px;min-height:0}
+  .edit-option-dialog h2{font-size:23px;margin-bottom:18px}
+  .edit-option-dialog .edit-option-btn{min-height:54px;font-size:16px;padding:9px}
+  .edit-option-dialog-actions button{min-height:46px;padding:9px 18px}
+  .edit-item-option-btn{min-width:58px;min-height:38px;padding:6px 8px;font-size:13px}
+}
+
 </style></head><body>
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
 <div id="app" class="app" style="display:none">
@@ -841,7 +881,7 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 </main></div>
 <div id="background-color-overlay" class="color-wheel-overlay" onclick="if(event.target===this)closeBackgroundColorPicker()"><div class="color-wheel-dialog" role="dialog" aria-modal="true" aria-labelledby="color-wheel-title"><h2 id="color-wheel-title">背景顏色</h2><p>按住圓形調色盤並滑動，選擇想要的背景顏色</p><div class="color-wheel-canvas-wrap"><canvas id="background-color-wheel" class="wheel" width="368" height="368"></canvas></div><div class="color-wheel-preview"><span id="background-color-swatch" class="color-wheel-swatch"></span><span id="background-color-hex">#F6F3EE</span></div><div class="color-wheel-actions"><button type="button" class="color-wheel-cancel" onclick="closeBackgroundColorPicker()">取消</button><button type="button" class="color-wheel-save" onclick="saveBackgroundColor()">保存</button></div></div></div>
 <div id="edit-overlay" class="edit-overlay" onclick="if(event.target===this)closeEditOrder()"><div class="edit-dialog"><h3 id="edit-title">修改訂單</h3><div id="edit-body"></div><div class="edit-actions"><button type="button" class="edit-cancel" onclick="closeEditOrder()">取消</button><button type="button" class="edit-save" onclick="saveEditOrder()">儲存修改</button></div></div></div>
-<div id="edit-option-overlay" class="edit-option-overlay" role="dialog" aria-modal="true" onclick="if(event.target===this)closeEditItemOptionDialog()"><div class="edit-option-dialog"><h2 id="edit-option-title">設定商品選項</h2><p id="edit-option-description">選擇後只會套用到這個商品。</p><div id="edit-option-dialog-buttons" class="edit-option-buttons"></div><div class="edit-option-dialog-actions"><button type="button" onclick="closeEditItemOptionDialog()">取消</button><button type="button" class="confirm" onclick="confirmEditItemOption()">確定</button></div></div></div>
+<div id="edit-option-overlay" class="edit-option-overlay" role="dialog" aria-modal="true" onclick="if(event.target===this)closeEditItemOptionDialog()"><div class="edit-option-dialog"><h2 id="edit-option-title">設定商品選項</h2><div id="edit-option-dialog-buttons" class="edit-option-buttons"></div><div class="edit-option-dialog-actions"><button type="button" onclick="closeEditItemOptionDialog()">取消</button><button type="button" class="confirm" onclick="confirmEditItemOption()">確定</button></div></div></div>
 
 <div id="bulk-spice-overlay" class="bulk-spice-overlay" role="dialog" aria-modal="true" aria-labelledby="bulk-spice-title" onclick="if(event.target===this)closeBulkSpiceDialog()"><div class="bulk-spice-dialog"><h2 id="bulk-spice-title">全部商品設定辣度</h2><p>選擇辣度後，會套用到目前點餐中的所有商品。</p><div id="bulk-spice-options" class="bulk-spice-options"></div><div class="bulk-spice-actions"><button type="button" onclick="closeBulkSpiceDialog()">取消</button><button type="button" class="confirm" onclick="confirmBulkSpice()">確定套用</button></div></div></div>
 <div id="bulk-spice-empty-overlay" class="bulk-spice-empty-overlay" role="dialog" aria-modal="true" aria-labelledby="bulk-spice-empty-title" onclick="if(event.target===this)closeBulkSpiceEmptyDialog()"><div class="bulk-spice-empty-dialog"><div class="bulk-spice-empty-icon" aria-hidden="true">🍢</div><h2 id="bulk-spice-empty-title">目前沒有可套用辣度的商品</h2><p>先從左側商品區選擇餐點加入目前點餐，<br>就可以一次調整全部商品的辣度。</p><button type="button" onclick="closeBulkSpiceEmptyDialog()">知道了</button></div></div>
@@ -1374,7 +1414,6 @@ function openEditItemOptionDialog(idx,field){
   const titles={spice_level:'辣度',sauce_level:'醬料',pepper_level:'胡椒'};
   editOptionDialogState={idx,field,value:field==='spice_level'?(item.spice_level||'不辣'):(item[field]||'')};
   document.getElementById('edit-option-title').textContent='設定商品'+titles[field];
-  document.getElementById('edit-option-description').textContent='選擇後只會套用到「'+(item.name||'這個商品')+'」。';
   renderEditOptionDialogButtons();
   document.getElementById('edit-option-overlay').classList.add('show');
 }
@@ -1405,7 +1444,7 @@ function renderEditBody(){
   const renderItem=({item:i,idx})=>{
     if(i.is_gift)return `<article class="edit-item-card edit-gift-item"><div class="edit-item-top"><div class="edit-item-main"><strong class="edit-item-name">${esc(i.name)}</strong><div class="edit-item-price">免費飲料</div></div><div class="edit-item-right"><div class="edit-qty-control"><button type="button" onclick="editQtyStep(${idx},-1)" aria-label="減少數量">−</button><b>${i.quantity}</b><button type="button" onclick="editQtyStep(${idx},1)" aria-label="增加數量">＋</button></div><button type="button" class="edit-remove-btn" onclick="editRemove(${idx})">移除</button></div></div></article>`;
     const optionValue=(field,defaultText)=>i[field]||defaultText;
-    return `<article class="edit-item-card"><div class="edit-item-top"><div class="edit-item-main"><strong class="edit-item-name">${esc(i.name)}</strong><div class="edit-item-price">${money(i.unit_price)}／份</div></div><div class="edit-item-right"><div class="edit-item-option-actions"><button type="button" class="edit-item-option-btn" onclick="openEditItemOptionDialog(${idx},'spice_level')">辣度<small>${esc(optionValue('spice_level','不辣'))}</small></button><button type="button" class="edit-item-option-btn" onclick="openEditItemOptionDialog(${idx},'sauce_level')">醬料<small>${esc(optionValue('sauce_level','一般'))}</small></button><button type="button" class="edit-item-option-btn" onclick="openEditItemOptionDialog(${idx},'pepper_level')">胡椒<small>${esc(optionValue('pepper_level','一般').replace('胡椒','胡'))}</small></button></div><div class="edit-qty-control"><button type="button" onclick="editQtyStep(${idx},-1)" aria-label="減少數量">−</button><b>${i.quantity}</b><button type="button" onclick="editQtyStep(${idx},1)" aria-label="增加數量">＋</button></div><button type="button" class="edit-remove-btn" onclick="editRemove(${idx})">移除</button></div></div></article>`;
+    return `<article class="edit-item-card"><div class="edit-item-top"><div class="edit-item-main"><strong class="edit-item-name">${esc(i.name)}</strong><div class="edit-item-price">${money(i.unit_price)}／份</div></div><div class="edit-item-right"><div class="edit-item-option-actions"><button type="button" class="edit-item-option-btn" aria-label="設定辣度" title="設定辣度" onclick="openEditItemOptionDialog(${idx},'spice_level')">${esc(optionValue('spice_level','不辣'))}</button><button type="button" class="edit-item-option-btn" aria-label="設定醬料" title="設定醬料" onclick="openEditItemOptionDialog(${idx},'sauce_level')">${esc(optionValue('sauce_level','一般'))}</button><button type="button" class="edit-item-option-btn" aria-label="設定胡椒" title="設定胡椒" onclick="openEditItemOptionDialog(${idx},'pepper_level')">${esc(optionValue('pepper_level','一般').replace('胡椒','胡'))}</button></div><div class="edit-qty-control"><button type="button" onclick="editQtyStep(${idx},-1)" aria-label="減少數量">−</button><b>${i.quantity}</b><button type="button" onclick="editQtyStep(${idx},1)" aria-label="增加數量">＋</button></div><button type="button" class="edit-remove-btn" onclick="editRemove(${idx})">移除</button></div></div></article>`;
   };
   const rows=editingItems.length?spiceOrder.filter(sp=>grouped[sp]?.length).map(sp=>`<section class="edit-spice-section"><h4 class="edit-spice-section-title">${esc(sp)}</h4><div class="edit-current-list">${grouped[sp].map(renderItem).join('')}</div></section>`).join(''):'<div class="edit-empty">目前沒有品項，請從右側加點</div>';
   const cats=CATEGORY_ORDER.filter(c=>products.some(pr=>productCategory(pr)===c));
