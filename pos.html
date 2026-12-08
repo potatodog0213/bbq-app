@@ -595,6 +595,48 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
   line-height:1;
 }
 
+
+
+/* ===== 2026-12-08 第二次修正：訂單頁依目前頁面啟用捲動 ===== */
+@media (min-width:701px){
+  .app > main{
+    min-width:0;
+    min-height:0;
+    height:100dvh;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    overscroll-behavior-y:contain;
+  }
+  /* 只有收銀台需要鎖住主視窗；切到任何訂單頁都恢復主區域捲動 */
+  .app > main.cashier-mode{
+    overflow-y:hidden !important;
+  }
+  .app > main.cashier-mode #cashier{
+    height:calc(100dvh - 50px);
+    min-height:0;
+  }
+  .layout{
+    grid-template-columns:minmax(0,2.12fr) minmax(270px,.88fr) !important;
+  }
+}
+@media (max-width:700px){
+  .app > main{
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch;
+  }
+}
+#pos-fs-btn{
+  width:36px !important;
+  min-width:36px !important;
+  max-width:36px !important;
+  height:36px !important;
+  padding:4px !important;
+  font-size:22px !important;
+  line-height:1 !important;
+  white-space:nowrap;
+}
+
 </style></head><body>
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
 <div id="app" class="app" style="display:none">
@@ -732,7 +774,7 @@ function localDate(d){
 }
 const productCategory=p=>CATEGORY_ORDER.includes(menuSettings[String(p.id)]?.category)?menuSettings[String(p.id)].category:'碳烤伴餐類';
 const priceFor=(p)=>{const base=Number(p.price)||0;if(channel==='ubereats'){const r=Number(rates.ubereatsCommissionRate)||0;return r>=100?null:Math.round(base/(1-r/100))}if(channel==='foodpanda'){const r=Number(rates.foodpandaCommissionRate)||0;return r>=100?null:Math.round(base/(1-r/100))}return base};
-function syncPosFullscreenButton(){const btn=document.getElementById('pos-fs-btn');if(!btn)return;const on=!!(document.fullscreenElement||document.webkitFullscreenElement);btn.textContent=on?'⛶ 退出全螢幕':'⛶ 全螢幕';btn.title=on?'退出全螢幕':'進入全螢幕'}
+function syncPosFullscreenButton(){const btn=document.getElementById('pos-fs-btn');if(!btn)return;const on=!!(document.fullscreenElement||document.webkitFullscreenElement);btn.textContent='⛶';btn.title=on?'退出全螢幕':'進入全螢幕';btn.setAttribute('aria-label',on?'退出全螢幕':'進入全螢幕')}
 async function togglePosFullscreen(){try{if(document.fullscreenElement||document.webkitFullscreenElement){if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen()}else{const root=document.documentElement;if(root.requestFullscreen)await root.requestFullscreen();else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();else{alert('此瀏覽器不支援全螢幕功能');return}}}catch(error){alert('無法切換全螢幕：'+(error?.message||error))}syncPosFullscreenButton()}
 document.addEventListener('fullscreenchange',syncPosFullscreenButton);document.addEventListener('webkitfullscreenchange',syncPosFullscreenButton);syncPosFullscreenButton();
 
@@ -1148,7 +1190,7 @@ async function updateCustomerOnlineStatus(id,status){
   await loadCustomerOnlineOrders();
 }
 
-function showView(view,button){const views=['cashier','customer-online','orders','invoices','interface-settings','ubereats-orders','foodpanda-orders'];views.forEach(v=>{const el=document.getElementById(v);if(el)el.style.display=v===view?'block':'none'});const channelBar=document.querySelector('.top-right.channels');if(channelBar)channelBar.style.display=view==='cashier'?'flex':'none';const titles={cashier:'收銀台','customer-online':'客人線上',orders:'現場訂單',invoices:'開立發票','interface-settings':'介面設定','ubereats-orders':'UberEats 訂單','foodpanda-orders':'foodpanda 訂單'};const pageTitle=document.getElementById('page-title');if(pageTitle)pageTitle.textContent=titles[view]||'收銀台';document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b===button));if(view==='customer-online'){updateCustomerDateTriggerText();loadCustomerOnlineOrders()}if(view==='orders')loadOrders();if(view==='ubereats-orders'){updateDeliveryDateTriggerText('ubereats');loadDeliveryOrders('ubereats')}if(view==='foodpanda-orders'){updateDeliveryDateTriggerText('foodpanda');loadDeliveryOrders('foodpanda')}if(view==='invoices'){updateInvoiceDateTriggerText();loadOrders().then(renderInvoiceView)}}
+function showView(view,button){const views=['cashier','customer-online','orders','invoices','interface-settings','ubereats-orders','foodpanda-orders'];views.forEach(v=>{const el=document.getElementById(v);if(el)el.style.display=v===view?'block':'none'});const main=document.querySelector('#app > main');if(main)main.classList.toggle('cashier-mode',view==='cashier');const channelBar=document.querySelector('.top-right.channels');if(channelBar)channelBar.style.display=view==='cashier'?'flex':'none';const titles={cashier:'收銀台','customer-online':'客人線上',orders:'現場訂單',invoices:'開立發票','interface-settings':'介面設定','ubereats-orders':'UberEats 訂單','foodpanda-orders':'foodpanda 訂單'};const pageTitle=document.getElementById('page-title');if(pageTitle)pageTitle.textContent=titles[view]||'收銀台';document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b===button));if(view==='customer-online'){updateCustomerDateTriggerText();loadCustomerOnlineOrders()}if(view==='orders')loadOrders();if(view==='ubereats-orders'){updateDeliveryDateTriggerText('ubereats');loadDeliveryOrders('ubereats')}if(view==='foodpanda-orders'){updateDeliveryDateTriggerText('foodpanda');loadDeliveryOrders('foodpanda')}if(view==='invoices'){updateInvoiceDateTriggerText();loadOrders().then(renderInvoiceView)}}
 
 // 發票介面試作：只讀取目前已載入的訂單並在本機顯示預覽，不寫入資料庫、不呼叫開票服務。
 let invoiceType='two';
