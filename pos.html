@@ -637,6 +637,59 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
   white-space:nowrap;
 }
 
+
+/* ===== 現場訂單修改視窗：加寬雙欄、數量步進器與快速選項 ===== */
+.edit-overlay{padding:12px}
+.edit-dialog{width:min(1200px,calc(100vw - 24px))!important;max-width:1200px;max-height:92dvh!important;overflow:auto;padding:22px!important}
+.edit-dialog h3{font-size:23px;margin-bottom:16px;padding-bottom:13px;border-bottom:1px solid #eadcc9}
+#edit-body{min-width:0}
+.edit-columns{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:18px;align-items:start}
+.edit-current-column,.edit-add-column{min-width:0;border:1px solid #eadcc9;border-radius:15px;background:#fff;padding:14px}
+.edit-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;color:#493727}
+.edit-section-heading strong{font-size:17px;font-weight:950}
+.edit-section-heading span{font-size:12px;color:#897866;font-weight:800}
+.edit-current-list{display:grid;gap:10px;max-height:48vh;overflow:auto;padding-right:3px}
+.edit-item-card{min-width:0;padding:12px;border:1px solid #eee2d3;border-radius:12px;background:#fffdf9}
+.edit-item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.edit-item-main{min-width:0;flex:1}
+.edit-item-name{display:block;color:#392d23;font-size:15px;font-weight:950;overflow-wrap:anywhere}
+.edit-item-price{margin-top:4px;color:#897866;font-size:12px;font-weight:800}
+.edit-item-controls{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.edit-qty-control{display:inline-flex;align-items:center;gap:8px;padding:3px;border:1px solid #e4d2bd;border-radius:10px;background:#fff}
+.edit-qty-control button{width:36px;height:36px;border:0;border-radius:8px;background:#f6ecdf;color:#5c432e;font-size:23px;font-weight:950;cursor:pointer}
+.edit-qty-control button:hover{background:#ead7bf}
+.edit-qty-control button:disabled{opacity:.4;cursor:default}
+.edit-qty-control b{min-width:24px;text-align:center;font-size:17px;font-weight:950}
+.edit-remove-btn{min-height:42px;padding:0 12px;border:1px solid #e6caca;border-radius:9px;background:#fff1f1;color:#a33;font-size:13px;font-weight:900;cursor:pointer}
+.edit-item-options{display:grid;gap:8px;margin-top:12px;padding-top:10px;border-top:1px dashed #eadcc9}
+.edit-option-group{min-width:0;display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:8px}
+.edit-option-group>strong{font-size:12px;color:#72563f;font-weight:950}
+.edit-option-buttons{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.edit-option-btn{min-height:34px;min-width:0;padding:5px 9px;border:1px solid #e5d7c6;border-radius:8px;background:#fff;color:#5c432e;font-size:12px;font-weight:850;cursor:pointer}
+.edit-option-btn.selected{background:#5c432e;border-color:#5c432e;color:#fff}
+.edit-add-options{display:grid;gap:9px;padding:12px;margin-bottom:12px;border:1px solid #eadcc9;border-radius:12px;background:#fffaf2}
+.edit-add-options .edit-option-group{grid-template-columns:48px minmax(0,1fr)}
+.edit-add-options .edit-option-btn{min-height:38px;padding:6px 10px;font-size:13px}
+.edit-add-cats{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px}
+.edit-add-cats button{min-height:38px;padding:7px 11px;font-size:13px}
+.edit-add-products{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px;max-height:42vh;overflow:auto;padding:2px 3px 3px 0}
+.edit-add-products button{min-height:66px;padding:10px;text-align:center;align-items:center;justify-content:center}
+.edit-add-products button span{overflow-wrap:anywhere}
+.edit-gift-panel{margin-top:12px;padding:12px;border:1px solid #d9e7d0;border-radius:12px;background:#f7fbf4}
+.edit-gift-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px}
+.edit-gift-head strong{font-size:14px;color:#38633d}
+.edit-gift-head span{font-size:11px;color:#66816a;font-weight:800}
+.edit-gift-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #e3eddf}
+.edit-gift-row>strong{font-size:13px;color:#493727}
+.edit-gift-item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f7fbf4;border-color:#d9e7d0}
+.edit-gift-item .edit-item-main{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.edit-current-total{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:12px;border-radius:10px;background:#f8eddb;color:#5c432e;font-weight:900}
+.edit-current-total strong{font-size:22px}
+.edit-empty{padding:20px 10px;text-align:center;color:#897866;font-size:13px}
+.edit-actions{position:sticky;bottom:-22px;padding:14px 0 0;margin-top:16px;background:#fffaf2;border-top:1px solid #eadcc9;z-index:3}
+@media(max-width:850px){.edit-dialog{width:min(720px,calc(100vw - 20px))!important}.edit-columns{grid-template-columns:1fr}.edit-current-list{max-height:38vh}.edit-add-products{max-height:35vh}}
+@media(max-width:520px){.edit-overlay{padding:5px}.edit-dialog{width:calc(100vw - 10px)!important;max-height:96dvh!important;padding:13px!important}.edit-item-top{flex-direction:column}.edit-item-controls{width:100%;justify-content:space-between}.edit-option-group{grid-template-columns:40px minmax(0,1fr);gap:5px}.edit-option-buttons{gap:4px}.edit-option-btn{padding:5px 7px;font-size:11px}.edit-add-products{grid-template-columns:repeat(2,minmax(0,1fr))}.edit-actions{bottom:-13px}}
+
 </style></head><body>
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
 <div id="app" class="app" style="display:none">
@@ -1222,11 +1275,15 @@ function refreshInvoiceOrders(){loadOrders().then(renderInvoiceView)}
 function renderInvoicePreview(showMessage=false){const box=document.getElementById('invoice-preview-body');if(!box)return;const select=document.getElementById('invoice-order-select');const id=select?.value;const order=(Array.isArray(orders)?orders:[]).find(o=>String(o.id)===String(id));if(!order){const hasCompleted=(Array.isArray(orders)?orders:[]).some(o=>o.status==='completed');box.innerHTML=hasCompleted?'<div class="invoice-empty">請先選擇一筆已完成的訂單。</div>':'<div class="invoice-empty">目前查詢日期沒有已完成的訂單。</div>';return}const items=Array.isArray(order.items)?order.items:[];const rows=items.map(i=>{const qty=Math.max(0,Number(i.quantity)||0),unit=Number(i.unit_price)||0,sub=i.is_gift?0:(Number(i.subtotal)||unit*qty);return `<tr><td>${esc(i.name||i.product_name||'餐點')}${i.is_gift?'（贈品）':''}</td><td>${qty}</td><td>${i.is_gift?'—':money(sub)}</td></tr>`}).join('')||'<tr><td colspan="3">（此訂單沒有品項明細）</td></tr>';const buyer=(document.getElementById('invoice-buyer')?.value||'').trim()||'（尚未填寫）';const tax=invoiceType==='three'?((document.getElementById('invoice-tax-id')?.value||'').trim()||'（尚未填寫）'):'一般消費者';const note=(document.getElementById('invoice-note')?.value||'').trim();const title=invoiceType==='three'?'三聯式統一發票':'二聯式統一發票';box.innerHTML=`<div class="invoice-preview-status">模擬預覽・尚未開立</div><h3 class="invoice-preview-name">${title}</h3><p class="invoice-preview-sub">馬鈴吉碳烤｜此畫面不是正式發票</p><div class="invoice-preview-meta"><div>訂單編號<b>#${esc(getOrderDisplayNumber(order))}</b></div><div>消費時間<b>${new Date(order.created_at).toLocaleString('zh-TW')}</b></div><div>買受人<b>${esc(buyer)}</b></div><div>${invoiceType==='three'?'統一編號':'買受人類型'}<b>${esc(tax)}</b></div></div><table class="invoice-preview-lines"><thead><tr><th>品項</th><th>數量</th><th>金額</th></tr></thead><tbody>${rows}</tbody></table><div class="invoice-preview-total"><span>消費總額</span><strong>${money(order.total_amount)}</strong></div>${note?`<div class="invoice-preview-note">備註：${esc(note)}</div>`:''}<div class="invoice-preview-note">此為介面設計用的模擬預覽，沒有正式發票號碼、QR Code 或財政部傳輸紀錄。確認流程前不會建立任何發票資料。</div>`;if(showMessage)console.info('發票模擬預覽已更新；未執行實際開立。')}
 
 
-let editingOrderId=null,editingItems=[],editAddCategory='',editAddSpice='不辣',editAddSauce='',editAddPepper='';
+let editingOrderId=null,editingItems=[],editAddCategory='',editAddSpice='不辣',editAddSauce='',editAddPepper='',editingOrderChannel='onsite';
+const EDIT_SPICE_OPTIONS=['不辣','微辣','小辣','中辣','大辣','辣包'];
+const EDIT_SAUCE_OPTIONS=['醬多','醬少','不醬'];
+const EDIT_PEPPER_OPTIONS=['胡椒多','胡椒少','不胡椒'];
 function openEditOrder(id){
   const o=orders.find(x=>String(x.id)===String(id));
   if(!o){alert('找不到訂單');return;}
   editingOrderId=id;
+  editingOrderChannel=o.channel||'onsite';
   editingItems=(Array.isArray(o.items)?o.items:[]).map(i=>({
     product_id:i.product_id,
     name:i.name||i.product_name||'餐點',
@@ -1242,127 +1299,84 @@ function openEditOrder(id){
   const cats=CATEGORY_ORDER.filter(c=>products.some(pr=>productCategory(pr)===c));
   editAddCategory=cats[0]||'碳烤伴餐類';
   editAddSpice='不辣';editAddSauce='';editAddPepper='';
+  normalizeEditGifts();
   document.getElementById('edit-title').textContent='修改訂單 #'+getOrderDisplayNumber(o);
   renderEditBody();
   document.getElementById('edit-overlay').classList.add('show');
+  document.body.style.overflow='hidden';
 }
 function closeEditOrder(){
   document.getElementById('edit-overlay').classList.remove('show');
-  editingOrderId=null;editingItems=[];
+  document.body.style.overflow='';
+  editingOrderId=null;editingItems=[];editingOrderChannel='onsite';
+}
+function editPaidTotal(){return editingItems.reduce((sum,i)=>sum+(i.is_gift?0:(Number(i.unit_price)||0)*(Number(i.quantity)||1)),0)}
+function editGiftLimit(){return editingOrderChannel==='onsite'?Math.floor(editPaidTotal()/400):0}
+function editGiftCount(){return editingItems.reduce((sum,i)=>sum+(i.is_gift?(Number(i.quantity)||0):0),0)}
+function normalizeEditGifts(){
+  let excess=Math.max(0,editGiftCount()-editGiftLimit());
+  for(let n=editingItems.length-1;n>=0&&excess>0;n--){
+    const item=editingItems[n];if(!item.is_gift)continue;
+    const qty=Math.max(0,Number(item.quantity)||0),take=Math.min(qty,excess);
+    item.quantity=qty-take;excess-=take;
+    if(item.quantity<=0)editingItems.splice(n,1);
+  }
+}
+function editQuickButtons(field,values,selected,idx=null){
+  return values.map(value=>{
+    const active=(selected||'')===value;
+    const action=idx===null?`editSetAddOption('${field}','${value}')`:`editSetItemOption(${idx},'${field}','${value}')`;
+    const label=field==='pepper_level'?({'胡椒多':'胡多','胡椒少':'胡少','不胡椒':'不胡'}[value]||value):value;
+    return `<button type="button" class="edit-option-btn ${active?'selected':''}" aria-pressed="${active}" onclick="${action}">${label}</button>`;
+  }).join('');
+}
+function editOptionGroup(title,field,values,selected,idx=null){
+  return `<div class="edit-option-group"><strong>${title}</strong><div class="edit-option-buttons">${field==='spice_level'?editQuickButtons(field,values,selected,idx):`<button type="button" class="edit-option-btn ${!selected?'selected':''}" aria-pressed="${!selected}" onclick="${idx===null?`editSetAddOption('${field}','')`:`editSetItemOption(${idx},'${field}','')`}">一般</button>`+editQuickButtons(field,values,selected,idx)}</div></div>`;
 }
 function renderEditBody(){
-  const spice=['不辣','微辣','小辣','中辣','大辣','辣包'];
-  const body=document.getElementById('edit-body');
-  if(!body)return;
+  const body=document.getElementById('edit-body');if(!body)return;
   const rows=editingItems.length?editingItems.map((i,idx)=>{
-    const spiceOpts=spice.map(s=>`<option value="${s}" ${i.spice_level===s?'selected':''}>${s}</option>`).join('');
+    if(i.is_gift){return `<article class="edit-item-card edit-gift-item"><div class="edit-item-main"><div class="edit-item-name"><strong>${esc(i.name)}</strong><span class="gift-badge">滿額贈品</span></div><div class="edit-item-price">免費飲料</div></div><div class="edit-item-controls"><div class="edit-qty-control"><button type="button" onclick="editQtyStep(${idx},-1)" aria-label="減少數量">−</button><b>${i.quantity}</b><button type="button" onclick="editQtyStep(${idx},1)" aria-label="增加數量">＋</button></div><button type="button" class="edit-remove-btn" onclick="editRemove(${idx})">移除</button></div></article>`;}
     const optBits=[i.sauce_level,i.pepper_level].filter(Boolean).map(esc).join('・');
-    return `<div class="edit-row">
-      <div><strong>${esc(i.name)}</strong>${i.is_gift?' <span class="gift-badge">贈品</span>':''}${optBits?`<small class="order-item-opts">${optBits}</small>`:''}<div style="font-size:12px;color:#897866;margin-top:2px">${money(i.unit_price)}</div></div>
-      <select data-edit-spice="${idx}">${spiceOpts}</select>
-      <input type="number" min="1" max="99" value="${i.quantity}" data-edit-qty="${idx}">
-      <button type="button" class="cart-delete" data-edit-remove="${idx}" title="移除">×</button>
-    </div>`;
-  }).join(''):'<p style="color:#897866">尚未有品項，請下方加點</p>';
-
+    return `<article class="edit-item-card"><div class="edit-item-top"><div class="edit-item-main"><strong class="edit-item-name">${esc(i.name)}</strong><div class="edit-item-price">${money(i.unit_price)}／份</div>${optBits?`<small class="order-item-opts">${optBits}</small>`:''}</div><div class="edit-item-controls"><div class="edit-qty-control"><button type="button" onclick="editQtyStep(${idx},-1)" aria-label="減少數量">−</button><b>${i.quantity}</b><button type="button" onclick="editQtyStep(${idx},1)" aria-label="增加數量">＋</button></div><button type="button" class="edit-remove-btn" onclick="editRemove(${idx})">移除</button></div></div><div class="edit-item-options">${editOptionGroup('辣度','spice_level',EDIT_SPICE_OPTIONS,i.spice_level||'不辣',idx)}${editOptionGroup('醬料','sauce_level',EDIT_SAUCE_OPTIONS,i.sauce_level||'',idx)}${editOptionGroup('胡椒','pepper_level',EDIT_PEPPER_OPTIONS,i.pepper_level||'',idx)}</div></article>`;
+  }).join(''):'<div class="edit-empty">目前沒有品項，請從右側加點</div>';
   const cats=CATEGORY_ORDER.filter(c=>products.some(pr=>productCategory(pr)===c));
   if(!editAddCategory||!cats.includes(editAddCategory))editAddCategory=cats[0]||'';
   const catBtns=cats.map(c=>`<button type="button" class="edit-cat-btn ${editAddCategory===c?'active':''}" data-edit-cat="${esc(c)}">${esc(c)}</button>`).join('');
   const list=products.filter(pr=>!editAddCategory||productCategory(pr)===editAddCategory);
-  const prodBtns=list.map(pr=>{
-    const price=Number(pr.price)||0;
-    const name=productDisplayName(pr);
-    return `<button type="button" class="edit-prod-btn" data-edit-prod="${esc(String(pr.id))}"><span>${esc(name)}</span><small>${money(price)}</small></button>`;
-  }).join('')||'<span style="color:#897866;font-size:12px">此分類無品項（共 '+products.length+' 個商品已載入）</span>';
-
-  const spiceOpts=spice.map(s=>`<option value="${s}" ${editAddSpice===s?'selected':''}>${s}</option>`).join('');
-  const sauceOpts=[['','醬料'],['醬多','醬多'],['醬少','醬少'],['不醬','不醬']].map(([v,l])=>`<option value="${v}" ${editAddSauce===v?'selected':''}>${l}</option>`).join('');
-  const pepperOpts=[['','胡椒'],['胡椒多','胡椒多'],['胡椒少','胡椒少'],['不胡椒','不胡椒']].map(([v,l])=>`<option value="${v}" ${editAddPepper===v?'selected':''}>${l}</option>`).join('');
-
-  body.innerHTML=`
-    <div style="font-weight:900;margin-bottom:6px">目前品項</div>
-    ${rows}
-    <div class="edit-add-panel">
-      <h4>➕ 加點品項</h4>
-      <div class="edit-add-opts">
-        <select id="edit-add-spice">${spiceOpts}</select>
-        <select id="edit-add-sauce">${sauceOpts}</select>
-        <select id="edit-add-pepper">${pepperOpts}</select>
-      </div>
-      <div class="edit-add-cats">${catBtns}</div>
-      <div class="edit-add-products">${prodBtns}</div>
-    </div>
-    <p style="font-size:12px;color:#897866;margin:10px 0 0">點下方商品即可加點；可改辣度／數量或移除。儲存後同步廚房。</p>`;
-
-  body.querySelectorAll('[data-edit-spice]').forEach(el=>{
-    el.onchange=()=>{const i=+el.getAttribute('data-edit-spice');if(editingItems[i])editingItems[i].spice_level=el.value;};
-  });
-  body.querySelectorAll('[data-edit-qty]').forEach(el=>{
-    el.onchange=()=>editQty(+el.getAttribute('data-edit-qty'),el.value);
-  });
-  body.querySelectorAll('[data-edit-remove]').forEach(el=>{
-    el.onclick=()=>editRemove(+el.getAttribute('data-edit-remove'));
-  });
-  body.querySelectorAll('.edit-cat-btn').forEach(el=>{
-    el.onclick=()=>{editAddCategory=el.getAttribute('data-edit-cat')||'';renderEditBody();};
-  });
-  body.querySelectorAll('.edit-prod-btn').forEach(el=>{
-    el.onclick=(ev)=>{ev.preventDefault();ev.stopPropagation();editAddProduct(el.getAttribute('data-edit-prod'));};
-  });
-  const sp=document.getElementById('edit-add-spice');
-  const sa=document.getElementById('edit-add-sauce');
-  const pe=document.getElementById('edit-add-pepper');
-  if(sp)sp.onchange=()=>{editAddSpice=sp.value;};
-  if(sa)sa.onchange=()=>{editAddSauce=sa.value;};
-  if(pe)pe.onchange=()=>{editAddPepper=pe.value;};
+  const prodBtns=list.map(pr=>`<button type="button" class="edit-prod-btn" data-edit-prod="${esc(String(pr.id))}"><span>${esc(productDisplayName(pr))}</span><small>${money(Number(pr.price)||0)}</small></button>`).join('')||'<span class="edit-empty">此分類目前沒有品項</span>';
+  const eligibleDrinks=products.filter(p=>giftDrinkIds.includes(String(p.id))&&!soldOutDrinkIds.has(String(p.id)));
+  const giftPanel=editingOrderChannel==='onsite'&&editGiftLimit()>0?`<section class="edit-gift-panel"><div class="edit-gift-head"><strong>🎁 滿額贈飲料</strong><span>每滿 $400 可選 1 杯｜可選 ${editGiftLimit()} 杯，已選 ${editGiftCount()} 杯</span></div>${eligibleDrinks.map(p=>{const id=String(p.id),gift=editingItems.find(i=>i.is_gift&&String(i.product_id)===id),qty=gift?gift.quantity:0;return `<div class="edit-gift-row"><strong>${esc(productDisplayName(p))}</strong><div class="edit-qty-control"><button type="button" onclick="editGiftQty('${esc(id)}',-1)">−</button><b>${qty}</b><button type="button" onclick="editGiftQty('${esc(id)}',1)" ${editGiftCount()>=editGiftLimit()?'disabled':''}>＋</button></div></div>`}).join('')||'<small>目前沒有可供贈送的飲料（請確認贈品飲料設定及售完狀態）</small>'}</section>`:'';
+  body.innerHTML=`<div class="edit-columns"><section class="edit-current-column"><div class="edit-section-heading"><strong>目前品項</strong><span>${editingItems.filter(i=>!i.is_gift).reduce((n,i)=>n+(Number(i.quantity)||0),0)} 份</span></div><div class="edit-current-list">${rows}</div>${giftPanel}<div class="edit-current-total"><span>修改後金額</span><strong>${money(editPaidTotal())}</strong></div></section><section class="edit-add-column"><div class="edit-section-heading"><strong>＋ 加點品項</strong><span>點選商品即可加入</span></div><div class="edit-add-options">${editOptionGroup('辣度','spice_level',EDIT_SPICE_OPTIONS,editAddSpice)}${editOptionGroup('醬料','sauce_level',EDIT_SAUCE_OPTIONS,editAddSauce)}${editOptionGroup('胡椒','pepper_level',EDIT_PEPPER_OPTIONS,editAddPepper)}</div><div class="edit-add-cats">${catBtns}</div><div class="edit-add-products">${prodBtns}</div></section></div>`;
+  body.querySelectorAll('[data-edit-remove]').forEach(el=>{el.onclick=()=>editRemove(+el.getAttribute('data-edit-remove'));});
+  body.querySelectorAll('.edit-cat-btn').forEach(el=>{el.onclick=()=>{editAddCategory=el.getAttribute('data-edit-cat')||'';renderEditBody();};});
+  body.querySelectorAll('.edit-prod-btn').forEach(el=>{el.onclick=ev=>{ev.preventDefault();ev.stopPropagation();editAddProduct(el.getAttribute('data-edit-prod'));};});
 }
-function editQty(idx,val){
-  const n=Math.max(1,Math.min(99,Number(val)||1));
-  editingItems[idx].quantity=n;
-  if(!editingItems[idx].is_gift)editingItems[idx].subtotal=(Number(editingItems[idx].unit_price)||0)*n;
-}
-function editRemove(idx){
-  editingItems.splice(idx,1);
-  renderEditBody();
-}
+function editSetAddOption(field,value){if(field==='spice_level')editAddSpice=value||'不辣';else if(field==='sauce_level')editAddSauce=editAddSauce===value?'':value;else if(field==='pepper_level')editAddPepper=editAddPepper===value?'':value;renderEditBody();}
+function editSetItemOption(idx,field,value){const item=editingItems[idx];if(!item||item.is_gift)return;if(field==='spice_level')item.spice_level=value||'不辣';else item[field]=item[field]===value?null:(value||null);renderEditBody();}
+function editQtyStep(idx,delta){const item=editingItems[idx];if(!item)return;const next=Math.max(1,Math.min(99,(Number(item.quantity)||1)+delta));editQty(idx,next);normalizeEditGifts();renderEditBody();}
+function editGiftQty(id,delta){if(editingOrderChannel!=='onsite')return;let item=editingItems.find(i=>i.is_gift&&String(i.product_id)===String(id));if(delta>0&&editGiftCount()>=editGiftLimit())return;if(!item&&delta>0){const p=products.find(x=>String(x.id)===String(id));if(!p)return;editingItems.push({product_id:p.id,name:productDisplayName(p),quantity:1,unit_price:0,subtotal:0,is_gift:true,spice_level:'不辣',sauce_level:null,pepper_level:null,category:'飲品類'});}else if(item){item.quantity=Math.max(0,Math.min(99,(Number(item.quantity)||0)+delta));if(item.quantity<=0)editingItems.splice(editingItems.indexOf(item),1);}renderEditBody();}
+function editQty(idx,val){const n=Math.max(1,Math.min(99,Number(val)||1));editingItems[idx].quantity=n;if(!editingItems[idx].is_gift)editingItems[idx].subtotal=(Number(editingItems[idx].unit_price)||0)*n;}
+function editRemove(idx){editingItems.splice(idx,1);normalizeEditGifts();renderEditBody();}
 function editAddProduct(id){
-  const pr=products.find(x=>String(x.id)===String(id));
-  if(!pr)return;
-  const price=Number(pr.price)||0;
-  const name=productDisplayName(pr);
-  const spice=editAddSpice||'不辣';
-  const sauce=editAddSauce||null;
-  const pepper=editAddPepper||null;
-  // merge same product+options
+  const pr=products.find(x=>String(x.id)===String(id));if(!pr)return;
+  const price=Number(pr.price)||0,name=productDisplayName(pr),spice=editAddSpice||'不辣',sauce=editAddSauce||null,pepper=editAddPepper||null;
   const key=[String(pr.id),spice,sauce||'',pepper||''].join('|');
   const existing=editingItems.find(i=>!i.is_gift&&[String(i.product_id),i.spice_level||'',i.sauce_level||'',i.pepper_level||''].join('|')===key);
-  if(existing){
-    existing.quantity+=1;
-    existing.subtotal=(Number(existing.unit_price)||0)*existing.quantity;
-  }else{
-    editingItems.push({
-      product_id:pr.id,
-      name,
-      quantity:1,
-      unit_price:price,
-      subtotal:price,
-      is_gift:false,
-      spice_level:spice,
-      sauce_level:sauce,
-      pepper_level:pepper,
-      category:productCategory(pr)
-    });
-  }
-  renderEditBody();
+  if(existing){existing.quantity=Math.min(99,(Number(existing.quantity)||0)+1);existing.subtotal=(Number(existing.unit_price)||0)*existing.quantity;}
+  else editingItems.push({product_id:pr.id,name,quantity:1,unit_price:price,subtotal:price,is_gift:false,spice_level:spice,sauce_level:sauce,pepper_level:pepper,category:productCategory(pr)});
+  normalizeEditGifts();renderEditBody();
 }
 async function saveEditOrder(){
   if(!editingOrderId)return;
+  normalizeEditGifts();
   if(!editingItems.length){alert('至少保留一個品項');return;}
+  if(editingOrderChannel==='onsite'&&editGiftCount()>editGiftLimit()){alert('贈品飲料數量超過可贈送杯數');return;}
   const items=editingItems.map(i=>({
     product_id:i.product_id,
     name:i.name,
     quantity:Number(i.quantity)||1,
-    unit_price:Number(i.unit_price)||0,
+    unit_price:i.is_gift?0:(Number(i.unit_price)||0),
     subtotal:i.is_gift?0:(Number(i.unit_price)||0)*(Number(i.quantity)||1),
     is_gift:!!i.is_gift,
     spice_level:i.spice_level||'不辣',
@@ -1370,12 +1384,8 @@ async function saveEditOrder(){
     pepper_level:i.pepper_level||null,
     category:i.category||''
   }));
-  const total=items.reduce((s,i)=>s+(i.is_gift?0:Number(i.subtotal)||0),0);
-  const {error}=await sb.from('pos_orders').update({
-    items,
-    total_amount:total,
-    updated_at:new Date().toISOString()
-  }).eq('id',editingOrderId);
+  const total=items.reduce((sum,i)=>sum+(i.is_gift?0:Number(i.subtotal)||0),0);
+  const {error}=await sb.from('pos_orders').update({items,total_amount:total,updated_at:new Date().toISOString()}).eq('id',editingOrderId);
   if(error){alert('儲存失敗：'+error.message);return;}
   closeEditOrder();
   await loadOrders();
