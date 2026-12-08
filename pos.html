@@ -1328,13 +1328,15 @@ function renderCustomerOnlineOrders(){
       (state==='preparing'?`<button class="done-btn" onclick="updateCustomerOnlineStatus('${esc(String(o.id))}','completed')">完成餐點</button>`:'');
     const name=o.customer_name||o.line_display_name||'未提供';
     const pickup=o.pickup_time?new Date(o.pickup_time).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}):'未指定';
+    // 僅供 POS 顯示：排除系統內部 META，保留客人真正輸入的備註。
+    const customerNote=String(o.note??'').replace(/\[\[MALINJI_ORDER_META:[\s\S]*?\]\]/g,'').trim();
     return `<article class="order-card ch-customer">
       <div class="order-card-head"><span>客人線上 #${esc(o.daily_sequence||String(o.id).slice(0,6))}</span><span class="status-pill ${esc(state)}">${statusMap[state]||esc(state)}</span></div>
       <div class="order-card-body">
         <div class="order-items-table">${itemRows}</div>
         <div class="order-meta"><span>下單時間：${new Date(o.created_at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}</span><span>取餐時間：${esc(pickup)}</span><span class="order-amount">${money(o.total_amount)}</span></div>
         <div class="order-meta"><span>客人：${esc(name)}</span>${o.customer_phone?`<span>電話：${esc(o.customer_phone)}</span>`:''}</div>
-        ${o.note?`<p>備註：${esc(o.note)}</p>`:''}
+        ${customerNote?`<p>備註：${esc(customerNote)}</p>`:''}
         ${actions?`<div class="status-actions">${actions}</div>`:''}
       </div>
     </article>`;
