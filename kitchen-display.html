@@ -608,16 +608,21 @@ function ticket(o,onsiteMap){
   }
   const gifts=items.filter(i=>!!i.is_gift);
   const nonGifts=items.filter(i=>!i.is_gift);
-  const spiceOrder=['不辣','小辣','中辣','大辣',null];
+  // 與 POS「全部設定辣度」選項一致，微辣與辣包必須各自成組，不可被歸入「其他」。
+  const spiceOrder=['不辣','微辣','小辣','中辣','大辣','辣包'];
   let itemHtml='';
   if(gifts.length){
     itemHtml+='<section class="ticket-spice-group"><div class="ticket-spice-title">🎁 贈品</div>'+gifts.map(ticketItemRow).join('')+'</section>';
   }
   itemHtml+=spiceOrder.map(spice=>{
-    const rows=nonGifts.filter(i=>(['不辣','小辣','中辣','大辣'].includes(i.spice_level)?i.spice_level:null)===spice);
+    const rows=nonGifts.filter(i=>String(i.spice_level||'').trim()===spice);
     if(!rows.length)return '';
-    return '<section class="ticket-spice-group"><div class="ticket-spice-title">🌶️ '+(spice||'其他')+'</div>'+rows.map(ticketItemRow).join('')+'</section>';
+    return '<section class="ticket-spice-group"><div class="ticket-spice-title">🌶️ '+esc(spice)+'</div>'+rows.map(ticketItemRow).join('')+'</section>';
   }).join('');
+  const otherRows=nonGifts.filter(i=>!String(i.spice_level||'').trim()||!spiceOrder.includes(String(i.spice_level||'').trim()));
+  if(otherRows.length){
+    itemHtml+='<section class="ticket-spice-group"><div class="ticket-spice-title">🌶️ 其他</div>'+otherRows.map(ticketItemRow).join('')+'</section>';
+  }
   const chClass='ch-'+(o._channel||(isCustomer?'customer':'onsite'));
   return '<article class="ticket '+chClass+(state==='completed'?' done':'')+'">'+
     '<div class="ticket-top"><span>'+esc(orderLabel)+' #'+esc(number)+'</span><span class="tag">'+statusLabel+'</span></div>'+
