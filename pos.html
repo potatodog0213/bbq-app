@@ -1529,11 +1529,11 @@ async function getMalingjiThermalPrinter(){
   return malinjiThermalPrinterPromise;
 }
 
-async function autoPrintPosOrder(order, sourceLabel='訂單'){
+async function autoPrintPosOrder(order, sourceLabel='訂單', forcePrint=false){
   if(!order||!order.id)return false;
   const key=String(order.id);
-  if(autoPrintedOrderKeys.has(key))return false;
-  autoPrintedOrderKeys.add(key);
+  if(!forcePrint && autoPrintedOrderKeys.has(key))return false;
+  if(!forcePrint)autoPrintedOrderKeys.add(key);
   try{
     const printer=await getMalingjiThermalPrinter();
     // 真正的 80mm ESC/POS 感熱列印：不經 HTML、Pixel 或 Windows 一般頁面列印。
@@ -1592,8 +1592,8 @@ async function autoPrintPosOrder(order, sourceLabel='訂單'){
     console.info('[POS自動列印] 已送出至感熱機：',printer,'訂單：',key);
     return true;
   }catch(error){
-    autoPrintedOrderKeys.delete(key);
-    console.error('[POS自動列印] QZ Tray 列印失敗',error);
+    if(!forcePrint)autoPrintedOrderKeys.delete(key);
+    console.error('[POS感熱列印] QZ Tray 列印失敗',error);
     alert('訂單已成功建立，但感熱機列印失敗：\\n'+(error?.message||String(error))+'\\n\\n請確認 QZ Tray 正在執行，且已連接 SPRT 感熱印表機。');
     return false;
   }
@@ -1610,7 +1610,14 @@ function renderPrintReceipt(){
   const note=String(order.note||'').replace(/\[\[MALINJI_ORDER_META:[\s\S]*?\]\]/g,'').trim();
   box.innerHTML=`<article class="receipt-paper receipt-paper-${paper}"><div class="receipt-topline"><strong class="receipt-brand">馬鈴吉碳烤</strong><span class="receipt-pickup">取單號：${esc(getOrderDisplayNumber(order))}</span></div><div class="receipt-datetime">${new Date(order.created_at).toLocaleString('zh-TW')}</div><div class="receipt-divider"></div>${sections||'<div>（沒有商品明細）</div>'}<div class="receipt-divider"></div><div class="receipt-total"><span>合計</span><strong>${money(order.total_amount)}</strong></div>${note?`<div class="receipt-note">備註：${esc(note)}</div>`:''}</article>`;
 }
-function printSelectedOnsiteOrder(){const id=document.getElementById('print-order-select')?.value;if(!id){showSettingsAppliedToast('請先選擇要列印的現場訂單。');return}renderPrintReceipt();document.body.classList.add('printing-receipt');window.print();setTimeout(()=>document.body.classList.remove('printing-receipt'),500)}
+async function printSelectedOnsiteOrder(){
+  const id=document.getElementById('print-order-select')?.value;
+  if(!id){showSettingsAppliedToast('請先選擇要列印的現場訂單。');return}
+  const order=(Array.isArray(orders)?orders:[]).find(o=>String(o.id)===String(id));
+  if(!order){showSettingsAppliedToast('找不到這筆現場訂單，請重新載入。');return}
+  // 「列印明細」必須走 QZ Tray ESC/POS 感熱列印，不可呼叫 window.print()。
+  await autoPrintPosOrder(order,'訂單明細',true);
+}
 function printSelectedPickupNumber(){const id=document.getElementById('print-order-select')?.value;if(!id){showSettingsAppliedToast('請先選擇要列印的現場訂單。');return}const order=(Array.isArray(orders)?orders:[]).find(o=>String(o.id)===String(id));if(!order){showSettingsAppliedToast('找不到這筆現場訂單，請重新載入。');return}const box=document.getElementById('print-receipt-preview');if(!box)return;const paper=document.getElementById('print-paper-size')?.value||'80';box.innerHTML=`<article class="receipt-paper receipt-paper-${paper} pickup-ticket-only"><div class="receipt-topline"><strong class="receipt-brand">馬鈴吉碳烤</strong><span class="receipt-pickup">取單號：${esc(getOrderDisplayNumber(order))}</span></div></article>`;document.body.classList.add('printing-pickup-only');window.print();setTimeout(()=>{document.body.classList.remove('printing-pickup-only');renderPrintReceipt()},500)}
 // 發票介面試作：只讀取目前已載入的訂單並在本機顯示預覽，不寫入資料庫、不呼叫開票服務。
 let invoiceType='two';
