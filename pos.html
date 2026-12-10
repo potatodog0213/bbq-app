@@ -1538,7 +1538,7 @@ async function autoPrintPosOrder(order, sourceLabel='訂單', forcePrint=false){
     const printer=await getMalingjiThermalPrinter();
     // 真正的 80mm ESC/POS 感熱列印：不經 HTML、Pixel 或 Windows 一般頁面列印。
     // QZ Tray 依 Big5 將繁體中文文字編碼後，直接送出 ESC/POS 指令。
-    const config=qz.configs.create(printer,{encoding:'Big5',copies:1});
+    const config=qz.configs.create(printer,{encoding:'x-windows-950',copies:1});
     const lines=[];
     const LF='\x0A', ESC='\x1B', GS='\x1D';
     const center=ESC+'a'+String.fromCharCode(1), left=ESC+'a'+String.fromCharCode(0);
