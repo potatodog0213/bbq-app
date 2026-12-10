@@ -1114,6 +1114,9 @@ async function submitOrder(){
     renderCart();
     openSuccess();
 
+    // 訂單成功建立後，自動送往 Windows 預設的 80mm 出單機。
+    autoPrintPosOrder(createdOrder, 'POS 結帳');
+
     // 推播在背景執行，不阻擋 POS
     (async()=>{
       try{
@@ -1235,7 +1238,7 @@ function renderOrders(){
   }).join('')||'<div class="empty">這一天沒有訂單</div>';
 }
 function filterOrders(f){orderFilter=f;renderOrders()}
-async function setOrderStatus(id,status){const {error}=await sb.from('pos_orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error){alert('更新失敗：'+error.message);return}await loadOrders()}
+async function setOrderStatus(id,status){const order=(Array.isArray(orders)?orders:[]).find(o=>String(o.id)===String(id));const {error}=await sb.from('pos_orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error){alert('更新失敗：'+error.message);return}if(status==='preparing'&&order&&order.status==='new')autoPrintPosOrder({...order,status},'現場接單');await loadOrders()}
 async function loadCustomerOnlineOrders(){
   const {start,end}=dateBounds(selectedCustomerOrderDate);
   const {data,error}=await sb.from('customer_orders')
@@ -1364,8 +1367,10 @@ function renderCustomerOnlineOrders(){
   }).join('')||'<div class="empty">這一天沒有客人線上訂單</div>';
 }
 async function updateCustomerOnlineStatus(id,status){
+  const order=(Array.isArray(customerOnlineOrders)?customerOnlineOrders:[]).find(o=>String(o.id)===String(id));
   const {data,error}=await sb.functions.invoke('customer-orders',{body:{action:'owner-update-status',order_id:id,status}});
   if(error||!data?.ok){alert(data?.error||'客人線上訂單狀態更新失敗');return;}
+  if(status==='confirmed'&&order&&order.status==='new')autoPrintPosOrder({...order,status},'客人線上接單');
   await loadCustomerOnlineOrders();
 }
 
@@ -1392,6 +1397,101 @@ function confirmPrintPickerDate(){if(!printTempPickerDate)return;selectedOrderDa
 function changePrintOrderDate(value){if(!value)return;selectedOrderDate=value;updatePrintDateTriggerText();return loadOrders().then(renderPrintOrders)}
 function refreshPrintOrders(){return loadOrders().then(renderPrintOrders)}
 function renderPrintOrders(){const select=document.getElementById('print-order-select');if(!select)return;const previous=select.value;const list=(Array.isArray(orders)?orders:[]).filter(o=>(o.channel||'onsite')==='onsite');select.innerHTML='<option value="">請選擇現場訂單</option>'+list.map(o=>`<option value="${esc(String(o.id))}">#${esc(getOrderDisplayNumber(o))}｜${new Date(o.created_at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}｜${money(o.total_amount)}</option>`).join('');if(list.some(o=>String(o.id)===previous))select.value=previous;renderPrintReceipt()}
+// ===== SPRT SP-POS8811AUEd：Windows 驅動 80mm 自動出單 =====
+// Chrome 以 --kiosk-printing 啟動時會略過列印對話框，送往 Windows 預設印表機。
+const autoPrintedOrderKeys = new Set();
+function buildAutoReceiptHtml(order, sourceLabel='訂單'){
+  const items=Array.isArray(order?.items)?order.items:[];
+  const spiceOrder=['不辣','微辣','小辣','中辣','大辣','辣包'];
+  const groups=new Map();
+  items.forEach(item=>{
+    const level=String(item.spice_level||'').trim()||'未標示辣度';
+    if(!groups.has(level))groups.set(level,[]);
+    groups.get(level).push(item);
+  });
+  const itemHtml=([...groups.entries()]).map(([level,rows])=>{
+    const sorted=spiceOrder.includes(level)?level:level;
+    return `<section class="group"><div class="spice">辣度：${esc(sorted)}</div>${rows.map(item=>{
+      const qty=Math.max(0,Number(item.quantity)||0);
+      const unit=Number(item.unit_price)||0;
+      const subtotal=item.is_gift?0:(item.subtotal!=null?Number(item.subtotal):unit*qty);
+      const options=[item.sauce_level,item.pepper_level].filter(Boolean).join('／');
+      return `<div class="item"><div class="name">${esc(item.name||item.product_name||'餐點')}${item.is_gift?'（贈）':''}</div><div class="qty">x${qty}</div><div class="subtotal">${item.is_gift?'贈品':money(subtotal)}</div>${options?`<div class="options">${esc(options)}</div>`:''}</div>`;
+    }).join('')}</section>`;
+  }).join('')||'<div>（沒有商品明細）</div>';
+  const channel=order.channel||'onsite';
+  const channelLabel=({onsite:'現場',ubereats:'UberEats',foodpanda:'foodpanda'})[channel]||channel;
+  const displayNo=typeof getOrderDisplayNumber==='function'?getOrderDisplayNumber(order):(order.order_no||String(order.id||'').slice(0,8));
+  const dateText=order.created_at?new Date(order.created_at).toLocaleString('zh-TW') : new Date().toLocaleString('zh-TW');
+  const note=String(order.note||'').replace(/\[\[MALINJI_ORDER_META:[\s\S]*?\]\]/g,'').trim();
+  const customer=order.customer_name||order.line_display_name||'';
+  const phone=order.customer_phone||'';
+  const pickup=order.pickup_time?new Date(order.pickup_time).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}):'';
+  return `<!doctype html><html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>馬鈴吉出單</title><style>
+    @page{size:80mm auto;margin:0}
+    *{box-sizing:border-box}
+    html,body{width:80mm;margin:0;padding:0;background:#fff;color:#000}
+    body{font-family:Arial,'Microsoft JhengHei',sans-serif;font-size:11pt;line-height:1.35}
+    .receipt{width:72mm;margin:0 auto;padding:2mm 0 4mm;overflow-wrap:anywhere}
+    .head{text-align:center;border-bottom:1px dashed #000;padding:0 0 3mm;margin-bottom:2mm}
+    .brand{font-size:18pt;font-weight:900;letter-spacing:1px}
+    .sub{font-size:10pt;margin-top:1mm}
+    .order-no{text-align:center;font-size:17pt;font-weight:900;margin:2mm 0}
+    .meta{font-size:9.5pt;margin:1mm 0}
+    .rule{border-top:1px dashed #000;margin:2.5mm 0}
+    .group{break-inside:avoid;page-break-inside:avoid;margin:2mm 0}
+    .spice{font-weight:900;font-size:11pt;text-align:center;border:1px solid #000;padding:1.5mm;margin:2mm 0}
+    .item{display:grid;grid-template-columns:minmax(0,1fr) 12mm 19mm;gap:1mm;padding:1.5mm 0;border-bottom:1px dotted #999;align-items:start}
+    .name{font-weight:800;overflow-wrap:anywhere}.qty,.subtotal{text-align:right;white-space:nowrap;font-weight:800}
+    .options{grid-column:1/-1;font-size:9pt;padding-left:1mm}
+    .total{display:flex;justify-content:space-between;align-items:center;font-size:14pt;font-weight:900;margin-top:3mm}
+    .note{font-size:10pt;margin-top:3mm;white-space:pre-wrap}
+    .tail{text-align:center;font-size:9pt;margin-top:4mm}
+  </style></head><body><article class="receipt">
+    <header class="head"><div class="brand">馬鈴吉碳烤</div><div class="sub">${esc(channelLabel)}｜${esc(sourceLabel)}</div></header>
+    <div class="order-no">取單號：${esc(String(displayNo))}</div>
+    <div class="meta">時間：${esc(dateText)}</div>
+    ${customer?`<div class="meta">客人：${esc(customer)}</div>`:''}
+    ${phone?`<div class="meta">電話：${esc(phone)}</div>`:''}
+    ${pickup?`<div class="meta">取餐：${esc(pickup)}</div>`:''}
+    <div class="rule"></div>${itemHtml}<div class="rule"></div>
+    <div class="total"><span>合計</span><span>${money(order.total_amount)}</span></div>
+    ${note?`<div class="note">備註：${esc(note)}</div>`:''}
+    <div class="tail">謝謝光臨</div>
+  </article></body></html>`;
+}
+function autoPrintPosOrder(order, sourceLabel='訂單'){
+  if(!order||!order.id)return false;
+  const key=(order.customer_phone?'customer_orders:':'pos_orders:')+String(order.id);
+  if(autoPrintedOrderKeys.has(key))return false;
+  autoPrintedOrderKeys.add(key);
+  try{
+    const frame=document.createElement('iframe');
+    frame.setAttribute('aria-hidden','true');
+    frame.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+    frame.onload=()=>{
+      try{
+        const win=frame.contentWindow;
+        win.focus();
+        win.print();
+        win.addEventListener('afterprint',()=>frame.remove(),{once:true});
+        setTimeout(()=>{if(frame.isConnected)frame.remove()},30000);
+      }catch(error){
+        autoPrintedOrderKeys.delete(key);
+        console.error('[POS自動列印] 列印失敗',error);
+        frame.remove();
+      }
+    };
+    document.body.appendChild(frame);
+    frame.srcdoc=buildAutoReceiptHtml(order,sourceLabel);
+    return true;
+  }catch(error){
+    autoPrintedOrderKeys.delete(key);
+    console.error('[POS自動列印] 無法建立列印工作',error);
+    return false;
+  }
+}
+
 function renderPrintReceipt(){
   const box=document.getElementById('print-receipt-preview'),id=document.getElementById('print-order-select')?.value;if(!box)return;
   const order=(Array.isArray(orders)?orders:[]).find(o=>String(o.id)===String(id));if(!order){box.innerHTML='<div class="print-empty">請先選擇一筆現場訂單。</div>';return}
@@ -1749,7 +1849,7 @@ function renderDeliveryOrders(channel){
 }
 
 
-async function setDeliveryOrderStatus(id,status,channel){const {error}=await sb.from('pos_orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error){alert('更新失敗：'+error.message);return}await loadDeliveryOrders(channel);if(selectedOrderDate===localDate(new Date()))await loadOrders();}
+async function setDeliveryOrderStatus(id,status,channel){const order=(Array.isArray(deliveryOrders[channel])?deliveryOrders[channel]:[]).find(o=>String(o.id)===String(id));const {error}=await sb.from('pos_orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error){alert('更新失敗：'+error.message);return}if(status==='preparing'&&order&&order.status==='new')autoPrintPosOrder({...order,status},channel==='ubereats'?'UberEats 接單':'foodpanda 接單');await loadDeliveryOrders(channel);if(selectedOrderDate===localDate(new Date()))await loadOrders();}
 async function pollDeliveryBridge(){
   if(deliveryBridgePolling)return;
   deliveryBridgePolling=true;
