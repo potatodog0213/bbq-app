@@ -1498,17 +1498,20 @@ async function autoPrintPosOrder(order, sourceLabel='訂單'){
   autoPrintedOrderKeys.add(key);
   try{
     const printer=await getMalingjiThermalPrinter();
+    // SP-POS8811 是 ESC/POS 熱感機，不能把一般 Pixel/XPS 工作直接送給它；
+    // 改由 QZ Tray 將 HTML 收據轉成 ESC/POS 點陣列印資料。
     const config=qz.configs.create(printer,{
+      language:'ESCPOS',
       margins:0,
       scaleContent:false
     });
     const receiptHtml=buildAutoReceiptHtml(order,sourceLabel);
     await qz.print(config,[{
-      type:'pixel',
+      type:'raw',
       format:'html',
       flavor:'plain',
       data:receiptHtml,
-      options:{pageWidth:80}
+      options:{pageWidth:3.15}
     }]);
     console.info('[POS自動列印] 已送出至感熱機：',printer,'訂單：',key);
     return true;
