@@ -1465,15 +1465,53 @@ function buildAutoReceiptHtml(order, sourceLabel='訂單'){
 const MALINJI_THERMAL_PRINTER_HINT='SP-POS8811';
 let malinjiQzConnectPromise=null;
 let malinjiThermalPrinterPromise=null;
+let malinjiQzStatusNode=null;
+
+function setMalingjiQzStatus(message, connected=false){
+  if(!malinjiQzStatusNode){
+    malinjiQzStatusNode=document.createElement('div');
+    malinjiQzStatusNode.id='malinji-qz-connection-status';
+    malinjiQzStatusNode.style.cssText='position:fixed;right:12px;bottom:12px;z-index:99999;padding:9px 12px;border-radius:10px;background:#fff;border:1px solid #d8c8b5;box-shadow:0 3px 14px #0002;font:700 12px/1.4 sans-serif;color:#654b35;display:flex;align-items:center;gap:9px;';
+    document.body.appendChild(malinjiQzStatusNode);
+  }
+  malinjiQzStatusNode.replaceChildren();
+  const label=document.createElement('span');
+  label.textContent='感熱機連線：'+message;
+  label.style.color=connected?'#16834a':'#9b5428';
+  malinjiQzStatusNode.appendChild(label);
+  if(!connected){
+    const retry=document.createElement('button');
+    retry.type='button';retry.textContent='重新連線';
+    retry.style.cssText='border:0;border-radius:7px;padding:5px 8px;background:#5c432e;color:white;font-weight:800;cursor:pointer;';
+    retry.addEventListener('click',()=>connectMalingjiQzTray(true));
+    malinjiQzStatusNode.appendChild(retry);
+  }
+}
+
+async function connectMalingjiQzTray(force=false){
+  if(!window.qz){
+    setMalingjiQzStatus('程式未載入');
+    throw new Error('QZ Tray 列印程式尚未載入，請確認網路連線後重新整理 POS。');
+  }
+  if(qz.websocket.isActive()){
+    setMalingjiQzStatus('已連線',true);
+    return true;
+  }
+  if(!malinjiQzConnectPromise){
+    setMalingjiQzStatus('連線中…');
+    malinjiQzConnectPromise=qz.websocket.connect().then(()=>{
+      setMalingjiQzStatus('已連線',true);
+      return true;
+    }).catch(error=>{
+      setMalingjiQzStatus('連線失敗：'+(error?.message||String(error)));
+      throw error;
+    }).finally(()=>{malinjiQzConnectPromise=null;});
+  }
+  return malinjiQzConnectPromise;
+}
 
 async function getMalingjiThermalPrinter(){
-  if(!window.qz)throw new Error('QZ Tray 列印程式尚未載入，請確認網路連線後重新整理 POS。');
-  if(!qz.websocket.isActive()){
-    if(!malinjiQzConnectPromise){
-      malinjiQzConnectPromise=qz.websocket.connect().finally(()=>{malinjiQzConnectPromise=null;});
-    }
-    await malinjiQzConnectPromise;
-  }
+  await connectMalingjiQzTray();
   if(malinjiThermalPrinterPromise)return malinjiThermalPrinterPromise;
   malinjiThermalPrinterPromise=(async()=>{
     const printers=await qz.printers.find();
@@ -1987,6 +2025,14 @@ function updateCurrentBackgroundColorDisplays(){['ubereats-orders','foodpanda-or
 const originalSaveBackgroundColor=saveBackgroundColor;
 saveBackgroundColor=function(){originalSaveBackgroundColor();updateCurrentBackgroundColorDisplays()};
 (function setupInterfaceStyleSettings(){loadCategoryButtonStyle();updateCurrentBackgroundColorDisplays();document.getElementById('print-paper-size')?.addEventListener('change',renderPrintReceipt)})();
+
+// POS 載入後即主動連接本機 QZ Tray，並在畫面顯示實際連線狀態；不需等到送單才連線。
+window.addEventListener('load',()=>{
+  setMalingjiQzStatus('準備連線…');
+  connectMalingjiQzTray().catch(error=>{
+    console.error('[POS QZ Tray] 啟動連線失敗',error);
+  });
+});
 
 </script></body></html>
 
