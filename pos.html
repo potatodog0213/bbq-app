@@ -1581,7 +1581,14 @@ async function autoPrintPosOrder(order, sourceLabel='訂單'){
     lines.push(boldOn,doubleOn,`合計：${money(order.total_amount)}`+LF,normal,boldOff);
     if(note){add('備註：');wrap(note).forEach(line=>lines.push(line+LF))}
     lines.push(center,'謝謝光臨'+LF+LF+LF+LF,GS+'V'+String.fromCharCode(0));
-    await qz.print(config,lines);
+    // 明確指定 QZ Tray 的 RAW COMMAND / PLAIN 模式，避免被當成其他列印資料類型。
+    // data 保留為字串陣列，符合 QZ Tray 官方 ESC/POS 範例格式。
+    await qz.print(config,[{
+      type:'raw',
+      format:'command',
+      flavor:'plain',
+      data:lines
+    }]);
     console.info('[POS自動列印] 已送出至感熱機：',printer,'訂單：',key);
     return true;
   }catch(error){
