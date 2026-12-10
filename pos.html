@@ -1398,7 +1398,7 @@ function confirmPrintPickerDate(){if(!printTempPickerDate)return;selectedOrderDa
 function changePrintOrderDate(value){if(!value)return;selectedOrderDate=value;updatePrintDateTriggerText();return loadOrders().then(renderPrintOrders)}
 function refreshPrintOrders(){return loadOrders().then(renderPrintOrders)}
 function renderPrintOrders(){const select=document.getElementById('print-order-select');if(!select)return;const previous=select.value;const list=(Array.isArray(orders)?orders:[]).filter(o=>(o.channel||'onsite')==='onsite');select.innerHTML='<option value="">請選擇現場訂單</option>'+list.map(o=>`<option value="${esc(String(o.id))}">#${esc(getOrderDisplayNumber(o))}｜${new Date(o.created_at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}｜${money(o.total_amount)}</option>`).join('');if(list.some(o=>String(o.id)===previous))select.value=previous;renderPrintReceipt()}
-// ===== SPRT SP-POS8811AUEd：Windows 驅動 80mm 自動出單 =====
+// ===== SPRT SP-POS8811AUEd：80mm ESC/POS 感熱自動出單 =====
 // Chrome 以 --kiosk-printing 啟動時會略過列印對話框，送往 Windows 預設印表機。
 const autoPrintedOrderKeys = new Set();
 function buildAutoReceiptHtml(order, sourceLabel='訂單'){
@@ -1536,20 +1536,52 @@ async function autoPrintPosOrder(order, sourceLabel='訂單'){
   autoPrintedOrderKeys.add(key);
   try{
     const printer=await getMalingjiThermalPrinter();
-    // 使用 Windows 已安裝的 SPRT 驅動程式處理 HTML 收據，
-    // 由 QZ Tray Pixel 模式交給驅動程式轉成印表機可用的輸出資料。
-    // QZ Tray 的 pageWidth 單位是英吋；80mm 紙寬約為 3.15 英吋。
-    const config=qz.configs.create(printer,{
-      margins:0
-    });
-    const receiptHtml=buildAutoReceiptHtml(order,sourceLabel);
-    await qz.print(config,[{
-      type:'pixel',
-      format:'html',
-      flavor:'plain',
-      data:receiptHtml,
-      options:{pageWidth:3.15}
-    }]);
+    // 真正的 80mm ESC/POS 感熱列印：不經 HTML、Pixel 或 Windows 一般頁面列印。
+    // QZ Tray 依 Big5 將繁體中文文字編碼後，直接送出 ESC/POS 指令。
+    const config=qz.configs.create(printer,{encoding:'Big5',copies:1});
+    const lines=[];
+    const LF='\x0A', ESC='\x1B', GS='\x1D';
+    const center=ESC+'a'+String.fromCharCode(1), left=ESC+'a'+String.fromCharCode(0);
+    const boldOn=ESC+'E'+String.fromCharCode(1), boldOff=ESC+'E'+String.fromCharCode(0);
+    const doubleOn=GS+'!'+String.fromCharCode(0x11), normal=GS+'!'+String.fromCharCode(0);
+    const rule='--------------------------------';
+    const textWidth=value=>[...String(value)].reduce((n,ch)=>n+(/[\u0000-\u00ff]/.test(ch)?1:2),0);
+    const wrap=(value,max=42)=>{const out=[];let line='';for(const ch of [...String(value)]){if(line&&textWidth(line+ch)>max){out.push(line);line=ch}else line+=ch}if(line)out.push(line);return out};
+    const add=(value='')=>{wrap(value).forEach(line=>lines.push(line+LF))};
+    const items=Array.isArray(order.items)?order.items:[];
+    const spiceOrder=['不辣','微辣','小辣','中辣','大辣','辣包'];
+    const groups=new Map();
+    items.forEach(item=>{const level=String(item.spice_level||'').trim()||'未標示辣度';if(!groups.has(level))groups.set(level,[]);groups.get(level).push(item)});
+    const channel=order.channel||'onsite';
+    const channelLabel=({onsite:'現場',ubereats:'UberEats',foodpanda:'foodpanda'})[channel]||channel;
+    const displayNo=typeof getOrderDisplayNumber==='function'?getOrderDisplayNumber(order):(order.order_no||String(order.id||'').slice(0,8));
+    const dateText=order.created_at?new Date(order.created_at).toLocaleString('zh-TW') : new Date().toLocaleString('zh-TW');
+    const note=String(order.note||'').replace(/\[\[MALINJI_ORDER_META:[\s\S]*?\]\]/g,'').trim();
+    lines.push(ESC+'@',center,boldOn,doubleOn,'馬鈴吉碳烤'+LF,normal,boldOff,`${channelLabel}｜${sourceLabel}`+LF,rule+LF,boldOn,doubleOn,`取單號：${displayNo}`+LF,normal,boldOff,left);
+    add(`時間：${dateText}`);
+    if(order.customer_name||order.line_display_name)add(`客人：${order.customer_name||order.line_display_name}`);
+    if(order.customer_phone)add(`電話：${order.customer_phone}`);
+    if(order.pickup_time)add(`取餐：${new Date(order.pickup_time).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}`);
+    add(rule);
+    for(const [level,rows] of groups){
+      lines.push(center,boldOn,`【辣度：${level}】`+LF,boldOff,left);
+      for(const item of rows){
+        const qty=Math.max(0,Number(item.quantity)||0);
+        const unit=Number(item.unit_price)||0;
+        const subtotal=item.is_gift?0:(item.subtotal!=null?Number(item.subtotal):unit*qty);
+        const amount=item.is_gift?'贈品':money(subtotal);
+        const name=String(item.name||item.product_name||'餐點')+(item.is_gift?'（贈）':'');
+        add(name);
+        add(`  x${qty}                    ${amount}`);
+        const options=[item.sauce_level,item.pepper_level].filter(Boolean).join('／');
+        if(options)add(`  ${options}`);
+      }
+      add(rule);
+    }
+    lines.push(boldOn,doubleOn,`合計：${money(order.total_amount)}`+LF,normal,boldOff);
+    if(note){add('備註：');wrap(note).forEach(line=>lines.push(line+LF))}
+    lines.push(center,'謝謝光臨'+LF+LF+LF+LF,GS+'V'+String.fromCharCode(0));
+    await qz.print(config,lines);
     console.info('[POS自動列印] 已送出至感熱機：',printer,'訂單：',key);
     return true;
   }catch(error){
