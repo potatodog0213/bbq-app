@@ -1529,74 +1529,52 @@ async function getMalingjiThermalPrinter(){
   return malinjiThermalPrinterPromise;
 }
 
+function buildPrintReceiptMarkup(order,paper='80'){
+  const items=Array.isArray(order?.items)?order.items:[];
+  const groups=new Map();
+  items.forEach(item=>{const level=String(item.spice_level||'').trim()||'未標示辣度';if(!groups.has(level))groups.set(level,[]);groups.get(level).push(item)});
+  const renderItem=i=>{const qty=Math.max(0,Number(i.quantity)||0),unit=Number(i.unit_price)||0,sub=i.is_gift?0:(Number(i.subtotal)||unit*qty),opts=[i.sauce_level,i.pepper_level].filter(Boolean).join('／');return `<div class="receipt-line"><span class="receipt-item-name">${esc(i.name||i.product_name||'餐點')}${i.is_gift?'（贈）':''}</span><span class="receipt-unit-price">${money(unit)}</span><span class="receipt-qty">x${qty}</span><strong class="receipt-item-subtotal">${i.is_gift?'贈品':money(sub)}</strong>${opts?`<div class="receipt-item-options">${esc(opts)}</div>`:''}</div>`};
+  const sections=[...groups.entries()].map(([level,rows])=>`<section class="receipt-spice-group"><div class="receipt-spice-banner">辣度：${esc(level)}</div>${rows.map(renderItem).join('')}</section>`).join('');
+  const note=String(order?.note||'').replace(/\[\[MALINJI_ORDER_META:[\s\S]*?\]\]/g,'').trim();
+  return `<article class="receipt-paper receipt-paper-${paper}"><div class="receipt-topline"><strong class="receipt-brand">馬鈴吉碳烤</strong><span class="receipt-pickup">取單號：${esc(getOrderDisplayNumber(order))}</span></div><div class="receipt-datetime">${new Date(order.created_at).toLocaleString('zh-TW')}</div><div class="receipt-divider"></div>${sections||'<div>（沒有商品明細）</div>'}<div class="receipt-divider"></div><div class="receipt-total"><span>合計</span><strong>${money(order.total_amount)}</strong></div>${note?`<div class="receipt-note">備註：${esc(note)}</div>`:''}</article>`;
+}
+
 async function autoPrintPosOrder(order, sourceLabel='訂單', forcePrint=false){
   if(!order||!order.id)return false;
-  const key=String(order.id);
-  if(!forcePrint && autoPrintedOrderKeys.has(key))return false;
+  const key=(order.customer_phone?'customer_orders:':'pos_orders:')+String(order.id);
+  if(!forcePrint&&autoPrintedOrderKeys.has(key))return false;
   if(!forcePrint)autoPrintedOrderKeys.add(key);
   try{
     const printer=await getMalingjiThermalPrinter();
-    // 真正的 80mm ESC/POS 感熱列印：不經 HTML、Pixel 或 Windows 一般頁面列印。
-    // QZ Tray 依 Big5 將繁體中文文字編碼後，直接送出 ESC/POS 指令。
-    const config=qz.configs.create(printer,{encoding:'x-windows-950',copies:1});
-    const lines=[];
-    const LF='\x0A', ESC='\x1B', GS='\x1D';
-    const center=ESC+'a'+String.fromCharCode(1), left=ESC+'a'+String.fromCharCode(0);
-    const boldOn=ESC+'E'+String.fromCharCode(1), boldOff=ESC+'E'+String.fromCharCode(0);
-    const doubleOn=GS+'!'+String.fromCharCode(0x11), normal=GS+'!'+String.fromCharCode(0);
-    const rule='------------------------------------------';
-    const textWidth=value=>[...String(value)].reduce((n,ch)=>n+(/[\\u0000-\\u00ff]/.test(ch)?1:2),0);
-    const wrap=(value,max=42)=>{const out=[];let line='';for(const ch of [...String(value)]){if(line&&textWidth(line+ch)>max){out.push(line);line=ch}else line+=ch}if(line)out.push(line);return out};
-    const add=(value='')=>{wrap(value).forEach(line=>lines.push(line+LF))};
-    const addItem=(item)=>{
-      const qty=Math.max(0,Number(item.quantity)||0);
-      const unit=Number(item.unit_price)||0;
-      const subtotal=item.is_gift?0:(item.subtotal!=null?Number(item.subtotal):unit*qty);
-      const amount=item.is_gift?'贈品':money(subtotal);
-      const name=String(item.name||item.product_name||'餐點')+(item.is_gift?'（贈）':'');
-      lines.push(boldOn); add(name); lines.push(boldOff);
-      const detail=`x${qty}`;
-      const spaces=Math.max(1,42-textWidth(detail)-textWidth(amount));
-      add(detail+' '.repeat(spaces)+amount);
-      const options=[item.sauce_level,item.pepper_level].filter(Boolean).join('／');
-      if(options)add('  '+options);
-      add('');
-    };
-    const items=Array.isArray(order.items)?order.items:[];
-    const spiceOrder=['不辣','微辣','小辣','中辣','大辣','辣包'];
-    const groups=new Map();
-    items.forEach(item=>{const level=String(item.spice_level||'').trim()||'未標示辣度';if(!groups.has(level))groups.set(level,[]);groups.get(level).push(item)});
-    const channel=order.channel||'onsite';
-    const channelLabel=({onsite:'現場',ubereats:'UberEats',foodpanda:'foodpanda'})[channel]||channel;
-    const displayNo=typeof getOrderDisplayNumber==='function'?getOrderDisplayNumber(order):(order.order_no||String(order.id||'').slice(0,8));
-    const dateText=order.created_at?new Date(order.created_at).toLocaleString('zh-TW') : new Date().toLocaleString('zh-TW');
-    const note=String(order.note||'').replace(/\\[\\[MALINJI_ORDER_META:[\\s\\S]*?\\]\\]/g,'').trim();
-    lines.push(ESC+'@',center,boldOn,doubleOn,'馬鈴吉碳烤'+LF,normal,boldOff);
-    lines.push(center,boldOn,`${channelLabel}｜${sourceLabel}`+LF,boldOff);
-    lines.push(rule+LF,center,boldOn,doubleOn,`取單號：${displayNo}`+LF,normal,boldOff,left);
-    add(`時間：${dateText}`);
-    if(order.customer_name||order.line_display_name)add(`客人：${order.customer_name||order.line_display_name}`);
-    if(order.customer_phone)add(`電話：${order.customer_phone}`);
-    if(order.pickup_time)add(`取餐：${new Date(order.pickup_time).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}`);
-    add(rule);
-    const orderedLevels=[...spiceOrder.filter(x=>groups.has(x)),...([...groups.keys()].filter(x=>!spiceOrder.includes(x)))];
-    for(const level of orderedLevels){
-      lines.push(center,boldOn,`【辣度：${level}】`+LF,boldOff,left);
-      for(const item of groups.get(level))addItem(item);
-      add(rule);
-    }
-    lines.push(boldOn,doubleOn,`合計：${money(order.total_amount)}`+LF,normal,boldOff);
-    if(note){add('備註：');wrap(note).forEach(line=>lines.push(line+LF))}
-    lines.push(center,'謝謝光臨'+LF,LF,LF,LF);
-    // 文字資料使用 Windows-950；切紙命令獨立以 HEX 傳送，避免被中文字元編碼轉換。
-    await qz.print(config,[{type:'raw',format:'command',flavor:'plain',data:lines}]);
-    await qz.print(config,[{type:'raw',format:'command',flavor:'hex',data:'1D 56 00'}]);
-    console.info('[POS自動列印] 已送出至感熱機：',printer,'訂單：',key);
+    const paper=document.getElementById('print-paper-size')?.value||'80';
+    const receipt=buildPrintReceiptMarkup(order,paper);
+    // Use the same receipt HTML/CSS as the on-screen 「列印明細」 preview.
+    // QZ Pixel HTML renders the layout; do not convert the receipt to plain text.
+    const html=`<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Type" content="text/html;charset=utf-8"><style>
+      *{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;color:#111;font-family:Arial,'Microsoft JhengHei',sans-serif}
+      .receipt-paper{width:300px;padding:18px 15px;background:#fff;color:#111;font-family:Arial,'Microsoft JhengHei',sans-serif;font-size:12px}
+      .receipt-paper-58{width:220px}.receipt-topline{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4px}
+      .receipt-brand{display:block;font-size:17px;letter-spacing:.06em;text-align:left}.receipt-pickup{font-size:12px;font-weight:900;text-align:right;white-space:nowrap}
+      .receipt-datetime{margin-top:5px;text-align:center;font-size:10px}.receipt-spice-banner{margin:8px 0 9px;padding:7px 5px;border:1px solid #000;background:#000;color:#fff;text-align:center;font-size:13px;font-weight:900;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+      .receipt-spice-group{break-inside:avoid;page-break-inside:avoid}.receipt-divider{border-top:1px dashed #555;margin:12px 0}
+      .receipt-line{display:grid;grid-template-columns:minmax(0,1fr) auto 28px auto;align-items:center;column-gap:6px;padding:7px 0;border-bottom:1px dotted #bbb}
+      .receipt-item-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:800;line-height:1.5}
+      .receipt-unit-price,.receipt-qty,.receipt-item-subtotal{white-space:nowrap;font-size:11px}.receipt-item-options{grid-column:1/-1;margin-top:2px;color:#555;font-size:10px}
+      .receipt-total{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:16px}.receipt-note{margin-top:10px;line-height:1.5}
+      @page{margin:0}body{width:${paper==='58'?'58mm':'80mm'}}.receipt-paper{width:${paper==='58'?'48mm':'72mm'};max-width:${paper==='58'?'48mm':'72mm'};margin:0;padding:2mm;box-shadow:none;font-size:10pt}
+    </style></head><body>${receipt}</body></html>`;
+    const config=qz.configs.create(printer,{copies:1});
+    // Send the visual receipt and cutter command in one ordered QZ job.
+    await qz.print(config,[
+      {type:'pixel',format:'html',flavor:'plain',data:html},
+      {type:'raw',format:'command',flavor:'hex',data:'1D5600'}
+    ]);
+    console.info('[POS感熱列印] 已送出 HTML 預覽版面與切紙指令：',printer,'訂單：',key,'來源：',sourceLabel);
     return true;
   }catch(error){
     if(!forcePrint)autoPrintedOrderKeys.delete(key);
     console.error('[POS感熱列印] QZ Tray 列印失敗',error);
-    alert('訂單已成功建立，但感熱機列印失敗：\\n'+(error?.message||String(error))+'\\n\\n請確認 QZ Tray 正在執行，且已連接 SPRT 感熱印表機。');
+    alert('訂單已成功建立，但感熱機列印失敗：\n'+(error?.message||String(error))+'\n\n請確認 QZ Tray 正在執行，且已連接 SPRT 感熱印表機。');
     return false;
   }
 }
@@ -1604,13 +1582,8 @@ async function autoPrintPosOrder(order, sourceLabel='訂單', forcePrint=false){
 function renderPrintReceipt(){
   const box=document.getElementById('print-receipt-preview'),id=document.getElementById('print-order-select')?.value;if(!box)return;
   const order=(Array.isArray(orders)?orders:[]).find(o=>String(o.id)===String(id));if(!order){box.innerHTML='<div class="print-empty">請先選擇一筆現場訂單。</div>';return}
-  const items=Array.isArray(order.items)?order.items:[];
-  const groups=new Map();items.forEach(item=>{const level=String(item.spice_level||'').trim()||'未標示辣度';if(!groups.has(level))groups.set(level,[]);groups.get(level).push(item)});
-  const renderItem=i=>{const qty=Math.max(0,Number(i.quantity)||0),unit=Number(i.unit_price)||0,sub=i.is_gift?0:(Number(i.subtotal)||unit*qty),opts=[i.sauce_level,i.pepper_level].filter(Boolean).join('／');return `<div class="receipt-line"><span class="receipt-item-name">${esc(i.name||i.product_name||'餐點')}${i.is_gift?'（贈）':''}</span><span class="receipt-unit-price">${money(unit)}</span><span class="receipt-qty">x${qty}</span><strong class="receipt-item-subtotal">${i.is_gift?'贈品':money(sub)}</strong>${opts?`<div class="receipt-item-options">${esc(opts)}</div>`:''}</div>`};
-  const sections=[...groups.entries()].map(([level,groupItems])=>`<section class="receipt-spice-group"><div class="receipt-spice-banner">辣度：${esc(level)}</div>${groupItems.map(renderItem).join('')}</section>`).join('');
   const paper=document.getElementById('print-paper-size')?.value||'80';
-  const note=String(order.note||'').replace(/\[\[MALINJI_ORDER_META:[\s\S]*?\]\]/g,'').trim();
-  box.innerHTML=`<article class="receipt-paper receipt-paper-${paper}"><div class="receipt-topline"><strong class="receipt-brand">馬鈴吉碳烤</strong><span class="receipt-pickup">取單號：${esc(getOrderDisplayNumber(order))}</span></div><div class="receipt-datetime">${new Date(order.created_at).toLocaleString('zh-TW')}</div><div class="receipt-divider"></div>${sections||'<div>（沒有商品明細）</div>'}<div class="receipt-divider"></div><div class="receipt-total"><span>合計</span><strong>${money(order.total_amount)}</strong></div>${note?`<div class="receipt-note">備註：${esc(note)}</div>`:''}</article>`;
+  box.innerHTML=buildPrintReceiptMarkup(order,paper);
 }
 async function printSelectedOnsiteOrder(){
   const id=document.getElementById('print-order-select')?.value;
