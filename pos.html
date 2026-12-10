@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="馬鈴吉POS">
 <meta name="theme-color" content="#f6f3ee">
 <title>馬鈴吉碳烤｜POS 收銀台</title>
+<script src="https://cdn.jsdelivr.net/npm/qz-tray@2.2.5/qz-tray.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 </script>
 <style>
@@ -1460,34 +1461,61 @@ function buildAutoReceiptHtml(order, sourceLabel='訂單'){
     <div class="tail">謝謝光臨</div>
   </article></body></html>`;
 }
-function autoPrintPosOrder(order, sourceLabel='訂單'){
+// QZ Tray：直接指定 SPRT 感熱印表機，不再使用 Chrome 隱藏 iframe/window.print。
+const MALINJI_THERMAL_PRINTER_HINT='SP-POS8811';
+let malinjiQzConnectPromise=null;
+let malinjiThermalPrinterPromise=null;
+
+async function getMalingjiThermalPrinter(){
+  if(!window.qz)throw new Error('QZ Tray 列印程式尚未載入，請確認網路連線後重新整理 POS。');
+  if(!qz.websocket.isActive()){
+    if(!malinjiQzConnectPromise){
+      malinjiQzConnectPromise=qz.websocket.connect().finally(()=>{malinjiQzConnectPromise=null;});
+    }
+    await malinjiQzConnectPromise;
+  }
+  if(malinjiThermalPrinterPromise)return malinjiThermalPrinterPromise;
+  malinjiThermalPrinterPromise=(async()=>{
+    const printers=await qz.printers.find();
+    const list=Array.isArray(printers)?printers:[printers].filter(Boolean);
+    const hint=MALINJI_THERMAL_PRINTER_HINT.toLowerCase();
+    const match=list.find(name=>String(name).toLowerCase().includes(hint));
+    if(!match){
+      throw new Error('QZ Tray 已連線，但找不到 SPRT 感熱印表機。請確認 USB、驅動程式與印表機名稱。\\n目前可用印表機：'+(list.join('、')||'（沒有列出印表機）'));
+    }
+    return match;
+  })().catch(error=>{
+    malinjiThermalPrinterPromise=null;
+    throw error;
+  });
+  return malinjiThermalPrinterPromise;
+}
+
+async function autoPrintPosOrder(order, sourceLabel='訂單'){
   if(!order||!order.id)return false;
-  const key=(order.customer_phone?'customer_orders:':'pos_orders:')+String(order.id);
+  const key=String(order.id);
   if(autoPrintedOrderKeys.has(key))return false;
   autoPrintedOrderKeys.add(key);
   try{
-    const frame=document.createElement('iframe');
-    frame.setAttribute('aria-hidden','true');
-    frame.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
-    frame.onload=()=>{
-      try{
-        const win=frame.contentWindow;
-        win.focus();
-        win.print();
-        win.addEventListener('afterprint',()=>frame.remove(),{once:true});
-        setTimeout(()=>{if(frame.isConnected)frame.remove()},30000);
-      }catch(error){
-        autoPrintedOrderKeys.delete(key);
-        console.error('[POS自動列印] 列印失敗',error);
-        frame.remove();
-      }
-    };
-    document.body.appendChild(frame);
-    frame.srcdoc=buildAutoReceiptHtml(order,sourceLabel);
+    const printer=await getMalingjiThermalPrinter();
+    const config=qz.configs.create(printer,{
+      margins:0,
+      scaleContent:false
+    });
+    const receiptHtml=buildAutoReceiptHtml(order,sourceLabel);
+    await qz.print(config,[{
+      type:'pixel',
+      format:'html',
+      flavor:'plain',
+      data:receiptHtml,
+      options:{pageWidth:80}
+    }]);
+    console.info('[POS自動列印] 已送出至感熱機：',printer,'訂單：',key);
     return true;
   }catch(error){
     autoPrintedOrderKeys.delete(key);
-    console.error('[POS自動列印] 無法建立列印工作',error);
+    console.error('[POS自動列印] QZ Tray 列印失敗',error);
+    alert('訂單已成功建立，但感熱機列印失敗：\\n'+(error?.message||String(error))+'\\n\\n請確認 QZ Tray 正在執行，且已連接 SPRT 感熱印表機。');
     return false;
   }
 }
