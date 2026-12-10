@@ -1498,16 +1498,15 @@ async function autoPrintPosOrder(order, sourceLabel='訂單'){
   autoPrintedOrderKeys.add(key);
   try{
     const printer=await getMalingjiThermalPrinter();
-    // SP-POS8811 是 ESC/POS 熱感機，不能把一般 Pixel/XPS 工作直接送給它；
-    // 改由 QZ Tray 將 HTML 收據轉成 ESC/POS 點陣列印資料。
+    // 使用 Windows 已安裝的 SPRT 驅動程式處理 HTML 收據，
+    // 由 QZ Tray Pixel 模式交給驅動程式轉成印表機可用的輸出資料。
+    // QZ Tray 的 pageWidth 單位是英吋；80mm 紙寬約為 3.15 英吋。
     const config=qz.configs.create(printer,{
-      language:'ESCPOS',
-      margins:0,
-      scaleContent:false
+      margins:0
     });
     const receiptHtml=buildAutoReceiptHtml(order,sourceLabel);
     await qz.print(config,[{
-      type:'raw',
+      type:'pixel',
       format:'html',
       flavor:'plain',
       data:receiptHtml,
