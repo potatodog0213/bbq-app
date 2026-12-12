@@ -1316,7 +1316,7 @@ function buildOnsiteSequenceMap(list){
   return map;
 }
 function extractPlatformOrderId(note){
-  const match=String(note??'').match(/外送平台訂單編號：\s*([^\r\n|]+)/);
+  const match=String(note??'').match(/外送平台訂單編號：\s*([^\r\n|；;]+)/);
   return match?match[1].trim():'';
 }
 function buildDeliveryOrderNote(parsed){
