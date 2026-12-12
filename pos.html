@@ -317,7 +317,7 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 .cart-selected-actions{display:none;margin:0 0 9px;padding:10px 11px;background:#fff8ed;border:1px solid #ead8c2;border-radius:11px}
 .cart-selected-name{font-size:14px;font-weight:950;color:#5c432e;margin-bottom:8px;overflow-wrap:anywhere}
 .cart-selected-name small{font-size:12px;color:var(--muted);font-weight:800}
-.cart-selected-controls{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cart-selected-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.cart-selected-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cart-action-price{min-height:40px;padding:0 14px;border:1px solid #cbb28f;border-radius:9px;background:#fff8e9;color:#684b2e;font-size:14px;font-weight:950;cursor:pointer}
 .cart-action-delete{min-height:40px;padding:0 15px;border:1px solid #e6caca;border-radius:9px;background:#fff1f1;color:#a33;font-size:14px;font-weight:950;cursor:pointer}
 .cart-action-qty{display:flex;align-items:center;gap:12px}
 .cart-action-qty button{width:42px;height:40px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:23px;font-weight:950;cursor:pointer}
@@ -811,9 +811,9 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 /* 外送補登 */
 .cart-head-channel-actions{display:flex;align-items:center;gap:8px;min-width:0}
 .backfill-start-btn,.backfill-finish-btn,.backfill-order-number-btn{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;font-size:12px;font-weight:950;white-space:nowrap;cursor:pointer}
-.backfill-start-btn{background:#fffaf4;color:#5c432e}
+.backfill-start-btn{background:linear-gradient(135deg,#fff8ec,#ead7bd);color:#5c432e;border-color:#c7a77e;box-shadow:0 2px 6px #49372712}.backfill-start-btn:hover,.backfill-order-number-btn:hover,.backfill-date-btn:hover{filter:brightness(.97);transform:translateY(-1px)}.backfill-finish-btn{background:linear-gradient(135deg,#76563b,#4f3928);box-shadow:0 3px 8px #49372725}
 .backfill-finish-btn{background:#5c432e;color:#fff}
-.category button.backfill-order-number-btn{background:#fff!important;color:#5c432e!important;border-color:#b99b7b!important}
+.category button.backfill-order-number-btn,.category button.backfill-date-btn{background:linear-gradient(135deg,#fffaf2,#f1e3d0)!important;color:#5c432e!important;border-color:#cdb28f!important}.backfill-ui-overlay{position:fixed;inset:0;z-index:120000;display:none;align-items:center;justify-content:center;padding:16px;background:#21170fc2;backdrop-filter:blur(5px)}.backfill-ui-overlay.show{display:flex}.backfill-ui-card{width:min(420px,100%);padding:22px;border:1px solid #ead8c1;border-radius:18px;background:linear-gradient(145deg,#fff,#fff8ef);box-shadow:0 24px 70px #0004}.backfill-ui-card h3{margin:0 0 8px;color:#493727;font-size:20px}.backfill-ui-card p{margin:0 0 16px;color:#806b56;font-size:13px;line-height:1.6}.backfill-ui-card input{width:100%;min-height:48px;padding:11px 13px;border:1px solid #d9c4a8;border-radius:11px;background:#fffdf9;color:#392d23;font:inherit;font-size:16px;outline:none}.backfill-ui-card input:focus{border-color:#98724b;box-shadow:0 0 0 3px #98724b20}.backfill-ui-actions{display:flex;gap:9px;margin-top:16px}.backfill-ui-actions button{flex:1;min-height:44px;border:0;border-radius:10px;background:#eee2d2;color:#5c432e;font-weight:900;cursor:pointer}.backfill-ui-actions button.primary{background:#5c432e;color:#fff}.backfill-calendar .dp-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.backfill-calendar .dp-title{font-weight:950;color:#493727}.backfill-calendar .dp-nav{width:36px;height:36px;border:1px solid #e5d6c3;border-radius:9px;background:#fff;color:#5c432e;font-size:22px}.backfill-calendar .dp-weekdays,.backfill-calendar .dp-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}.backfill-calendar .dp-weekdays span{padding:7px 0;color:#806b56;font-size:12px;font-weight:900}.backfill-calendar .dp-day{min-height:38px;border:1px solid #eee3d5;border-radius:9px;background:#fff;color:#493727;font-weight:800}.backfill-calendar .dp-day.selected{background:#5c432e;color:#fff;border-color:#5c432e}.backfill-calendar .dp-day.today{outline:2px solid #c7a77e}.backfill-calendar .dp-day.other{opacity:.3}
 .backfill-platform-label{display:block;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fffaf2;color:#5c432e;font-weight:900}
 .backfill-overlay{position:fixed;inset:0;z-index:12000;display:none;align-items:center;justify-content:center;padding:18px;background:#241b14a6;backdrop-filter:blur(4px)}
 .backfill-overlay.show{display:flex}
@@ -972,7 +972,7 @@ const sb=window.supabase.createClient('https://gyonwgjafukzlmnosykt.supabase.co'
 const CHANNELS={onsite:{label:'現場',color:'#f8eddb'},ubereats:{label:'UberEats',color:'#09bf6a'},foodpanda:{label:'foodpanda',color:'#d60f63'}};
 const CATEGORY_ORDER=['碳烤伴餐類','雞肉類','牛肉類','豬肉類','羊肉類','海鮮類','蔬菜類','炸物類','飲品類'];
 let products=[],images={},menuSettings={},giftDrinkIds=[],soldOutDrinkIds=[],rates={ubereatsCommissionRate:0,foodpandaCommissionRate:0},channel='onsite',category='碳烤伴餐類',cart={},giftQty={},orders=[],orderFilter='all',realtime=null,quickOptions={spice_level:'不辣',sauce_level:null,pepper_level:null},selectedCartKey=null,selectedOrderDate=localDate(new Date()),submittingOrder=false,pickerYear=null,pickerMonth=null,tempPickerDate=null;
-let deliveryBackfillMode=false,deliveryBackfillPlatform='',deliveryBackfillOrderNo='';
+let deliveryBackfillMode=false,deliveryBackfillPlatform='',deliveryBackfillOrderNo='',deliveryBackfillDate='',backfillDraftDate='',backfillPickerMonth=new Date();
 let customerOnlineOrders=[],selectedCustomerOrderDate=localDate(new Date()),customerPickerYear=null,customerPickerMonth=null,customerTempPickerDate=null;
 const money=n=>'$'+(Number(n)||0).toLocaleString('zh-TW');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -999,7 +999,7 @@ function renderCategories(){
   if(deliveryBackfillMode){
     const drinkIndex=cats.indexOf('飲品類');
     const insertAt=drinkIndex>=0?drinkIndex+1:buttons.length;
-    buttons.splice(insertAt,0,`<button type="button" class="backfill-order-number-btn" onclick="inputDeliveryBackfillOrderNo()">${deliveryBackfillOrderNo?'單號：'+esc(deliveryBackfillOrderNo):'輸入單號'}</button>`);
+    buttons.splice(insertAt,0,`<button type="button" class="backfill-order-number-btn" onclick="inputDeliveryBackfillOrderNo()">${deliveryBackfillOrderNo?'單號：'+esc(deliveryBackfillOrderNo):'輸入單號'}</button>`,`<button type="button" class="backfill-date-btn" onclick="openBackfillDateDialog()">${deliveryBackfillDate?'日期：'+deliveryBackfillDate:'選擇補登日期'}</button>`);
   }
   box.innerHTML=buttons.join('');
   applyCategoryButtonStyle();
@@ -1028,11 +1028,12 @@ function startDeliveryBackfill(platform){
   deliveryBackfillMode=true;
   deliveryBackfillPlatform=platform;
   deliveryBackfillOrderNo='';
+  deliveryBackfillDate=new Date().toLocaleDateString('en-CA');
   channel=platform;
   cart={};giftQty={};selectedCartKey=null;
   const label=platform==='ubereats'?'UberEats':'foodpanda';
   const channelEl=document.getElementById('cart-channel');
-  channelEl.outerHTML=`<button type="button" id="cart-channel" class="backfill-finish-btn" onclick="finishDeliveryBackfill()">結束補登</button>`;
+  channelEl.outerHTML=`<button type="button" id="cart-channel" class="backfill-finish-btn" onclick="openBackfillFinishDialog()">結束補登</button>`;
   document.getElementById('backfill-start-btn').style.display='none';
   document.getElementById('submit').style.display='none';
   document.getElementById('submit').className='submit '+platform;
@@ -1046,15 +1047,19 @@ function startDeliveryBackfill(platform){
     productPanel.insertBefore(banner,productPanel.firstChild);
   }
 }
-function inputDeliveryBackfillOrderNo(){
-  if(!deliveryBackfillMode)return;
-  const value=window.prompt('請輸入 '+(deliveryBackfillPlatform==='ubereats'?'UberEats':'foodpanda')+' 訂單單號：',deliveryBackfillOrderNo);
-  if(value===null)return;
-  const trimmed=String(value).trim();
-  if(!trimmed){alert('訂單單號不可空白。');return}
-  deliveryBackfillOrderNo=trimmed;
-  renderCategories();
-}
+function inputDeliveryBackfillOrderNo(){if(!deliveryBackfillMode)return;const input=document.getElementById('backfill-order-input');if(input)input.value=deliveryBackfillOrderNo;document.getElementById('backfill-order-overlay')?.classList.add('show');setTimeout(()=>input?.focus(),50)}
+function closeBackfillOrderDialog(){document.getElementById('backfill-order-overlay')?.classList.remove('show')}
+function saveBackfillOrderNo(){const trimmed=String(document.getElementById('backfill-order-input')?.value||'').trim();if(!trimmed){alert('訂單單號不可空白。');return}deliveryBackfillOrderNo=trimmed;closeBackfillOrderDialog();renderCategories()}
+function openBackfillDateDialog(){if(!deliveryBackfillMode)return;backfillDraftDate=deliveryBackfillDate;const [y,m]=backfillDraftDate.split('-').map(Number);backfillPickerMonth=new Date(y||new Date().getFullYear(),(m||1)-1,1);renderBackfillDatePicker();document.getElementById('backfill-date-overlay')?.classList.add('show')}
+function closeBackfillDateDialog(){document.getElementById('backfill-date-overlay')?.classList.remove('show')}
+function changeBackfillMonth(delta){backfillPickerMonth.setMonth(backfillPickerMonth.getMonth()+delta);renderBackfillDatePicker()}
+function renderBackfillDatePicker(){const y=backfillPickerMonth.getFullYear(),m=backfillPickerMonth.getMonth(),title=document.getElementById('backfill-date-title'),days=document.getElementById('backfill-date-days');if(!title||!days)return;title.textContent=`${y} 年 ${m+1} 月`;const start=new Date(y,m,1).getDay(),count=new Date(y,m+1,0).getDate(),today=new Date().toLocaleDateString('en-CA');let html='';for(let i=0;i<start;i++){const d=new Date(y,m,0).getDate()-start+i+1;html+=`<button type="button" class="dp-day other" disabled>${d}</button>`}for(let d=1;d<=count;d++){const date=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;html+=`<button type="button" class="dp-day ${date===backfillDraftDate?'selected ':''}${date===today?'today':''}" onclick="selectBackfillDate('${date}')">${d}</button>`}const remain=(7-((start+count)%7))%7;for(let d=1;d<=remain;d++)html+=`<button type="button" class="dp-day other" disabled>${d}</button>`;days.innerHTML=html}
+function selectBackfillDate(date){backfillDraftDate=date;renderBackfillDatePicker()}
+function confirmBackfillDate(){if(!backfillDraftDate){alert('請先選擇補登日期');return}deliveryBackfillDate=backfillDraftDate;closeBackfillDateDialog();renderCategories()}
+function openBackfillFinishDialog(){if(deliveryBackfillMode)document.getElementById('backfill-finish-overlay')?.classList.add('show')}
+function cancelBackfillFinish(){document.getElementById('backfill-finish-overlay')?.classList.remove('show')}
+function cancelDeliveryBackfill(){cancelBackfillFinish();resetDeliveryBackfill()}
+function confirmFinishDeliveryBackfill(){cancelBackfillFinish();finishDeliveryBackfill()}
 async function finishDeliveryBackfill(){
   if(!deliveryBackfillMode)return;
   if(!deliveryBackfillOrderNo){
@@ -1065,7 +1070,7 @@ async function finishDeliveryBackfill(){
   if(!entries.length){alert('請先選擇至少一項商品，才能儲存補登。');return}
   const total=paidTotal();
   const savedPlatform=deliveryBackfillPlatform;
-  const note='外送平台訂單編號：'+deliveryBackfillOrderNo;
+  const note='外送平台訂單編號：'+deliveryBackfillOrderNo+'；補登日期：'+deliveryBackfillDate;
   const button=document.getElementById('cart-channel');
   if(submittingOrder)return;
   submittingOrder=true;
@@ -1075,6 +1080,7 @@ async function finishDeliveryBackfill(){
       channel:deliveryBackfillPlatform,
       items:entries.map(i=>({...i,subtotal:i.quantity*i.unit_price,is_gift:false})),
       total_amount:total,
+      created_at:new Date(deliveryBackfillDate+'T12:00:00+08:00').toISOString(),
       note,
       status:'new'
     }).select('*').single();
@@ -1090,7 +1096,7 @@ async function finishDeliveryBackfill(){
 }
 function resetDeliveryBackfill(){
   const savedPlatform=deliveryBackfillPlatform;
-  deliveryBackfillMode=false;deliveryBackfillPlatform='';deliveryBackfillOrderNo='';
+  deliveryBackfillMode=false;deliveryBackfillPlatform='';deliveryBackfillOrderNo='';deliveryBackfillDate='';
   cart={};giftQty={};selectedCartKey=null;
   channel='onsite';
   const old=document.getElementById('cart-channel');
@@ -1178,7 +1184,10 @@ function paidTotal(){return Object.values(cart).reduce((sum,i)=>sum+i.quantity*i
 function giftLimit(){return Math.floor(paidTotal()/400)}
 function selectedGiftCount(){return Object.values(giftQty).reduce((sum,n)=>sum+(Number(n)||0),0)}
 function changeGiftQty(id,delta){const max=giftLimit(),current=Number(giftQty[id])||0;if(delta>0&&selectedGiftCount()>=max)return;const next=Math.max(0,Math.min(max,current+delta));if(next)giftQty[id]=next;else delete giftQty[id];renderCart()}
-function renderCart(){let excess=Math.max(0,selectedGiftCount()-giftLimit());for(const id of Object.keys(giftQty).reverse()){if(excess<=0)break;const take=Math.min(excess,Number(giftQty[id])||0);giftQty[id]-=take;excess-=take;if(giftQty[id]<=0)delete giftQty[id]}const entries=Object.entries(cart),total=paidTotal(),drinks=products.filter(p=>giftDrinkIds.includes(String(p.id))&&!soldOutDrinkIds.has(String(p.id)));const spiceOrder=['不辣','微辣','小辣','中辣','大辣','辣包'];const row=([id,i])=>`<div class="cart-row ${selectedCartKey===id?'selected':''}" onclick="selectCartRow('${esc(id)}')"><div class="cart-product-cell"><div class="cart-product-meta"><strong title="${esc(i.name)}">${esc(i.name)}</strong>${(i.sauce_level||i.pepper_level)?`<small class="cart-item-options">${[i.sauce_level&&esc(i.sauce_level),i.pepper_level&&esc(i.pepper_level)].filter(Boolean).join('・')}</small>`:''}</div></div><div class="cart-unit-price">${money(i.unit_price)}</div><div class="cart-qty-cell">${i.quantity}</div><div class="cart-line-subtotal">${money(i.quantity*i.unit_price)}</div></div>`;let html=entries.length?spiceOrder.map(spice=>{const group=entries.filter(([,i])=>(i.spice_level||'不辣')===spice);return group.length?`<section class="cart-spice-group"><div class="cart-spice-title">${spice}</div>${group.map(row).join('')}</section>`:''}).join(''):'<div class="cart-empty">尚未選擇餐點</div>';if(channel==='onsite'&&giftLimit()>0){html+=`<div class="gift-panel"><h3>🎁 滿額贈飲料｜可選 ${giftLimit()} 杯，已選 ${selectedGiftCount()} 杯</h3>${drinks.map(p=>{const id=String(p.id),qty=Number(giftQty[id])||0;return `<div class="gift-row"><strong>${esc(p.name)}</strong><div class="gift-controls"><button onclick="changeGiftQty('${esc(id)}',-1)">−</button><b>${qty}</b><button onclick="changeGiftQty('${esc(id)}',1)" ${selectedGiftCount()>=giftLimit()?'disabled':''}>＋</button></div></div>`}).join('')||'<small>目前沒有可供贈送的飲料（可能尚未設定或皆已售完）</small>'}</div>`}document.getElementById('cart').innerHTML=html;const actionBox=document.getElementById('cart-selected-actions');const selectedItem=selectedCartKey&&cart[selectedCartKey]?cart[selectedCartKey]:null;if(actionBox){actionBox.innerHTML=entries.length?`${selectedItem?`<div class="cart-selected-name">已選擇：${esc(selectedItem.name)} <small>(${esc(selectedItem.spice_level||'不辣')})</small></div><div class="cart-selected-controls"><button type="button" class="cart-action-delete" onclick="removeItem('${esc(selectedCartKey)}')">刪除商品</button><div class="cart-action-qty"><button type="button" onclick="adjust('${esc(selectedCartKey)}',-1)">−</button><b>${selectedItem.quantity}</b><button type="button" onclick="adjust('${esc(selectedCartKey)}',1)">＋</button></div></div>`:''}<button type="button" class="cart-action-delete" style="width:100%;margin-top:${selectedItem?'8px':'0'};min-height:42px" onclick="clearCart()">全部刪除目前點餐</button>`:'';actionBox.style.display=entries.length?'block':'none'}document.getElementById('total').textContent=money(total);document.getElementById('cart-quantity').textContent=Object.values(cart).reduce((n,i)=>n+i.quantity,0)+selectedGiftCount()}
+function editSelectedBackfillPrice(){if(!deliveryBackfillMode){alert('修改價格僅限外送補登期間使用。');return}if(!selectedCartKey||!cart[selectedCartKey]){alert('請先選擇要修改價格的商品。');return}const item=cart[selectedCartKey];document.getElementById('backfill-price-title').textContent='修改 '+item.name+' 的價格';document.getElementById('backfill-price-input').value=String(item.unit_price);document.getElementById('backfill-price-overlay')?.classList.add('show');setTimeout(()=>document.getElementById('backfill-price-input')?.focus(),50)}
+function closeBackfillPriceDialog(){document.getElementById('backfill-price-overlay')?.classList.remove('show')}
+function saveBackfillPrice(){if(!deliveryBackfillMode||!selectedCartKey||!cart[selectedCartKey]){closeBackfillPriceDialog();return}const raw=document.getElementById('backfill-price-input')?.value,price=Number(raw);if(raw===''||!Number.isFinite(price)||price<0){alert('請輸入有效的價格。');return}cart[selectedCartKey].unit_price=price;closeBackfillPriceDialog();renderCart()}
+function renderCart(){let excess=Math.max(0,selectedGiftCount()-giftLimit());for(const id of Object.keys(giftQty).reverse()){if(excess<=0)break;const take=Math.min(excess,Number(giftQty[id])||0);giftQty[id]-=take;excess-=take;if(giftQty[id]<=0)delete giftQty[id]}const entries=Object.entries(cart),total=paidTotal(),drinks=products.filter(p=>giftDrinkIds.includes(String(p.id))&&!soldOutDrinkIds.has(String(p.id)));const spiceOrder=['不辣','微辣','小辣','中辣','大辣','辣包'];const row=([id,i])=>`<div class="cart-row ${selectedCartKey===id?'selected':''}" onclick="selectCartRow('${esc(id)}')"><div class="cart-product-cell"><div class="cart-product-meta"><strong title="${esc(i.name)}">${esc(i.name)}</strong>${(i.sauce_level||i.pepper_level)?`<small class="cart-item-options">${[i.sauce_level&&esc(i.sauce_level),i.pepper_level&&esc(i.pepper_level)].filter(Boolean).join('・')}</small>`:''}</div></div><div class="cart-unit-price">${money(i.unit_price)}</div><div class="cart-qty-cell">${i.quantity}</div><div class="cart-line-subtotal">${money(i.quantity*i.unit_price)}</div></div>`;let html=entries.length?spiceOrder.map(spice=>{const group=entries.filter(([,i])=>(i.spice_level||'不辣')===spice);return group.length?`<section class="cart-spice-group"><div class="cart-spice-title">${spice}</div>${group.map(row).join('')}</section>`:''}).join(''):'<div class="cart-empty">尚未選擇餐點</div>';if(channel==='onsite'&&giftLimit()>0){html+=`<div class="gift-panel"><h3>🎁 滿額贈飲料｜可選 ${giftLimit()} 杯，已選 ${selectedGiftCount()} 杯</h3>${drinks.map(p=>{const id=String(p.id),qty=Number(giftQty[id])||0;return `<div class="gift-row"><strong>${esc(p.name)}</strong><div class="gift-controls"><button onclick="changeGiftQty('${esc(id)}',-1)">−</button><b>${qty}</b><button onclick="changeGiftQty('${esc(id)}',1)" ${selectedGiftCount()>=giftLimit()?'disabled':''}>＋</button></div></div>`}).join('')||'<small>目前沒有可供贈送的飲料（可能尚未設定或皆已售完）</small>'}</div>`}document.getElementById('cart').innerHTML=html;const actionBox=document.getElementById('cart-selected-actions');const selectedItem=selectedCartKey&&cart[selectedCartKey]?cart[selectedCartKey]:null;if(actionBox){actionBox.innerHTML=entries.length?`${selectedItem?`<div class="cart-selected-name">已選擇：${esc(selectedItem.name)} <small>(${esc(selectedItem.spice_level||'不辣')})</small></div><div class="cart-selected-controls"><div class="cart-selected-left"><button type="button" class="cart-action-delete" onclick="removeItem('${esc(selectedCartKey)}')">刪除商品</button>${deliveryBackfillMode?`<button type="button" class="cart-action-price" onclick="editSelectedBackfillPrice()">修改價格</button>`:''}</div><div class="cart-action-qty"><button type="button" onclick="adjust('${esc(selectedCartKey)}',-1)">−</button><b>${selectedItem.quantity}</b><button type="button" onclick="adjust('${esc(selectedCartKey)}',1)">＋</button></div></div>`:''}<button type="button" class="cart-action-delete" style="width:100%;margin-top:${selectedItem?'8px':'0'};min-height:42px" onclick="clearCart()">全部刪除目前點餐</button>`:'';actionBox.style.display=entries.length?'block':'none'}document.getElementById('total').textContent=money(total);document.getElementById('cart-quantity').textContent=Object.values(cart).reduce((n,i)=>n+i.quantity,0)+selectedGiftCount()}
 
 async function submitOrder(){
   if(deliveryBackfillMode){alert('外送補登請使用「結束補登」儲存。');return}
@@ -1610,7 +1619,13 @@ function buildAutoReceiptHtml(order, sourceLabel='訂單'){
     <div class="total"><span>合計</span><span>${money(order.total_amount)}</span></div>
     ${note?`<div class="note">備註：${esc(note)}</div>`:''}
     <div class="tail">謝謝光臨</div>
-  </article></body></html>`;
+  </article>
+<div id="backfill-order-overlay" class="backfill-ui-overlay" role="dialog" aria-modal="true" aria-labelledby="backfill-order-title"><div class="backfill-ui-card"><h3 id="backfill-order-title">輸入平台訂單單號</h3><p>請輸入這筆外送平台訂單的單號。</p><input id="backfill-order-input" type="text" autocomplete="off" placeholder="輸入訂單單號"><div class="backfill-ui-actions"><button type="button" onclick="closeBackfillOrderDialog()">取消</button><button type="button" class="primary" onclick="saveBackfillOrderNo()">確認</button></div></div></div>
+
+<div id="backfill-price-overlay" class="backfill-ui-overlay" role="dialog" aria-modal="true" aria-labelledby="backfill-price-title"><div class="backfill-ui-card"><h3 id="backfill-price-title">修改本次商品價格</h3><p id="backfill-price-description">只會套用在目前這筆補登訂單，不會更改商品原價。</p><input id="backfill-price-input" type="number" min="0" step="1" inputmode="decimal" placeholder="輸入單價"><div class="backfill-ui-actions"><button type="button" onclick="closeBackfillPriceDialog()">取消</button><button type="button" class="primary" onclick="saveBackfillPrice()">確認修改</button></div></div></div>
+<div id="backfill-date-overlay" class="backfill-ui-overlay" role="dialog" aria-modal="true" aria-labelledby="backfill-date-heading"><div class="backfill-ui-card"><h3 id="backfill-date-heading">選擇補登日期</h3><p>請選擇這筆平台訂單實際成立的日期。</p><div class="backfill-calendar"><div class="dp-header"><button type="button" class="dp-nav" onclick="changeBackfillMonth(-1)">‹</button><div class="dp-title" id="backfill-date-title"></div><button type="button" class="dp-nav" onclick="changeBackfillMonth(1)">›</button></div><div class="dp-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="dp-days" id="backfill-date-days"></div></div><div class="backfill-ui-actions"><button type="button" onclick="closeBackfillDateDialog()">取消</button><button type="button" class="primary" onclick="confirmBackfillDate()">確認日期</button></div></div></div>
+<div id="backfill-finish-overlay" class="backfill-ui-overlay" role="dialog" aria-modal="true" aria-labelledby="backfill-finish-title"><div class="backfill-ui-card"><h3 id="backfill-finish-title">結束外送補登</h3><p>請選擇要取消這次補登，或儲存並結束補登。</p><div class="backfill-ui-actions"><button type="button" onclick="cancelBackfillFinish()">返回</button><button type="button" onclick="cancelDeliveryBackfill()">取消補登</button><button type="button" class="primary" onclick="confirmFinishDeliveryBackfill()">結束補登</button></div></div></div>
+</body></html>`;
 }
 // QZ Tray：直接指定 SPRT 感熱印表機，不再使用 Chrome 隱藏 iframe/window.print。
 const MALINJI_THERMAL_PRINTER_HINT='80mm Series Printer';
@@ -1716,7 +1731,13 @@ async function sendPosReceiptToThermalPrinter(order, sourceLabel='訂單', mode=
       .receipt-total{display:flex;justify-content:space-between;align-items:center;font-weight:1000;font-size:21px}.receipt-note{margin-top:10px;line-height:1.55;font-size:12px;font-weight:650}
       .pickup-ticket-only .receipt-brand{font-size:25px;font-weight:1000}.pickup-ticket-only .receipt-pickup{font-size:19px;font-weight:1000}
       @page{size:80mm auto;margin:0}html,body{width:80mm;height:auto;min-height:0;margin:0!important;padding:0!important}body{display:block!important;overflow:visible}.receipt-paper{width:72mm;max-width:72mm;margin:0!important;padding:0 2mm 0!important;box-shadow:none;text-align:center}.receipt-topline{margin:0!important;padding:0!important;line-height:1;gap:0;align-items:center;justify-content:center}.receipt-brand{margin:0!important;padding:0!important;line-height:1;display:block;text-align:center!important}.receipt-topline,.receipt-datetime,.receipt-spice-banner,.receipt-item-name,.receipt-item-options,.receipt-note{text-align:center!important}.receipt-line{justify-items:center;text-align:center}.receipt-line>span,.receipt-line>strong{justify-self:center;text-align:center!important}.receipt-item-options{width:100%;text-align:center!important}.receipt-total{justify-content:center;gap:12px;text-align:center}
-    </style></head><body>${receipt}</body></html>`;
+    </style></head><body>${receipt}
+<div id="backfill-order-overlay" class="backfill-ui-overlay" role="dialog" aria-modal="true" aria-labelledby="backfill-order-title"><div class="backfill-ui-card"><h3 id="backfill-order-title">輸入平台訂單單號</h3><p>請輸入這筆外送平台訂單的單號。</p><input id="backfill-order-input" type="text" autocomplete="off" placeholder="輸入訂單單號"><div class="backfill-ui-actions"><button type="button" onclick="closeBackfillOrderDialog()">取消</button><button type="button" class="primary" onclick="saveBackfillOrderNo()">確認</button></div></div></div>
+
+<div id="backfill-price-overlay" class="backfill-ui-overlay" role="dialog" aria-modal="true" aria-labelledby="backfill-price-title"><div class="backfill-ui-card"><h3 id="backfill-price-title">修改本次商品價格</h3><p id="backfill-price-description">只會套用在目前這筆補登訂單，不會更改商品原價。</p><input id="backfill-price-input" type="number" min="0" step="1" inputmode="decimal" placeholder="輸入單價"><div class="backfill-ui-actions"><button type="button" onclick="closeBackfillPriceDialog()">取消</button><button type="button" class="primary" onclick="saveBackfillPrice()">確認修改</button></div></div></div>
+<div id="backfill-date-overlay" class="backfill-ui-overlay" role="dialog" aria-modal="true" aria-labelledby="backfill-date-heading"><div class="backfill-ui-card"><h3 id="backfill-date-heading">選擇補登日期</h3><p>請選擇這筆平台訂單實際成立的日期。</p><div class="backfill-calendar"><div class="dp-header"><button type="button" class="dp-nav" onclick="changeBackfillMonth(-1)">‹</button><div class="dp-title" id="backfill-date-title"></div><button type="button" class="dp-nav" onclick="changeBackfillMonth(1)">›</button></div><div class="dp-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="dp-days" id="backfill-date-days"></div></div><div class="backfill-ui-actions"><button type="button" onclick="closeBackfillDateDialog()">取消</button><button type="button" class="primary" onclick="confirmBackfillDate()">確認日期</button></div></div></div>
+<div id="backfill-finish-overlay" class="backfill-ui-overlay" role="dialog" aria-modal="true" aria-labelledby="backfill-finish-title"><div class="backfill-ui-card"><h3 id="backfill-finish-title">結束外送補登</h3><p>請選擇要取消這次補登，或儲存並結束補登。</p><div class="backfill-ui-actions"><button type="button" onclick="cancelBackfillFinish()">返回</button><button type="button" onclick="cancelDeliveryBackfill()">取消補登</button><button type="button" class="primary" onclick="confirmFinishDeliveryBackfill()">結束補登</button></div></div></div>
+</body></html>`;
     const config=qz.configs.create(printer,{copies:1,margins:0});
     // HTML/Pixels 列印交由印表機驅動執行既有自動切紙設定；不再額外送第二道切紙指令。
     await qz.print(config,[{type:'pixel',format:'html',flavor:'plain',data:html,options:{pageWidth:3.15}}]);
@@ -2216,7 +2237,13 @@ window.addEventListener('load',()=>{
   });
 });
 
-</script></body></html>
+</script>
+<div id="backfill-order-overlay" class="backfill-ui-overlay" role="dialog" aria-modal="true" aria-labelledby="backfill-order-title"><div class="backfill-ui-card"><h3 id="backfill-order-title">輸入平台訂單單號</h3><p>請輸入這筆外送平台訂單的單號。</p><input id="backfill-order-input" type="text" autocomplete="off" placeholder="輸入訂單單號"><div class="backfill-ui-actions"><button type="button" onclick="closeBackfillOrderDialog()">取消</button><button type="button" class="primary" onclick="saveBackfillOrderNo()">確認</button></div></div></div>
+
+<div id="backfill-price-overlay" class="backfill-ui-overlay" role="dialog" aria-modal="true" aria-labelledby="backfill-price-title"><div class="backfill-ui-card"><h3 id="backfill-price-title">修改本次商品價格</h3><p id="backfill-price-description">只會套用在目前這筆補登訂單，不會更改商品原價。</p><input id="backfill-price-input" type="number" min="0" step="1" inputmode="decimal" placeholder="輸入單價"><div class="backfill-ui-actions"><button type="button" onclick="closeBackfillPriceDialog()">取消</button><button type="button" class="primary" onclick="saveBackfillPrice()">確認修改</button></div></div></div>
+<div id="backfill-date-overlay" class="backfill-ui-overlay" role="dialog" aria-modal="true" aria-labelledby="backfill-date-heading"><div class="backfill-ui-card"><h3 id="backfill-date-heading">選擇補登日期</h3><p>請選擇這筆平台訂單實際成立的日期。</p><div class="backfill-calendar"><div class="dp-header"><button type="button" class="dp-nav" onclick="changeBackfillMonth(-1)">‹</button><div class="dp-title" id="backfill-date-title"></div><button type="button" class="dp-nav" onclick="changeBackfillMonth(1)">›</button></div><div class="dp-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="dp-days" id="backfill-date-days"></div></div><div class="backfill-ui-actions"><button type="button" onclick="closeBackfillDateDialog()">取消</button><button type="button" class="primary" onclick="confirmBackfillDate()">確認日期</button></div></div></div>
+<div id="backfill-finish-overlay" class="backfill-ui-overlay" role="dialog" aria-modal="true" aria-labelledby="backfill-finish-title"><div class="backfill-ui-card"><h3 id="backfill-finish-title">結束外送補登</h3><p>請選擇要取消這次補登，或儲存並結束補登。</p><div class="backfill-ui-actions"><button type="button" onclick="cancelBackfillFinish()">返回</button><button type="button" onclick="cancelDeliveryBackfill()">取消補登</button><button type="button" class="primary" onclick="confirmFinishDeliveryBackfill()">結束補登</button></div></div></div>
+</body></html>
 
 
 <style id="desktop-sidebar-labels-and-ticket-print">
