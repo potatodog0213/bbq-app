@@ -807,6 +807,25 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 .print-actions{display:flex;align-items:end;gap:10px;margin-top:14px;flex-wrap:wrap}.print-actions button{min-height:44px;padding:10px 16px;border:0;border-radius:10px;font-weight:950;cursor:pointer}.print-refresh-btn{background:#f1e4d2;color:#5c432e}.print-main-btn{background:#5c432e;color:#fff}.print-ticket-btn{background:#8b6848;color:#fff}.print-hint{display:flex;flex-direction:column;gap:4px;margin-top:16px;padding:12px 14px;border-radius:11px;background:#f8f3eb;color:#806b56;font-size:12px;line-height:1.65}.print-hint strong{color:#5c432e}.print-receipt-preview{display:flex;justify-content:center;margin:20px auto;padding:18px;background:#ece7df;border-radius:14px}.print-empty{padding:28px;color:#8a7967;text-align:center}.receipt-paper{width:300px;margin:0 auto;padding:0 15px 18px;background:#fff;color:#111;font-family:Arial,'Microsoft JhengHei',sans-serif;font-size:12px;box-shadow:0 5px 20px #0001}.receipt-paper-58{width:220px}.receipt-center{text-align:center;line-height:1.65}.receipt-topline{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}.receipt-brand{display:block;width:100%;font-size:23px;font-weight:1000;letter-spacing:.04em;text-align:center}.receipt-pickup{font-size:15px;font-weight:950;text-align:center;white-space:normal}.receipt-datetime{margin-top:7px;text-align:center;font-size:13px;font-weight:750}.receipt-spice-banner{margin:9px 0 10px;padding:8px 5px;border:1px solid #000;background:#000;color:#fff;text-align:center;font-size:15px;font-weight:950;print-color-adjust:exact;-webkit-print-color-adjust:exact}.receipt-spice-group{break-inside:avoid;page-break-inside:avoid}.receipt-divider{border-top:1px dashed #555;margin:12px 0}.receipt-line{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;justify-items:center;text-align:center;column-gap:2px;padding:7px 0;border-bottom:1px dotted #bbb}.receipt-item-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:950;text-align:center!important;justify-self:center}.receipt-unit-price,.receipt-qty,.receipt-item-subtotal{display:block;width:100%;white-space:nowrap;font-size:13px;font-weight:800;text-align:center!important;justify-self:center!important}.receipt-item-options{grid-column:1/-1}.receipt-item-name{font-weight:900;line-height:1.55}.receipt-item-meta{display:flex;justify-content:space-between;gap:8px;margin-top:3px}.receipt-item-options{margin-top:3px;color:#333;font-size:12px;font-weight:700}.receipt-total{display:flex;justify-content:center;gap:12px;align-items:center;text-align:center;font-weight:1000;font-size:21px}.receipt-footer{display:none!important}.receipt-note{margin-top:10px;line-height:1.55;font-size:12px;font-weight:650}
 @media(max-width:700px){.print-date-controls{flex-wrap:nowrap}.print-query-btn{padding:10px 12px!important}.print-platform-field{max-width:none}.receipt-paper{max-width:100%}.receipt-brand{font-size:20px}.receipt-pickup{font-size:13px}.receipt-item-name{font-size:12px}.receipt-unit-price,.receipt-qty,.receipt-item-subtotal{font-size:11px}.interface-setting-row{grid-template-columns:1fr auto}.interface-setting-row strong{grid-column:1/-1}.category-style-grid{grid-template-columns:1fr}.print-page-head{align-items:flex-start;flex-direction:column}.print-actions{align-items:stretch;flex-wrap:wrap}.paper-size-field{width:100%}.cart-head-tools{justify-content:flex-end}.bulk-settings-label{width:100%;text-align:right}}
 @media print{body.printing-receipt *,body.printing-pickup-only *{visibility:hidden!important}body.printing-receipt #print-receipt-preview,body.printing-receipt #print-receipt-preview *,body.printing-pickup-only #print-receipt-preview,body.printing-pickup-only #print-receipt-preview *{visibility:visible!important}body.printing-receipt #print-receipt-preview,body.printing-pickup-only #print-receipt-preview{position:absolute!important;left:0!important;top:0!important;margin:0!important;padding:0!important;background:#fff!important;width:100%!important}body.printing-receipt .receipt-paper,body.printing-pickup-only .receipt-paper{width:72mm!important;max-width:72mm!important;margin:0!important;padding:0 2mm!important;box-shadow:none!important;font-size:10pt!important}body.printing-receipt .receipt-paper-58,body.printing-pickup-only .receipt-paper-58{width:48mm!important;max-width:48mm!important}body.printing-pickup-only .receipt-paper{padding:0 2mm!important}body.printing-pickup-only .receipt-topline{grid-template-columns:1fr 1fr!important}body.printing-pickup-only .receipt-brand{font-size:15pt!important}body.printing-pickup-only .receipt-pickup{font-size:12pt!important} @page{margin:0;size:auto}}
+
+/* 外送補登 */
+.cart-head-channel-actions{display:flex;align-items:center;gap:8px;min-width:0}
+.backfill-start-btn,.backfill-finish-btn,.backfill-order-number-btn{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;font-size:12px;font-weight:950;white-space:nowrap;cursor:pointer}
+.backfill-start-btn{background:#fffaf4;color:#5c432e}
+.backfill-finish-btn{background:#5c432e;color:#fff}
+.category button.backfill-order-number-btn{background:#fff!important;color:#5c432e!important;border-color:#b99b7b!important}
+.backfill-platform-label{display:block;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fffaf2;color:#5c432e;font-weight:900}
+.backfill-overlay{position:fixed;inset:0;z-index:12000;display:none;align-items:center;justify-content:center;padding:18px;background:#241b14a6;backdrop-filter:blur(4px)}
+.backfill-overlay.show{display:flex}
+.backfill-dialog{width:min(380px,100%);padding:22px;background:#fffaf2;border:1px solid #e7d5bd;border-radius:18px;box-shadow:0 20px 60px #160e0870}
+.backfill-dialog h3{margin:0 0 8px;font-size:20px;color:#493727}
+.backfill-dialog p{margin:0 0 16px;color:#897866;font-size:13px;line-height:1.6}
+.backfill-platform-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.backfill-platform-options button{min-height:54px;border:0;border-radius:11px;color:#fff;font:inherit;font-weight:950;cursor:pointer}
+.backfill-platform-options .ue{background:#09bf6a}.backfill-platform-options .fp{background:#d60f63}
+.backfill-cancel{width:100%;margin-top:12px;min-height:42px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#5c432e;font:inherit;font-weight:850;cursor:pointer}
+@media(max-width:560px){.cart-head-channel-actions{flex-wrap:wrap}.backfill-start-btn,.backfill-finish-btn{padding:8px 9px;font-size:11px}}
+
 </style></head><body>
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
 <div id="app" class="app" style="display:none">
@@ -814,7 +833,7 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 <main>
 <section id="cashier">
 <div class="layout"><section class="panel product-panel"><div class="category" id="categories"></div><div class="products" id="products"><div class="empty">載入品項中…</div></div><div class="quick-options"><div class="quick-group spice-group"><strong>辣度</strong><div class="quick-buttons" id="quick-spice"></div></div><div class="quick-group"><strong>醬料</strong><div class="quick-buttons" id="quick-sauce"></div></div><div class="quick-group"><strong>胡椒</strong><div class="quick-buttons" id="quick-pepper"></div></div></div></section>
-<aside class="panel cart-panel"><div class="cart-head"><span id="cart-channel" class="pill">現場</span><div class="cart-head-tools"><span class="bulk-settings-label">設定全部</span><button type="button" class="bulk-setting-btn" onclick="openBulkOptionDialog('spice_level')">辣度</button><button type="button" class="bulk-setting-btn" onclick="openBulkOptionDialog('sauce_level')">醬料</button><button type="button" class="bulk-setting-btn" onclick="openBulkOptionDialog('pepper_level')">胡椒</button></div></div><div class="cart-table-head"><span>商品名稱</span><span>價格</span><span>數量</span><span>小計</span></div><div id="cart" class="cart-scroll"></div><div class="cart-footer"><div id="cart-selected-actions" class="cart-selected-actions"></div><div class="cart-qty-total"><span>商品總數量</span><span id="cart-quantity">0</span></div><div class="sum"><span>訂單總金額</span><span id="total">$0</span></div><button id="submit" class="submit" onclick="submitOrder()">送出訂單</button></div></aside></div>
+<aside class="panel cart-panel"><div class="cart-head"><div class="cart-head-channel-actions"><span id="cart-channel" class="pill">現場</span><button type="button" id="backfill-start-btn" class="backfill-start-btn" onclick="openDeliveryBackfillPicker()">外送補登</button></div><div class="cart-head-tools"><span class="bulk-settings-label">設定全部</span><button type="button" class="bulk-setting-btn" onclick="openBulkOptionDialog('spice_level')">辣度</button><button type="button" class="bulk-setting-btn" onclick="openBulkOptionDialog('sauce_level')">醬料</button><button type="button" class="bulk-setting-btn" onclick="openBulkOptionDialog('pepper_level')">胡椒</button></div></div><div class="cart-table-head"><span>商品名稱</span><span>價格</span><span>數量</span><span>小計</span></div><div id="cart" class="cart-scroll"></div><div class="cart-footer"><div id="cart-selected-actions" class="cart-selected-actions"></div><div class="cart-qty-total"><span>商品總數量</span><span id="cart-quantity">0</span></div><div class="sum"><span>訂單總金額</span><span id="total">$0</span></div><button id="submit" class="submit" onclick="submitOrder()">送出訂單</button></div></aside></div>
 </section>
 <section id="orders" class="orders onsite-orders-view"><div class="delivery-platform-head local-order-head"><h2>現場訂單</h2><div class="delivery-connection"><span class="delivery-dot offline" id="onsite-realtime-dot"></span><span id="onsite-realtime-label">即時同步未連線</span></div></div><div class="order-summary" id="summary"></div><div class="order-query"><label>查詢日期</label><button type="button" class="date-trigger" id="date-trigger" onclick="toggleDatePicker(event)" aria-haspopup="dialog" aria-expanded="false"><span class="date-icon">▦</span><span class="date-text" id="date-trigger-text"></span></button><button class="query-btn" type="button" onclick="applyOrderDate()">查詢訂單</button><button class="today-btn" type="button" onclick="backToToday()">回到今天</button><span class="query-date-label" id="query-date-label"></span><div class="date-picker" id="date-picker" role="dialog" aria-label="選擇日期" onclick="event.stopPropagation()"><div class="dp-header"><button type="button" class="dp-nav" onclick="changePickerMonth(-1)" aria-label="上個月">‹</button><div class="dp-title" id="dp-title"></div><button type="button" class="dp-nav" onclick="changePickerMonth(1)" aria-label="下個月">›</button></div><div class="dp-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="dp-days" id="dp-days"></div><div class="dp-footer"><button type="button" class="dp-today-btn" onclick="pickToday()">今天</button><button type="button" class="dp-confirm-btn" onclick="confirmPickerDate()">確認查詢</button></div></div></div><div id="today-orders" class="order-list"></div></section>
 <section id="customer-online" class="orders customer-online-view">
@@ -934,6 +953,17 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 <div id="bulk-spice-empty-overlay" class="bulk-spice-empty-overlay" role="dialog" aria-modal="true" aria-labelledby="bulk-spice-empty-title" onclick="if(event.target===this)closeBulkSpiceEmptyDialog()"><div class="bulk-spice-empty-dialog"><div class="bulk-spice-empty-icon" aria-hidden="true">🍢</div><h2 id="bulk-spice-empty-title">目前沒有可套用辣度的商品</h2><p>先從左側商品區選擇餐點加入目前點餐，<br>就可以一次調整全部商品的辣度。</p><button type="button" onclick="closeBulkSpiceEmptyDialog()">知道了</button></div></div>
 <div id="clear-cart-overlay" class="clear-cart-overlay" role="dialog" aria-modal="true" aria-labelledby="clear-cart-title" onclick="if(event.target===this)closeClearCartDialog()"><div class="clear-cart-dialog"><div class="clear-cart-icon" aria-hidden="true">⌫</div><h2 id="clear-cart-title">要清空目前點餐嗎？</h2><div class="clear-cart-warning"><span aria-hidden="true">⚠</span><span>是否確定要刪除全部品項？</span></div><div class="clear-cart-actions"><button type="button" class="clear-cart-cancel" onclick="closeClearCartDialog()">再想一下</button><button type="button" class="clear-cart-confirm" onclick="confirmClearCart()">確定全部刪除</button></div></div></div>
 <div id="success-overlay" class="success-overlay" role="dialog" aria-modal="true" aria-labelledby="success-title" onclick="if(event.target===this)closeSuccess()"><div class="success-dialog"><div class="success-icon" aria-hidden="true">✓</div><h2 id="success-title">訂單送出成功！</h2><p>餐點已送至廚房，請繼續為下一位客人點餐。</p><button type="button" onclick="closeSuccess()">繼續點餐</button></div></div>
+<div id="backfill-platform-overlay" class="backfill-overlay" role="dialog" aria-modal="true" aria-labelledby="backfill-platform-title">
+  <div class="backfill-dialog">
+    <h3 id="backfill-platform-title">選擇外送平台</h3>
+    <p>選擇要補登的平台，商品金額會切換為販售品項成本表中的平台打平售價。</p>
+    <div class="backfill-platform-options">
+      <button type="button" class="ue" onclick="startDeliveryBackfill('ubereats')">UberEats</button>
+      <button type="button" class="fp" onclick="startDeliveryBackfill('foodpanda')">foodpanda</button>
+    </div>
+    <button type="button" class="backfill-cancel" onclick="closeDeliveryBackfillPicker()">取消</button>
+  </div>
+</div>
 <script>
 
 (function(){try{const u=new URL(location.href);let d=false;['utm_source','utm_medium','utm_campaign','_source'].forEach(function(key){if(u.searchParams.has(key)){u.searchParams.delete(key);d=true;}});if(d)history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(e){}})();
@@ -942,6 +972,7 @@ const sb=window.supabase.createClient('https://gyonwgjafukzlmnosykt.supabase.co'
 const CHANNELS={onsite:{label:'現場',color:'#f8eddb'},ubereats:{label:'UberEats',color:'#09bf6a'},foodpanda:{label:'foodpanda',color:'#d60f63'}};
 const CATEGORY_ORDER=['碳烤伴餐類','雞肉類','牛肉類','豬肉類','羊肉類','海鮮類','蔬菜類','炸物類','飲品類'];
 let products=[],images={},menuSettings={},giftDrinkIds=[],soldOutDrinkIds=[],rates={ubereatsCommissionRate:0,foodpandaCommissionRate:0},channel='onsite',category='碳烤伴餐類',cart={},giftQty={},orders=[],orderFilter='all',realtime=null,quickOptions={spice_level:'不辣',sauce_level:null,pepper_level:null},selectedCartKey=null,selectedOrderDate=localDate(new Date()),submittingOrder=false,pickerYear=null,pickerMonth=null,tempPickerDate=null;
+let deliveryBackfillMode=false,deliveryBackfillPlatform='',deliveryBackfillOrderNo='';
 let customerOnlineOrders=[],selectedCustomerOrderDate=localDate(new Date()),customerPickerYear=null,customerPickerMonth=null,customerTempPickerDate=null;
 const money=n=>'$'+(Number(n)||0).toLocaleString('zh-TW');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -961,9 +992,116 @@ async function boot(){const {data:{session}}=await sb.auth.getSession();if(!sess
 function showLogin(msg=''){document.getElementById('login').style.display='flex';document.getElementById('login-error').textContent=msg}
 async function signIn(){const {data,error}=await sb.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});if(error){showLogin('登入失敗：'+error.message);return}await boot()}
 async function loadMenu(){const [p,m,s]=await Promise.all([sb.from('products').select('*').order('id',{ascending:true}),sb.from('menu_generator_settings').select('settings_json').eq('id','default').maybeSingle(),sb.from('settings').select('settings_json').eq('month',localDate(new Date()).slice(0,7)).maybeSingle()]);if(p.error||m.error||s.error)throw new Error((p.error||m.error||s.error).message);products=p.data||[];const cfg=m.data?.settings_json||{};images=cfg.customerOrderProductImages||{};menuSettings=cfg.menuItemSettings||{};const drinkProducts=products.filter(p=>productCategory(p)==='飲品類');const allDrinkIds=drinkProducts.map(p=>String(p.id));giftDrinkIds=Array.isArray(cfg.customerOrderGiftDrinkProductIds)?cfg.customerOrderGiftDrinkProductIds.map(String).filter(id=>allDrinkIds.includes(id)):[];soldOutDrinkIds=cfg.customerOrderSoldOutDate===localDate(new Date())?new Set((cfg.customerOrderSoldOutProductIds||[]).map(String)):new Set();rates={...rates,...(s.data?.settings_json||{})};renderCategories();renderQuickOptions();renderProducts()}
-function renderCategories(){const box=document.getElementById('categories');if(!box)return;const cats=CATEGORY_ORDER.filter(c=>products.some(p=>productCategory(p)===c));box.innerHTML=cats.map(c=>`<button type="button" class="${category===c?'active':''}" data-category-name="${c}" style="--category-item-bg:${getCategoryButtonColor(c)}" onclick="setCategory('${c}')">${c}</button>`).join('');applyCategoryButtonStyle()}
+function renderCategories(){
+  const box=document.getElementById('categories');if(!box)return;
+  const cats=CATEGORY_ORDER.filter(c=>products.some(p=>productCategory(p)===c));
+  const buttons=cats.map(c=>`<button type="button" class="${category===c?'active':''}" data-category-name="${c}" style="--category-item-bg:${getCategoryButtonColor(c)}" onclick="setCategory('${c}')">${c}</button>`);
+  if(deliveryBackfillMode){
+    const drinkIndex=cats.indexOf('飲品類');
+    const insertAt=drinkIndex>=0?drinkIndex+1:buttons.length;
+    buttons.splice(insertAt,0,`<button type="button" class="backfill-order-number-btn" onclick="inputDeliveryBackfillOrderNo()">${deliveryBackfillOrderNo?'單號：'+esc(deliveryBackfillOrderNo):'輸入單號'}</button>`);
+  }
+  box.innerHTML=buttons.join('');
+  applyCategoryButtonStyle();
+}
 function setCategory(c){category=c;renderCategories();renderProducts()}
-function setChannel(c){channel=c;if(c!=='onsite'){giftQty={}};document.querySelectorAll('.channel').forEach(b=>b.classList.toggle('active',b.dataset.channel===c));document.getElementById('cart-channel').textContent=CHANNELS[c].label;document.getElementById('submit').className='submit '+(c==='onsite'?'':c);renderProducts();renderCart()}
+function setChannel(c){
+  if(deliveryBackfillMode){alert('請先結束外送補登，再切換收銀通路。');return}
+  channel=c;if(c!=='onsite'){giftQty={}}
+  document.querySelectorAll('.channel').forEach(b=>b.classList.toggle('active',b.dataset.channel===c));
+  document.getElementById('cart-channel').textContent=CHANNELS[c].label;
+  document.getElementById('submit').className='submit '+(c==='onsite'?'':c);
+  renderProducts();renderCart()
+}
+function openDeliveryBackfillPicker(){
+  if(deliveryBackfillMode)return;
+  if(Object.keys(cart).length||Object.keys(giftQty).length){
+    alert('目前購物車還有商品，請先完成或清空目前點餐，再開始外送補登。');
+    return;
+  }
+  document.getElementById('backfill-platform-overlay')?.classList.add('show');
+}
+function closeDeliveryBackfillPicker(){document.getElementById('backfill-platform-overlay')?.classList.remove('show')}
+function startDeliveryBackfill(platform){
+  if(!['ubereats','foodpanda'].includes(platform))return;
+  closeDeliveryBackfillPicker();
+  deliveryBackfillMode=true;
+  deliveryBackfillPlatform=platform;
+  deliveryBackfillOrderNo='';
+  channel=platform;
+  cart={};giftQty={};selectedCartKey=null;
+  const label=platform==='ubereats'?'UberEats':'foodpanda';
+  const channelEl=document.getElementById('cart-channel');
+  channelEl.outerHTML=`<button type="button" id="cart-channel" class="backfill-finish-btn" onclick="finishDeliveryBackfill()">結束補登</button>`;
+  document.getElementById('backfill-start-btn').style.display='none';
+  document.getElementById('submit').style.display='none';
+  document.getElementById('submit').className='submit '+platform;
+  renderCategories();renderProducts();renderCart();
+  const productPanel=document.querySelector('.product-panel');
+  if(productPanel){
+    const banner=document.createElement('div');
+    banner.id='backfill-platform-banner';
+    banner.className='backfill-platform-label';
+    banner.textContent=`${label} 補登模式｜商品金額已切換為平台打平售價`;
+    productPanel.insertBefore(banner,productPanel.firstChild);
+  }
+}
+function inputDeliveryBackfillOrderNo(){
+  if(!deliveryBackfillMode)return;
+  const value=window.prompt('請輸入 '+(deliveryBackfillPlatform==='ubereats'?'UberEats':'foodpanda')+' 訂單單號：',deliveryBackfillOrderNo);
+  if(value===null)return;
+  const trimmed=String(value).trim();
+  if(!trimmed){alert('訂單單號不可空白。');return}
+  deliveryBackfillOrderNo=trimmed;
+  renderCategories();
+}
+async function finishDeliveryBackfill(){
+  if(!deliveryBackfillMode)return;
+  if(!deliveryBackfillOrderNo){
+    alert('請先點選「輸入單號」並輸入平台訂單單號，才能結束補登。');
+    return;
+  }
+  const entries=Object.values(cart);
+  if(!entries.length){alert('請先選擇至少一項商品，才能儲存補登。');return}
+  const total=paidTotal();
+  const savedPlatform=deliveryBackfillPlatform;
+  const note='外送平台訂單編號：'+deliveryBackfillOrderNo;
+  const button=document.getElementById('cart-channel');
+  if(submittingOrder)return;
+  submittingOrder=true;
+  if(button){button.disabled=true;button.textContent='儲存中…'}
+  try{
+    const {data,error}=await sb.from('pos_orders').insert({
+      channel:deliveryBackfillPlatform,
+      items:entries.map(i=>({...i,subtotal:i.quantity*i.unit_price,is_gift:false})),
+      total_amount:total,
+      note,
+      status:'new'
+    }).select('*').single();
+    if(error)throw error;
+    alert((deliveryBackfillPlatform==='ubereats'?'UberEats':'foodpanda')+' 補登成功！\n訂單單號：'+deliveryBackfillOrderNo);
+    resetDeliveryBackfill();
+    loadDeliveryOrders(savedPlatform);
+  }catch(error){
+    console.error('[外送補登] 儲存失敗',error);
+    alert('外送補登儲存失敗：'+(error?.message||'請稍後再試'));
+    if(button){button.disabled=false;button.textContent='結束補登'}
+  }finally{submittingOrder=false}
+}
+function resetDeliveryBackfill(){
+  const savedPlatform=deliveryBackfillPlatform;
+  deliveryBackfillMode=false;deliveryBackfillPlatform='';deliveryBackfillOrderNo='';
+  cart={};giftQty={};selectedCartKey=null;
+  channel='onsite';
+  const old=document.getElementById('cart-channel');
+  if(old)old.outerHTML='<span id="cart-channel" class="pill">現場</span>';
+  const start=document.getElementById('backfill-start-btn');if(start)start.style.display='';
+  const submit=document.getElementById('submit');if(submit){submit.style.display='';submit.textContent='送出訂單';submit.className='submit'}
+  document.getElementById('backfill-platform-banner')?.remove();
+  document.querySelectorAll('.channel').forEach(b=>b.classList.toggle('active',b.dataset.channel==='onsite'));
+  renderCategories();renderProducts();renderCart();
+  renderQuickOptions();
+}
 function renderQuickOptions(){const groups={spice_level:{id:'quick-spice',values:['不辣','微辣','小辣','中辣','大辣','辣包']},sauce_level:{id:'quick-sauce',values:['醬多','醬少','不醬']},pepper_level:{id:'quick-pepper',values:['胡椒多','胡椒少','不胡椒'],labels:{'胡椒多':'胡多','胡椒少':'胡少','不胡椒':'不胡'}}};for(const [key,group] of Object.entries(groups)){document.getElementById(group.id).innerHTML=group.values.map(v=>`<button type="button" class="${quickOptions[key]===v?'selected':''}" aria-pressed="${quickOptions[key]===v}" onclick="toggleQuickOption('${key}','${v}')">${group.labels?.[v]||v}</button>`).join('')}}
 function toggleQuickOption(key,value){
   const next=quickOptions[key]===value?null:value;quickOptions[key]=next;
@@ -1043,6 +1181,7 @@ function changeGiftQty(id,delta){const max=giftLimit(),current=Number(giftQty[id
 function renderCart(){let excess=Math.max(0,selectedGiftCount()-giftLimit());for(const id of Object.keys(giftQty).reverse()){if(excess<=0)break;const take=Math.min(excess,Number(giftQty[id])||0);giftQty[id]-=take;excess-=take;if(giftQty[id]<=0)delete giftQty[id]}const entries=Object.entries(cart),total=paidTotal(),drinks=products.filter(p=>giftDrinkIds.includes(String(p.id))&&!soldOutDrinkIds.has(String(p.id)));const spiceOrder=['不辣','微辣','小辣','中辣','大辣','辣包'];const row=([id,i])=>`<div class="cart-row ${selectedCartKey===id?'selected':''}" onclick="selectCartRow('${esc(id)}')"><div class="cart-product-cell"><div class="cart-product-meta"><strong title="${esc(i.name)}">${esc(i.name)}</strong>${(i.sauce_level||i.pepper_level)?`<small class="cart-item-options">${[i.sauce_level&&esc(i.sauce_level),i.pepper_level&&esc(i.pepper_level)].filter(Boolean).join('・')}</small>`:''}</div></div><div class="cart-unit-price">${money(i.unit_price)}</div><div class="cart-qty-cell">${i.quantity}</div><div class="cart-line-subtotal">${money(i.quantity*i.unit_price)}</div></div>`;let html=entries.length?spiceOrder.map(spice=>{const group=entries.filter(([,i])=>(i.spice_level||'不辣')===spice);return group.length?`<section class="cart-spice-group"><div class="cart-spice-title">${spice}</div>${group.map(row).join('')}</section>`:''}).join(''):'<div class="cart-empty">尚未選擇餐點</div>';if(channel==='onsite'&&giftLimit()>0){html+=`<div class="gift-panel"><h3>🎁 滿額贈飲料｜可選 ${giftLimit()} 杯，已選 ${selectedGiftCount()} 杯</h3>${drinks.map(p=>{const id=String(p.id),qty=Number(giftQty[id])||0;return `<div class="gift-row"><strong>${esc(p.name)}</strong><div class="gift-controls"><button onclick="changeGiftQty('${esc(id)}',-1)">−</button><b>${qty}</b><button onclick="changeGiftQty('${esc(id)}',1)" ${selectedGiftCount()>=giftLimit()?'disabled':''}>＋</button></div></div>`}).join('')||'<small>目前沒有可供贈送的飲料（可能尚未設定或皆已售完）</small>'}</div>`}document.getElementById('cart').innerHTML=html;const actionBox=document.getElementById('cart-selected-actions');const selectedItem=selectedCartKey&&cart[selectedCartKey]?cart[selectedCartKey]:null;if(actionBox){actionBox.innerHTML=entries.length?`${selectedItem?`<div class="cart-selected-name">已選擇：${esc(selectedItem.name)} <small>(${esc(selectedItem.spice_level||'不辣')})</small></div><div class="cart-selected-controls"><button type="button" class="cart-action-delete" onclick="removeItem('${esc(selectedCartKey)}')">刪除商品</button><div class="cart-action-qty"><button type="button" onclick="adjust('${esc(selectedCartKey)}',-1)">−</button><b>${selectedItem.quantity}</b><button type="button" onclick="adjust('${esc(selectedCartKey)}',1)">＋</button></div></div>`:''}<button type="button" class="cart-action-delete" style="width:100%;margin-top:${selectedItem?'8px':'0'};min-height:42px" onclick="clearCart()">全部刪除目前點餐</button>`:'';actionBox.style.display=entries.length?'block':'none'}document.getElementById('total').textContent=money(total);document.getElementById('cart-quantity').textContent=Object.values(cart).reduce((n,i)=>n+i.quantity,0)+selectedGiftCount()}
 
 async function submitOrder(){
+  if(deliveryBackfillMode){alert('外送補登請使用「結束補登」儲存。');return}
   if(submittingOrder)return;
 
   const entries=Object.values(cart);
