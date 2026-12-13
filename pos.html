@@ -853,7 +853,7 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 <div id="app" class="app" style="display:none">
 <aside class="sidebar"><div class="brand"><span>馬鈴吉碳烤</span><button type="button" class="pos-fs-btn" id="pos-fs-btn" onclick="togglePosFullscreen()" title="進入全螢幕" aria-label="進入全螢幕">⛶</button></div><button class="nav active" data-icon="🧾" onclick="showView('cashier',this)">收銀台</button><button class="nav nav-inline" data-icon="📋" onclick="showView('orders',this)">現場訂單</button><button class="nav nav-inline" data-icon="🌐" onclick="showView('customer-online',this)">客人線上</button><button class="nav nav-inline" data-icon="🟢" onclick="showView('ubereats-orders',this)">UberEats 訂單</button><button class="nav nav-inline" data-icon="🐼" onclick="showView('foodpanda-orders',this)">foodpanda 訂單</button><button class="nav" data-icon="🖨️" onclick="showView('print-details',this)">列印明細</button><button class="nav" data-icon="🧾" onclick="showView('invoices',this)">開立發票</button><button class="nav" data-icon="⚙️" onclick="showView('interface-settings',this)">介面設定</button><div class="side-foot" id="side-connection-footer">
   <button type="button" class="side-connection-toggle" id="side-connection-toggle" aria-expanded="false" aria-controls="side-connection-panel" onclick="toggleFooterConnectionStatus()">查看連線</button>
-  <div class="side-connection-panel" id="side-connection-panel" hidden>
+  <div class="side-connection-panel" id="side-connection-panel" popover="manual">
     <div class="side-connection-row"><span>感熱機連線</span><span id="footer-qz-status" class="side-connection-error">準備連線…</span></div>
     <div class="side-connection-row"><span>foodpanda</span><span id="footer-foodpanda-status" class="side-connection-offline">未連線</span></div>
     <div class="side-connection-row"><span>UberEats</span><span id="footer-ubereats-status" class="side-connection-offline">未連線</span></div>
@@ -1683,32 +1683,39 @@ function toggleFooterConnectionStatus(){
   const button=document.getElementById('side-connection-toggle');
   if(!panel||!button)return;
 
-  const willOpen=panel.hidden;
-  const sidebar=panel.closest('.sidebar');
-  if(willOpen){
-    // .sidebar 原本有 overflow-y:auto，會裁切 fixed 子元素；展開期間暫時解除裁切。
-    if(sidebar)sidebar.classList.add('connection-panel-open');
+  // 使用 Popover API 的瀏覽器 Top Layer：面板仍留在 side-foot，
+  // 但會脫離一般 stacking context / overflow 裁切，真正蓋在頁面所有元素上。
+  const isOpen=panel.matches(':popover-open');
+  if(!isOpen){
+    if(typeof panel.showPopover==='function'){
+      panel.showPopover();
+    }else{
+      // 舊瀏覽器相容備援
+      panel.hidden=false;
+      panel.style.setProperty('display','flex','important');
+    }
     panel.style.setProperty('position','fixed','important');
-    panel.style.setProperty('top','auto','important');
     panel.style.setProperty('right','12px','important');
     panel.style.setProperty('bottom','12px','important');
     panel.style.setProperty('left','auto','important');
-    panel.style.setProperty('z-index','2147483000','important');
+    panel.style.setProperty('top','auto','important');
+    panel.style.setProperty('z-index','2147483647','important');
     panel.style.setProperty('width','max-content','important');
     panel.style.setProperty('max-width','calc(100vw - 24px)','important');
-    panel.style.setProperty('max-height','calc(100vh - 24px)','important');
-    panel.style.setProperty('overflow','visible','important');
     panel.style.setProperty('display','flex','important');
     panel.style.setProperty('flex-direction','row','important');
     panel.style.setProperty('direction','rtl','important');
     panel.style.setProperty('align-items','center','important');
     panel.style.setProperty('gap','8px','important');
   }else{
-    if(sidebar)sidebar.classList.remove('connection-panel-open');
-    panel.style.removeProperty('display');
+    if(typeof panel.hidePopover==='function' && panel.matches(':popover-open')){
+      panel.hidePopover();
+    }else{
+      panel.hidden=true;
+      panel.style.removeProperty('display');
+    }
   }
-  panel.hidden=!willOpen;
-  button.setAttribute('aria-expanded',String(willOpen));
+  button.setAttribute('aria-expanded',String(!isOpen));
 }
 
 function setMalingjiQzStatus(message, connected=false){
@@ -2388,4 +2395,13 @@ window.addEventListener('load',()=>{
 .side-connection-panel .side-connection-row span{display:block!important;}
 .side-connection-panel .side-connection-retry{flex:0 0 auto!important;width:auto!important;align-self:center!important;margin:0 2px!important;padding:8px 10px!important;white-space:nowrap!important;}
 @media(max-width:950px){.side-connection-panel{right:8px!important;bottom:8px!important;max-width:calc(100vw - 16px)!important;gap:5px!important;padding:6px!important}.side-connection-panel .side-connection-row{min-width:0!important;padding:6px 7px!important;font-size:10px!important}.side-connection-panel .side-connection-retry{font-size:10px!important;padding:6px 7px!important}}
+</style>
+
+<style id="connection-panel-true-top-layer-final">
+/* 右下角位置不變；popover 進入瀏覽器 Top Layer，確保覆蓋整個頁面的所有一般元素。 */
+#side-connection-panel[popover="manual"]:not(:popover-open){display:none!important;}
+#side-connection-panel[popover="manual"]:popover-open{position:fixed!important;inset:auto 12px 12px auto!important;margin:0!important;z-index:2147483647!important;display:flex!important;flex-direction:row!important;direction:rtl!important;align-items:center!important;gap:8px!important;width:max-content!important;max-width:calc(100vw - 24px)!important;max-height:calc(100vh - 24px)!important;box-sizing:border-box!important;overflow:visible!important;border:1px solid #d8c8b5!important;border-radius:10px!important;background:#fff!important;padding:12px!important;box-shadow:0 3px 14px #0005!important;}
+#side-connection-panel .side-connection-row{display:flex!important;flex-direction:column!important;direction:ltr!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:112px!important;padding:8px 10px!important;margin:0!important;white-space:nowrap!important;}
+#side-connection-panel .side-connection-row span{display:block!important;}
+@media(max-width:950px){#side-connection-panel:popover-open{inset:auto 8px 8px auto!important;max-width:calc(100vw - 16px)!important;gap:5px!important;padding:7px!important;}#side-connection-panel .side-connection-row{min-width:0!important;padding:6px 7px!important;font-size:10px!important;}}
 </style>
