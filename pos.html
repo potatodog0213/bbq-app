@@ -845,10 +845,10 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 <aside class="sidebar"><div class="brand"><span>馬鈴吉碳烤</span><button type="button" class="pos-fs-btn" id="pos-fs-btn" onclick="togglePosFullscreen()" title="進入全螢幕" aria-label="進入全螢幕">⛶</button></div><button class="nav active" data-icon="🧾" onclick="showView('cashier',this)">收銀台</button><button class="nav nav-inline" data-icon="📋" onclick="showView('orders',this)">現場訂單</button><button class="nav nav-inline" data-icon="🌐" onclick="showView('customer-online',this)">客人線上</button><button class="nav nav-inline" data-icon="🟢" onclick="showView('ubereats-orders',this)">UberEats 訂單</button><button class="nav nav-inline" data-icon="🐼" onclick="showView('foodpanda-orders',this)">foodpanda 訂單</button><button class="nav" data-icon="🖨️" onclick="showView('print-details',this)">列印明細</button><button class="nav" data-icon="🧾" onclick="showView('invoices',this)">開立發票</button><button class="nav" data-icon="⚙️" onclick="showView('interface-settings',this)">介面設定</button><div class="side-foot" id="side-connection-footer">
   <button type="button" class="side-connection-toggle" id="side-connection-toggle" aria-expanded="false" aria-controls="side-connection-panel" onclick="toggleFooterConnectionStatus()">查看連線</button>
   <div class="side-connection-panel" id="side-connection-panel" hidden>
-    <div class="side-connection-row"><span>感熱機連線：</span><span id="footer-qz-status" class="side-connection-error">準備連線…</span></div>
+    <div class="side-connection-row"><span>感熱機連線</span><span id="footer-qz-status" class="side-connection-error">準備連線…</span></div>
+    <div class="side-connection-row"><span>foodpanda</span><span id="footer-foodpanda-status" class="side-connection-offline">未連線</span></div>
+    <div class="side-connection-row"><span>UberEats</span><span id="footer-ubereats-status" class="side-connection-offline">未連線</span></div>
     <button type="button" id="footer-qz-retry" class="side-connection-retry" onclick="connectMalingjiQzTray(true).catch(error=>console.warn('[POS QZ Tray] 重新連線失敗',error))" hidden>重新連線</button>
-    <div class="side-connection-row"><span>UberEats：</span><span id="footer-ubereats-status" class="side-connection-offline">未連線</span></div>
-    <div class="side-connection-row"><span>foodpanda：</span><span id="footer-foodpanda-status" class="side-connection-offline">未連線</span></div>
   </div>
 </div></aside>
 <main>
@@ -1670,13 +1670,18 @@ function toggleFooterConnectionStatus(){
   if(willOpen){
     panel.style.setProperty('position','fixed','important');
     panel.style.setProperty('right','12px','important');
-    panel.style.setProperty('bottom','12px','important');
+    panel.style.setProperty('top','12px','important');
+    panel.style.setProperty('bottom','auto','important');
     panel.style.setProperty('left','auto','important');
-    panel.style.setProperty('top','auto','important');
     panel.style.setProperty('z-index','2147483000','important');
-    panel.style.setProperty('width','min(380px, calc(100vw - 24px))','important');
+    panel.style.setProperty('width','auto','important');
+    panel.style.setProperty('max-width','calc(100vw - 24px)','important');
     panel.style.setProperty('max-height','calc(100vh - 24px)','important');
-    panel.style.setProperty('overflow-y','auto','important');
+    panel.style.setProperty('overflow-y','visible','important');
+    panel.style.setProperty('flex-direction','row','important');
+    panel.style.setProperty('direction','rtl','important');
+    panel.style.setProperty('align-items','stretch','important');
+    panel.style.setProperty('gap','8px','important');
   }
   panel.hidden=!willOpen;
   button.setAttribute('aria-expanded',String(willOpen));
@@ -2323,4 +2328,11 @@ window.addEventListener('load',()=>{
 .side-connection-toggle{font-size:12px!important;white-space:normal!important}
 @media(max-width:950px){.side-foot{font-size:12px!important;padding:6px 2px!important}.side-connection-toggle{font-size:10px!important;padding:8px 2px!important}.side-connection-panel{font-size:10px!important;padding:7px 5px!important}.side-connection-row{display:block}.side-connection-row span{display:block}}
 @media (min-width:701px) and (max-width:950px){.side-foot{font-size:12px!important}}
+/* 連線狀態列：視窗最上方靠右，從右往左依序為感熱機、foodpanda、UberEats。 */
+.side-connection-panel{position:fixed!important;top:12px!important;right:12px!important;bottom:auto!important;left:auto!important;z-index:2147483000!important;width:auto!important;max-width:calc(100vw - 24px)!important;display:flex;flex-direction:row;direction:rtl;align-items:stretch;gap:8px;overflow:visible!important}
+.side-connection-panel[hidden]{display:none!important}
+.side-connection-panel .side-connection-row{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:112px;padding:8px 10px;margin:0;border:1px solid #eee4d8;border-radius:9px;text-align:center;white-space:nowrap}
+.side-connection-panel .side-connection-row span{display:block!important}
+.side-connection-panel .side-connection-retry{flex:0 0 auto;width:auto;align-self:center;margin:0 2px;padding:8px 10px;white-space:nowrap}
+@media(max-width:950px){.side-connection-panel{top:8px!important;right:8px!important;bottom:auto!important;left:auto!important;max-width:calc(100vw - 16px)!important;gap:5px;padding:6px!important}.side-connection-panel .side-connection-row{min-width:0;padding:6px 7px;font-size:10px}.side-connection-panel .side-connection-retry{font-size:10px;padding:6px 7px}}
 </style>
