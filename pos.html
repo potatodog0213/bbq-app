@@ -839,6 +839,15 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 .backfill-cancel{width:100%;margin-top:12px;min-height:42px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#5c432e;font:inherit;font-weight:850;cursor:pointer}
 @media(max-width:560px){.cart-head-channel-actions{flex-wrap:wrap}.backfill-start-btn,.backfill-finish-btn{padding:8px 9px;font-size:11px}}
 
+
+/* 展開狀態列時解除側欄的 overflow 裁切，否則 fixed 面板會被側欄限制在底部區域。 */
+.sidebar.connection-panel-open{overflow:visible!important;overflow-y:visible!important;}
+.side-connection-panel{position:fixed!important;top:12px!important;right:12px!important;bottom:auto!important;left:auto!important;z-index:2147483000!important;display:flex!important;flex-direction:row!important;direction:rtl!important;align-items:center!important;gap:8px!important;width:max-content!important;max-width:calc(100vw - 24px)!important;box-sizing:border-box!important;}
+.side-connection-panel[hidden]{display:none!important;}
+.side-connection-panel .side-connection-row{display:flex!important;flex-direction:column!important;direction:ltr!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:112px!important;padding:8px 10px!important;margin:0!important;border:1px solid #eee4d8!important;border-radius:9px!important;text-align:center!important;white-space:nowrap!important;}
+.side-connection-panel .side-connection-row span{display:block!important;}
+.side-connection-panel .side-connection-retry{flex:0 0 auto!important;width:auto!important;align-self:center!important;margin:0 2px!important;padding:8px 10px!important;white-space:nowrap!important;}
+@media(max-width:950px){.side-connection-panel{top:8px!important;right:8px!important;max-width:calc(100vw - 16px)!important;gap:5px!important;padding:6px!important}.side-connection-panel .side-connection-row{min-width:0!important;padding:6px 7px!important;font-size:10px!important}.side-connection-panel .side-connection-retry{font-size:10px!important;padding:6px 7px!important}}
 </style></head><body>
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
 <div id="app" class="app" style="display:none">
@@ -1637,7 +1646,16 @@ function buildAutoReceiptHtml(order, sourceLabel='訂單'){
     .total{display:flex;justify-content:space-between;align-items:center;font-size:14pt;font-weight:900;margin-top:3mm}
     .note{font-size:10pt;margin-top:3mm;white-space:pre-wrap}
     .tail{text-align:center;font-size:9pt;margin-top:4mm}
-  </style></head><body><article class="receipt">
+  
+/* 展開狀態列時解除側欄的 overflow 裁切，否則 fixed 面板會被側欄限制在底部區域。 */
+.sidebar.connection-panel-open{overflow:visible!important;overflow-y:visible!important;}
+.side-connection-panel{position:fixed!important;top:12px!important;right:12px!important;bottom:auto!important;left:auto!important;z-index:2147483000!important;display:flex!important;flex-direction:row!important;direction:rtl!important;align-items:center!important;gap:8px!important;width:max-content!important;max-width:calc(100vw - 24px)!important;box-sizing:border-box!important;}
+.side-connection-panel[hidden]{display:none!important;}
+.side-connection-panel .side-connection-row{display:flex!important;flex-direction:column!important;direction:ltr!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:112px!important;padding:8px 10px!important;margin:0!important;border:1px solid #eee4d8!important;border-radius:9px!important;text-align:center!important;white-space:nowrap!important;}
+.side-connection-panel .side-connection-row span{display:block!important;}
+.side-connection-panel .side-connection-retry{flex:0 0 auto!important;width:auto!important;align-self:center!important;margin:0 2px!important;padding:8px 10px!important;white-space:nowrap!important;}
+@media(max-width:950px){.side-connection-panel{top:8px!important;right:8px!important;max-width:calc(100vw - 16px)!important;gap:5px!important;padding:6px!important}.side-connection-panel .side-connection-row{min-width:0!important;padding:6px 7px!important;font-size:10px!important}.side-connection-panel .side-connection-retry{font-size:10px!important;padding:6px 7px!important}}
+</style></head><body><article class="receipt">
     <header class="head"><div class="brand">馬鈴吉碳烤</div><div class="sub">${esc(channelLabel)}｜${esc(sourceLabel)}</div></header>
     <div class="order-no">取單號：${esc(String(displayNo))}</div>
     <div class="meta">時間：${esc(dateText)}</div>
@@ -1665,23 +1683,29 @@ function toggleFooterConnectionStatus(){
   const button=document.getElementById('side-connection-toggle');
   if(!panel||!button)return;
 
-  // 保留在 #side-connection-footer，不搬動 DOM；每次展開都強制鎖定瀏覽器視窗右下角。
   const willOpen=panel.hidden;
+  const sidebar=panel.closest('.sidebar');
   if(willOpen){
+    // .sidebar 原本有 overflow-y:auto，會裁切 fixed 子元素；展開期間暫時解除裁切。
+    if(sidebar)sidebar.classList.add('connection-panel-open');
     panel.style.setProperty('position','fixed','important');
-    panel.style.setProperty('right','12px','important');
     panel.style.setProperty('top','12px','important');
+    panel.style.setProperty('right','12px','important');
     panel.style.setProperty('bottom','auto','important');
     panel.style.setProperty('left','auto','important');
     panel.style.setProperty('z-index','2147483000','important');
-    panel.style.setProperty('width','auto','important');
+    panel.style.setProperty('width','max-content','important');
     panel.style.setProperty('max-width','calc(100vw - 24px)','important');
     panel.style.setProperty('max-height','calc(100vh - 24px)','important');
-    panel.style.setProperty('overflow-y','visible','important');
+    panel.style.setProperty('overflow','visible','important');
+    panel.style.setProperty('display','flex','important');
     panel.style.setProperty('flex-direction','row','important');
     panel.style.setProperty('direction','rtl','important');
-    panel.style.setProperty('align-items','stretch','important');
+    panel.style.setProperty('align-items','center','important');
     panel.style.setProperty('gap','8px','important');
+  }else{
+    if(sidebar)sidebar.classList.remove('connection-panel-open');
+    panel.style.removeProperty('display');
   }
   panel.hidden=!willOpen;
   button.setAttribute('aria-expanded',String(willOpen));
@@ -1786,7 +1810,16 @@ async function sendPosReceiptToThermalPrinter(order, sourceLabel='訂單', mode=
       .receipt-total strong{font-size:25px;font-weight:1000;white-space:nowrap}
       .receipt-note{margin-top:5px;line-height:1.35;font-size:15px;font-weight:850}
       .pickup-ticket-only .receipt-brand{font-size:25px}.pickup-ticket-only .receipt-pickup{font-size:24px}
-    </style></head><body>${receipt}
+    
+/* 展開狀態列時解除側欄的 overflow 裁切，否則 fixed 面板會被側欄限制在底部區域。 */
+.sidebar.connection-panel-open{overflow:visible!important;overflow-y:visible!important;}
+.side-connection-panel{position:fixed!important;top:12px!important;right:12px!important;bottom:auto!important;left:auto!important;z-index:2147483000!important;display:flex!important;flex-direction:row!important;direction:rtl!important;align-items:center!important;gap:8px!important;width:max-content!important;max-width:calc(100vw - 24px)!important;box-sizing:border-box!important;}
+.side-connection-panel[hidden]{display:none!important;}
+.side-connection-panel .side-connection-row{display:flex!important;flex-direction:column!important;direction:ltr!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:112px!important;padding:8px 10px!important;margin:0!important;border:1px solid #eee4d8!important;border-radius:9px!important;text-align:center!important;white-space:nowrap!important;}
+.side-connection-panel .side-connection-row span{display:block!important;}
+.side-connection-panel .side-connection-retry{flex:0 0 auto!important;width:auto!important;align-self:center!important;margin:0 2px!important;padding:8px 10px!important;white-space:nowrap!important;}
+@media(max-width:950px){.side-connection-panel{top:8px!important;right:8px!important;max-width:calc(100vw - 16px)!important;gap:5px!important;padding:6px!important}.side-connection-panel .side-connection-row{min-width:0!important;padding:6px 7px!important;font-size:10px!important}.side-connection-panel .side-connection-retry{font-size:10px!important;padding:6px 7px!important}}
+</style></head><body>${receipt}
 
 </body></html>`;
     const config=qz.configs.create(printer,{copies:1,margins:0});
@@ -2335,4 +2368,13 @@ window.addEventListener('load',()=>{
 .side-connection-panel .side-connection-row span{display:block!important}
 .side-connection-panel .side-connection-retry{flex:0 0 auto;width:auto;align-self:center;margin:0 2px;padding:8px 10px;white-space:nowrap}
 @media(max-width:950px){.side-connection-panel{top:8px!important;right:8px!important;bottom:auto!important;left:auto!important;max-width:calc(100vw - 16px)!important;gap:5px;padding:6px!important}.side-connection-panel .side-connection-row{min-width:0;padding:6px 7px;font-size:10px}.side-connection-panel .side-connection-retry{font-size:10px;padding:6px 7px}}
+
+/* 展開狀態列時解除側欄的 overflow 裁切，否則 fixed 面板會被側欄限制在底部區域。 */
+.sidebar.connection-panel-open{overflow:visible!important;overflow-y:visible!important;}
+.side-connection-panel{position:fixed!important;top:12px!important;right:12px!important;bottom:auto!important;left:auto!important;z-index:2147483000!important;display:flex!important;flex-direction:row!important;direction:rtl!important;align-items:center!important;gap:8px!important;width:max-content!important;max-width:calc(100vw - 24px)!important;box-sizing:border-box!important;}
+.side-connection-panel[hidden]{display:none!important;}
+.side-connection-panel .side-connection-row{display:flex!important;flex-direction:column!important;direction:ltr!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:112px!important;padding:8px 10px!important;margin:0!important;border:1px solid #eee4d8!important;border-radius:9px!important;text-align:center!important;white-space:nowrap!important;}
+.side-connection-panel .side-connection-row span{display:block!important;}
+.side-connection-panel .side-connection-retry{flex:0 0 auto!important;width:auto!important;align-self:center!important;margin:0 2px!important;padding:8px 10px!important;white-space:nowrap!important;}
+@media(max-width:950px){.side-connection-panel{top:8px!important;right:8px!important;max-width:calc(100vw - 16px)!important;gap:5px!important;padding:6px!important}.side-connection-panel .side-connection-row{min-width:0!important;padding:6px 7px!important;font-size:10px!important}.side-connection-panel .side-connection-retry{font-size:10px!important;padding:6px 7px!important}}
 </style>
