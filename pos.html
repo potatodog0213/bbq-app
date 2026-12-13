@@ -19,6 +19,7 @@
 .side-connection-toggle:hover{background:#f8eddb}
 .side-connection-panel{position:fixed!important;right:12px!important;bottom:12px!important;left:auto!important;top:auto!important;z-index:2147483000!important;width:min(380px,calc(100vw - 24px));box-sizing:border-box;margin:0;padding:12px;border:1px solid #d8c8b5;border-radius:10px;background:#fff;box-shadow:0 3px 14px #0002;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .side-connection-panel[hidden]{display:none!important}
+.side-connection-panel:popover-open{display:flex!important;}
 .side-connection-row{display:flex;align-items:flex-start;justify-content:space-between;gap:5px;padding:5px 0;border-bottom:1px solid #eee4d8}
 .side-connection-row:last-child{border-bottom:0}
 .side-connection-error,.side-connection-offline{color:rgb(155,84,40);font-weight:800}
@@ -1683,20 +1684,20 @@ function toggleFooterConnectionStatus(){
   const button=document.getElementById('side-connection-toggle');
   if(!panel||!button)return;
 
-  // 以按鈕 aria-expanded 作為唯一開關狀態，避免 Popover 狀態與按鈕狀態不同步。
-  const isOpen=button.getAttribute('aria-expanded')==='true';
+  const isOpen=panel.matches(':popover-open');
   if(isOpen){
-    if(typeof panel.hidePopover==='function' && panel.matches(':popover-open')){
+    if(typeof panel.hidePopover==='function'){
       panel.hidePopover();
     }else{
       panel.hidden=true;
       panel.style.removeProperty('display');
     }
     button.setAttribute('aria-expanded','false');
+    button.textContent='查看連線';
     return;
   }
 
-  // Popover 會進入瀏覽器 Top Layer；元素仍保留在原本 side-foot 裡。
+  // 保留面板在 side-foot 原始 DOM 位置，使用 Popover Top Layer 顯示。
   panel.hidden=false;
   panel.style.setProperty('position','fixed','important');
   panel.style.setProperty('inset','auto 12px 12px auto','important');
@@ -1710,15 +1711,17 @@ function toggleFooterConnectionStatus(){
   panel.style.setProperty('gap','8px','important');
 
   if(typeof panel.showPopover==='function'){
-    if(!panel.matches(':popover-open'))panel.showPopover();
+    panel.showPopover();
   }else{
-    // 舊瀏覽器備援：無 Popover API 時使用一般固定定位。
+    // 舊瀏覽器備援。
     panel.style.setProperty('right','12px','important');
     panel.style.setProperty('bottom','12px','important');
     panel.style.setProperty('left','auto','important');
     panel.style.setProperty('top','auto','important');
   }
+
   button.setAttribute('aria-expanded','true');
+  button.textContent='面板關閉';
 }
 
 function setMalingjiQzStatus(message, connected=false){
