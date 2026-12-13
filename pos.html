@@ -1689,9 +1689,9 @@ function toggleFooterConnectionStatus(){
     // .sidebar 原本有 overflow-y:auto，會裁切 fixed 子元素；展開期間暫時解除裁切。
     if(sidebar)sidebar.classList.add('connection-panel-open');
     panel.style.setProperty('position','fixed','important');
-    panel.style.setProperty('top','12px','important');
+    panel.style.setProperty('top','auto','important');
     panel.style.setProperty('right','12px','important');
-    panel.style.setProperty('bottom','auto','important');
+    panel.style.setProperty('bottom','12px','important');
     panel.style.setProperty('left','auto','important');
     panel.style.setProperty('z-index','2147483000','important');
     panel.style.setProperty('width','max-content','important');
@@ -2377,4 +2377,15 @@ window.addEventListener('load',()=>{
 .side-connection-panel .side-connection-row span{display:block!important;}
 .side-connection-panel .side-connection-retry{flex:0 0 auto!important;width:auto!important;align-self:center!important;margin:0 2px!important;padding:8px 10px!important;white-space:nowrap!important;}
 @media(max-width:950px){.side-connection-panel{top:8px!important;right:8px!important;max-width:calc(100vw - 16px)!important;gap:5px!important;padding:6px!important}.side-connection-panel .side-connection-row{min-width:0!important;padding:6px 7px!important;font-size:10px!important}.side-connection-panel .side-connection-retry{font-size:10px!important;padding:6px 7px!important}}
+</style>
+
+<style id="connection-panel-bottom-right-final">
+/* 連線狀態面板：固定在瀏覽器視窗右下角，並保持最高圖層。 */
+.sidebar.connection-panel-open{overflow:visible!important;overflow-y:visible!important;}
+.side-connection-panel{position:fixed!important;top:auto!important;right:12px!important;bottom:12px!important;left:auto!important;z-index:2147483647!important;display:flex!important;flex-direction:row!important;direction:rtl!important;align-items:center!important;gap:8px!important;width:max-content!important;max-width:calc(100vw - 24px)!important;max-height:calc(100vh - 24px)!important;box-sizing:border-box!important;overflow:visible!important;}
+.side-connection-panel[hidden]{display:none!important;}
+.side-connection-panel .side-connection-row{display:flex!important;flex-direction:column!important;direction:ltr!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:112px!important;padding:8px 10px!important;margin:0!important;border:1px solid #eee4d8!important;border-radius:9px!important;text-align:center!important;white-space:nowrap!important;}
+.side-connection-panel .side-connection-row span{display:block!important;}
+.side-connection-panel .side-connection-retry{flex:0 0 auto!important;width:auto!important;align-self:center!important;margin:0 2px!important;padding:8px 10px!important;white-space:nowrap!important;}
+@media(max-width:950px){.side-connection-panel{right:8px!important;bottom:8px!important;max-width:calc(100vw - 16px)!important;gap:5px!important;padding:6px!important}.side-connection-panel .side-connection-row{min-width:0!important;padding:6px 7px!important;font-size:10px!important}.side-connection-panel .side-connection-retry{font-size:10px!important;padding:6px 7px!important}}
 </style>
