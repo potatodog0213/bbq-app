@@ -1665,19 +1665,7 @@ function toggleFooterConnectionStatus(){
   const button=document.getElementById('side-connection-toggle');
   if(!panel||!button)return;
 
-  // 將面板從側欄移到 body，避免側欄/grid/overflow 等祖先樣式
-  // 限制 fixed 定位，確保它固定在整個視窗右下角。
-  if(panel.parentElement!==document.body){
-    document.body.appendChild(panel);
-  }
-  panel.style.setProperty('position','fixed','important');
-  panel.style.setProperty('right','12px','important');
-  panel.style.setProperty('bottom','12px','important');
-  panel.style.setProperty('left','auto','important');
-  panel.style.setProperty('top','auto','important');
-  panel.style.setProperty('z-index','2147483000','important');
-  panel.style.setProperty('width','min(380px, calc(100vw - 24px))','important');
-
+  // 面板保留在 #side-connection-footer 內，只切換顯示狀態，不搬動 DOM。
   const willOpen=panel.hidden;
   panel.hidden=!willOpen;
   button.setAttribute('aria-expanded',String(willOpen));
