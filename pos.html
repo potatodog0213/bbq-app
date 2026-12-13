@@ -1683,39 +1683,42 @@ function toggleFooterConnectionStatus(){
   const button=document.getElementById('side-connection-toggle');
   if(!panel||!button)return;
 
-  // 使用 Popover API 的瀏覽器 Top Layer：面板仍留在 side-foot，
-  // 但會脫離一般 stacking context / overflow 裁切，真正蓋在頁面所有元素上。
-  const isOpen=panel.matches(':popover-open');
-  if(!isOpen){
-    if(typeof panel.showPopover==='function'){
-      panel.showPopover();
-    }else{
-      // 舊瀏覽器相容備援
-      panel.hidden=false;
-      panel.style.setProperty('display','flex','important');
-    }
-    panel.style.setProperty('position','fixed','important');
-    panel.style.setProperty('right','12px','important');
-    panel.style.setProperty('bottom','12px','important');
-    panel.style.setProperty('left','auto','important');
-    panel.style.setProperty('top','auto','important');
-    panel.style.setProperty('z-index','2147483647','important');
-    panel.style.setProperty('width','max-content','important');
-    panel.style.setProperty('max-width','calc(100vw - 24px)','important');
-    panel.style.setProperty('display','flex','important');
-    panel.style.setProperty('flex-direction','row','important');
-    panel.style.setProperty('direction','rtl','important');
-    panel.style.setProperty('align-items','center','important');
-    panel.style.setProperty('gap','8px','important');
-  }else{
+  // 以按鈕 aria-expanded 作為唯一開關狀態，避免 Popover 狀態與按鈕狀態不同步。
+  const isOpen=button.getAttribute('aria-expanded')==='true';
+  if(isOpen){
     if(typeof panel.hidePopover==='function' && panel.matches(':popover-open')){
       panel.hidePopover();
     }else{
       panel.hidden=true;
       panel.style.removeProperty('display');
     }
+    button.setAttribute('aria-expanded','false');
+    return;
   }
-  button.setAttribute('aria-expanded',String(!isOpen));
+
+  // Popover 會進入瀏覽器 Top Layer；元素仍保留在原本 side-foot 裡。
+  panel.hidden=false;
+  panel.style.setProperty('position','fixed','important');
+  panel.style.setProperty('inset','auto 12px 12px auto','important');
+  panel.style.setProperty('z-index','2147483647','important');
+  panel.style.setProperty('width','max-content','important');
+  panel.style.setProperty('max-width','calc(100vw - 24px)','important');
+  panel.style.setProperty('display','flex','important');
+  panel.style.setProperty('flex-direction','row','important');
+  panel.style.setProperty('direction','rtl','important');
+  panel.style.setProperty('align-items','center','important');
+  panel.style.setProperty('gap','8px','important');
+
+  if(typeof panel.showPopover==='function'){
+    if(!panel.matches(':popover-open'))panel.showPopover();
+  }else{
+    // 舊瀏覽器備援：無 Popover API 時使用一般固定定位。
+    panel.style.setProperty('right','12px','important');
+    panel.style.setProperty('bottom','12px','important');
+    panel.style.setProperty('left','auto','important');
+    panel.style.setProperty('top','auto','important');
+  }
+  button.setAttribute('aria-expanded','true');
 }
 
 function setMalingjiQzStatus(message, connected=false){
