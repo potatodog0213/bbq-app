@@ -17,7 +17,7 @@
 .app{min-height:100vh;display:grid;grid-template-columns:218px 1fr}.sidebar{background:#fffaf2;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:10px}.brand{font-weight:950;font-size:20px;padding:8px 10px 22px}.nav{border:0;background:transparent;text-align:left;padding:15px 14px;border-radius:13px;font-size:15px;font-weight:850;color:#705b48;cursor:pointer}.nav.active{background:var(--cream);color:#4d3522}.nav small{display:block;font-size:11px;font-weight:600;opacity:.65;margin-top:4px}.side-foot{margin-top:auto;color:var(--muted);font-size:12px;padding:10px}
 .side-connection-toggle{display:block;width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 8px;color:#705b48;font:inherit;font-weight:900;cursor:pointer;text-align:center}
 .side-connection-toggle:hover{background:#f8eddb}
-.side-connection-panel{position:fixed;right:12px;bottom:12px;z-index:99999;width:min(380px,calc(100vw - 24px));box-sizing:border-box;margin:0;padding:12px;border:1px solid #d8c8b5;border-radius:10px;background:#fff;box-shadow:0 3px 14px #0002;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.side-connection-panel{position:fixed!important;right:12px!important;bottom:12px!important;left:auto!important;top:auto!important;z-index:2147483000!important;width:min(380px,calc(100vw - 24px));box-sizing:border-box;margin:0;padding:12px;border:1px solid #d8c8b5;border-radius:10px;background:#fff;box-shadow:0 3px 14px #0002;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .side-connection-panel[hidden]{display:none!important}
 .side-connection-row{display:flex;align-items:flex-start;justify-content:space-between;gap:5px;padding:5px 0;border-bottom:1px solid #eee4d8}
 .side-connection-row:last-child{border-bottom:0}
@@ -1665,8 +1665,19 @@ function toggleFooterConnectionStatus(){
   const button=document.getElementById('side-connection-toggle');
   if(!panel||!button)return;
 
-  // 面板保留在 #side-connection-footer 內，只切換顯示狀態，不搬動 DOM。
+  // 保留在 #side-connection-footer，不搬動 DOM；每次展開都強制鎖定瀏覽器視窗右下角。
   const willOpen=panel.hidden;
+  if(willOpen){
+    panel.style.setProperty('position','fixed','important');
+    panel.style.setProperty('right','12px','important');
+    panel.style.setProperty('bottom','12px','important');
+    panel.style.setProperty('left','auto','important');
+    panel.style.setProperty('top','auto','important');
+    panel.style.setProperty('z-index','2147483000','important');
+    panel.style.setProperty('width','min(380px, calc(100vw - 24px))','important');
+    panel.style.setProperty('max-height','calc(100vh - 24px)','important');
+    panel.style.setProperty('overflow-y','auto','important');
+  }
   panel.hidden=!willOpen;
   button.setAttribute('aria-expanded',String(willOpen));
 }
