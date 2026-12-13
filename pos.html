@@ -19,6 +19,7 @@
 .side-connection-toggle:hover{background:#f8eddb}
 .side-connection-panel{position:fixed!important;right:12px!important;bottom:12px!important;left:auto!important;top:auto!important;z-index:2147483000!important;width:min(380px,calc(100vw - 24px));box-sizing:border-box;margin:0;padding:12px;border:1px solid #d8c8b5;border-radius:10px;background:#fff;box-shadow:0 3px 14px #0002;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .side-connection-panel[hidden]{display:none!important}
+.side-connection-panel:not(:popover-open){display:none!important}
 .side-connection-panel:popover-open{display:flex!important;}
 .side-connection-row{display:flex;align-items:flex-start;justify-content:space-between;gap:5px;padding:5px 0;border-bottom:1px solid #eee4d8}
 .side-connection-row:last-child{border-bottom:0}
@@ -1686,25 +1687,24 @@ function toggleFooterConnectionStatus(){
 
   const isOpen=panel.matches(':popover-open');
   if(isOpen){
+    // 先移除會強制顯示的 inline display，否則 hidePopover 後會掉回文件底部繼續顯示。
+    panel.style.removeProperty('display');
     if(typeof panel.hidePopover==='function'){
       panel.hidePopover();
     }else{
       panel.hidden=true;
-      panel.style.removeProperty('display');
     }
     button.setAttribute('aria-expanded','false');
     button.textContent='查看連線';
     return;
   }
 
-  // 保留面板在 side-foot 原始 DOM 位置，使用 Popover Top Layer 顯示。
   panel.hidden=false;
   panel.style.setProperty('position','fixed','important');
   panel.style.setProperty('inset','auto 12px 12px auto','important');
   panel.style.setProperty('z-index','2147483647','important');
   panel.style.setProperty('width','max-content','important');
   panel.style.setProperty('max-width','calc(100vw - 24px)','important');
-  panel.style.setProperty('display','flex','important');
   panel.style.setProperty('flex-direction','row','important');
   panel.style.setProperty('direction','rtl','important');
   panel.style.setProperty('align-items','center','important');
@@ -1713,7 +1713,7 @@ function toggleFooterConnectionStatus(){
   if(typeof panel.showPopover==='function'){
     panel.showPopover();
   }else{
-    // 舊瀏覽器備援。
+    panel.style.setProperty('display','flex','important');
     panel.style.setProperty('right','12px','important');
     panel.style.setProperty('bottom','12px','important');
     panel.style.setProperty('left','auto','important');
