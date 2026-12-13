@@ -15,7 +15,7 @@
 :root{--cream:#f8eddb;--ink:#392d23;--muted:#897866;--line:#e8d8c4;--green:#09bf6a;--pink:#d60f63}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f6f3ee;color:var(--ink)}
 .app{min-height:100vh;display:grid;grid-template-columns:218px 1fr}.sidebar{background:#fffaf2;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:10px}.brand{font-weight:950;font-size:20px;padding:8px 10px 22px}.nav{border:0;background:transparent;text-align:left;padding:15px 14px;border-radius:13px;font-size:15px;font-weight:850;color:#705b48;cursor:pointer}.nav.active{background:var(--cream);color:#4d3522}.nav small{display:block;font-size:11px;font-weight:600;opacity:.65;margin-top:4px}.side-foot{margin-top:auto;color:var(--muted);font-size:12px;padding:10px}
-main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.top-left{display:flex;align-items:center;gap:14px;min-width:0}.top-right{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}.top h1{margin:0;font-size:25px}.pill{border-radius:999px;background:#fff;padding:8px 13px;font-size:12px;color:var(--muted);font-weight:800}
+main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.top-left{display:flex;align-items:center;gap:14px;min-width:0}.top-right{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}.top h1{margin:0;font-size:25px}#cart-channel{display:none!important}.pill{border-radius:999px;background:#fff;padding:8px 13px;font-size:12px;color:var(--muted);font-weight:800}
 .channels{display:flex;gap:8px;flex-wrap:nowrap;margin:0}.channel{white-space:nowrap;padding:11px 16px}.channel{border:1px solid var(--line);background:white;padding:11px 18px;border-radius:12px;font-weight:900;cursor:pointer}.channel.active[data-channel=onsite]{background:var(--cream);border-color:#d4b995}.channel.active[data-channel=ubereats]{background:var(--green);color:white;border-color:var(--green)}.channel.active[data-channel=foodpanda]{background:var(--pink);color:white;border-color:var(--pink)}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch;min-height:0}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 5px 18px #4c32100a}.quick-options{display:flex;align-items:stretch;gap:8px;margin-bottom:14px;width:100%}.quick-group{display:contents}.quick-group strong{display:none}.quick-buttons{display:contents}.quick-buttons button{flex:1 1 0;min-width:0;min-height:56px;border:1px solid var(--line);border-radius:9px;background:white;padding:8px 3px;font-size:clamp(13px,1.05vw,18px);font-weight:950;white-space:nowrap;cursor:pointer}.quick-buttons button.selected{background:#5c432e;color:white;border-color:#5c432e}.quick-buttons button.selected{background:#5c432e;color:white;border-color:#5c432e}.note,.login input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;background:#fffdf9}.product-panel{display:flex;flex-direction:column;min-height:calc(100vh - 150px);max-height:calc(100vh - 150px);overflow:hidden}.category{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(48px,auto));grid-auto-flow:row;gap:7px;overflow:visible;padding:0 0 12px;margin:0 0 10px;flex:0 0 auto;position:sticky;top:0;background:white;z-index:2}.category button{white-space:nowrap;min-height:48px;border:1px solid color-mix(in srgb,var(--category-item-bg,#fffaf4),#8b7158 22%);background:var(--category-item-bg,#fffaf4);border-radius:12px;padding:8px 10px;font-size:var(--malinji-category-font-size,16px);font-weight:850;color:var(--malinji-category-text,#594632);cursor:pointer}.category button.active{background:var(--malinji-category-active,#5c432e);color:var(--malinji-category-active-text,#fff);border-color:var(--malinji-category-active,#5c432e)}
 .products{
@@ -1629,9 +1629,6 @@ function buildAutoReceiptHtml(order, sourceLabel='訂單'){
     <div class="tail">謝謝光臨</div>
   </article>
 
-    <div class="backfill-ui-actions"><button type="button" class="primary" onclick="closeBackfillSuccessDialog()">完成</button></div>
-  </div>
-</div>
 </body></html>`;
 }
 // QZ Tray：直接指定 SPRT 感熱印表機，不再使用 Chrome 隱藏 iframe/window.print。
@@ -1706,13 +1703,13 @@ function buildPrintReceiptMarkup(order,paper='80'){
   const items=Array.isArray(order?.items)?order.items:[];
   const groups=new Map();
   items.forEach(item=>{const level=String(item.spice_level||'').trim()||'未標示辣度';if(!groups.has(level))groups.set(level,[]);groups.get(level).push(item)});
-  const renderItem=i=>{const qty=Math.max(0,Number(i.quantity)||0),unit=Number(i.unit_price)||0,sub=i.is_gift?0:(Number(i.subtotal)||unit*qty),opts=[i.sauce_level,i.pepper_level].filter(Boolean).join('／');return `<div class="receipt-line"><span class="receipt-item-name">${esc(i.name||i.product_name||'餐點')}${i.is_gift?'（贈）':''}</span><span class="receipt-unit-price">${money(unit)}</span><span class="receipt-qty">x${qty}</span><strong class="receipt-item-subtotal">${i.is_gift?'贈品':money(sub)}</strong>${opts?`<div class="receipt-item-options">${esc(opts)}</div>`:''}</div>`};
-  const sections=[...groups.entries()].map(([level,rows])=>`<section class="receipt-spice-group"><div class="receipt-spice-banner">辣度：${esc(level)}</div>${rows.map(renderItem).join('')}</section>`).join('');
+  const renderItem=i=>{const qty=Math.max(0,Number(i.quantity)||0),unit=Number(i.unit_price)||0,sub=i.is_gift?0:(Number(i.subtotal)||unit*qty),opts=[i.sauce_level,i.pepper_level].filter(Boolean).join('／');return `<div class="receipt-line"><span class="receipt-item-name">${esc(i.name||i.product_name||'餐點')}${i.is_gift?'（贈）':''}</span><span class="receipt-qty">x${qty}</span><strong class="receipt-item-subtotal">${i.is_gift?'贈品':money(sub)}</strong>${opts?`<div class="receipt-item-options">${esc(opts)}</div>`:''}</div>`};
+  const sections=[...groups.entries()].map(([level,rows])=>`<section class="receipt-spice-group"><div class="receipt-spice-label">辣度：${esc(level)}</div>${rows.map(renderItem).join('')}</section>`).join('');
   const note=String(order?.note||'').replace(/\[\[MALINJI_ORDER_META:[\s\S]*?\]\]/g,'').trim();
-  const channel=order?.channel||'onsite';const pickupLabel=channel==='ubereats'?`UberEats:${esc(getOrderDisplayNumber(order))}`:channel==='foodpanda'?`foodpanda:${esc(getOrderDisplayNumber(order))}`:`我的取單號：${esc(getOrderDisplayNumber(order))}`;
-  return `<article class="receipt-paper receipt-paper-${paper}"><div class="receipt-topline"><strong class="receipt-brand">馬鈴吉碳烤</strong><span class="receipt-pickup">${pickupLabel}</span></div><div class="receipt-datetime">${new Date(order.created_at).toLocaleString('zh-TW')}</div><div class="receipt-divider"></div>${sections||'<div>（沒有商品明細）</div>'}<div class="receipt-divider"></div><div class="receipt-total"><span>合計</span><strong>${money(order.total_amount)}</strong></div>${note?`<div class="receipt-note">備註：${esc(note)}</div>`:''}</article>`;
+  const channel=order?.channel||'onsite';
+  const pickupLabel=channel==='ubereats'?`UberEats:${esc(getOrderDisplayNumber(order))}`:channel==='foodpanda'?`foodpanda:${esc(getOrderDisplayNumber(order))}`:`取單號：${esc(getOrderDisplayNumber(order))}`;
+  return `<article class="receipt-paper receipt-paper-${paper}"><header class="receipt-heading"><strong class="receipt-brand">馬鈴吉碳烤</strong><span class="receipt-kind">外送簽單</span></header><div class="receipt-pickup">${pickupLabel}</div><div class="receipt-datetime">${new Date(order.created_at).toLocaleString('zh-TW')}</div><div class="receipt-divider"></div>${sections||'<div>（沒有商品明細）</div>'}<div class="receipt-divider"></div><div class="receipt-total"><span>總計應收：</span><strong>${money(order.total_amount)} 元</strong></div>${note?`<div class="receipt-note">備註：${esc(note)}</div>`:''}</article>`;
 }
-
 async function sendPosReceiptToThermalPrinter(order, sourceLabel='訂單', mode='full'){
   if(!order||!order.id)return false;
   try{
@@ -1722,27 +1719,34 @@ async function sendPosReceiptToThermalPrinter(order, sourceLabel='訂單', mode=
     const channel=order?.channel||'onsite';
     const pickupLabel=channel==='ubereats'?`UberEats:${esc(getOrderDisplayNumber(order))}`:channel==='foodpanda'?`foodpanda:${esc(getOrderDisplayNumber(order))}`:`我的取單號：${esc(getOrderDisplayNumber(order))}`;
     const receipt=mode==='pickup'
-      ? `<article class="receipt-paper receipt-paper-${paper} pickup-ticket-only"><div class="receipt-topline"><strong class="receipt-brand">馬鈴吉碳烤</strong><span class="receipt-pickup">${pickupLabel}</span></div></article>`
+      ? `<article class="receipt-paper receipt-paper-${paper} pickup-ticket-only"><header class="receipt-heading"><strong class="receipt-brand">馬鈴吉碳烤</strong><span class="receipt-kind">外送簽單</span></header><div class="receipt-pickup">${pickupLabel}</div></article>`
       : fullReceipt;
     // 與畫面預覽共用同一份 HTML；放大字體但不改動商品資料與計算。
     const html=`<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Type" content="text/html;charset=utf-8"><style>
-      *{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;color:#111;font-family:Arial,'Microsoft JhengHei',sans-serif}
-      .receipt-paper{width:300px;padding:0 15px 18px;background:#fff;color:#111;font-family:Arial,'Microsoft JhengHei',sans-serif;font-size:13px}
-      .receipt-paper-58{width:220px}.receipt-topline{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center}
-      .receipt-brand{display:block;width:100%;font-size:23px;font-weight:1000;letter-spacing:.04em;text-align:center}.receipt-pickup{font-size:15px;font-weight:950;text-align:center;white-space:normal}
-      .receipt-datetime{margin-top:7px;text-align:center;font-size:13px;font-weight:750}.receipt-spice-banner{margin:9px 0 10px;padding:8px 5px;border:1px solid #000;background:#000;color:#fff;text-align:center;font-size:15px;font-weight:950;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-      .receipt-spice-group{break-inside:avoid;page-break-inside:avoid}.receipt-divider{border-top:1px dashed #555;margin:12px 0}
-      .receipt-line{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;justify-items:center;text-align:center;column-gap:2px;padding:6px 0;border-bottom:1px dotted #bbb}
-      .receipt-item-name{display:block;width:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:950;line-height:1.55;text-align:center!important;justify-self:center!important}
-      .receipt-unit-price,.receipt-qty,.receipt-item-subtotal{display:block;width:100%;white-space:nowrap;font-size:13px;font-weight:800;text-align:center!important;justify-self:center!important}.receipt-item-options{grid-column:1/-1;margin-top:3px;color:#333;font-size:12px;font-weight:700}
-      .receipt-total{display:flex;justify-content:space-between;align-items:center;font-weight:1000;font-size:21px}.receipt-note{margin-top:10px;line-height:1.55;font-size:12px;font-weight:650}
-      .pickup-ticket-only .receipt-brand{font-size:25px;font-weight:1000}.pickup-ticket-only .receipt-pickup{font-size:19px;font-weight:1000}
-      @page{size:80mm auto;margin:0}html,body{width:80mm;height:auto;min-height:0;margin:0!important;padding:0!important}body{display:block!important;overflow:visible}.receipt-paper{width:72mm;max-width:72mm;margin:0!important;padding:0 2mm 0!important;box-shadow:none;text-align:center}.receipt-topline{margin:0!important;padding:0!important;line-height:1;gap:0;align-items:center;justify-content:center}.receipt-brand{margin:0!important;padding:0!important;line-height:1;display:block;text-align:center!important}.receipt-topline,.receipt-datetime,.receipt-spice-banner,.receipt-item-name,.receipt-item-options,.receipt-note{text-align:center!important}.receipt-line{justify-items:center;text-align:center}.receipt-line>span,.receipt-line>strong{justify-self:center;text-align:center!important}.receipt-item-options{width:100%;text-align:center!important}.receipt-total{justify-content:center;gap:12px;text-align:center}
+      *{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;color:#000;font-family:Arial,'Microsoft JhengHei',sans-serif;-webkit-font-smoothing:none;text-rendering:geometricPrecision}
+      @page{size:80mm auto;margin:0}
+      html,body{width:80mm;height:auto;min-height:0;margin:0!important;padding:0!important}
+      body{display:block!important;overflow:visible}
+      .receipt-paper{width:72mm;max-width:72mm;margin:0!important;padding:0 2mm 1mm!important;background:#fff;color:#000;box-shadow:none;font-size:17px;font-weight:800}
+      .receipt-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:4px;margin:0 0 2px;padding:0;line-height:1.15}
+      .receipt-brand{font-size:23px;font-weight:1000;letter-spacing:.01em;white-space:nowrap}
+      .receipt-kind{font-size:19px;font-weight:900;white-space:nowrap}
+      .receipt-pickup{display:block;width:100%;margin:2px 0 4px;padding:4px 3px;background:#000!important;color:#fff!important;text-align:left;font-size:24px;line-height:1.2;font-weight:1000;letter-spacing:.02em;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+      .receipt-datetime{margin:2px 0 5px;text-align:left;font-size:16px;line-height:1.3;font-weight:900}
+      .receipt-divider{border-top:1px dashed #000;margin:5px 0}
+      .receipt-spice-group{break-inside:avoid;page-break-inside:avoid;margin:0 0 3px}
+      .receipt-spice-label{padding:2px 0 1px;font-size:15px;font-weight:950;text-align:left}
+      .receipt-line{display:grid;grid-template-columns:minmax(0,1fr) 42px 76px;align-items:center;column-gap:5px;padding:3px 0;border-bottom:1px dotted #777;text-align:left}
+      .receipt-item-name{min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:18px;line-height:1.25;font-weight:950;text-align:left}
+      .receipt-qty{font-size:18px;font-weight:950;text-align:center;white-space:nowrap}
+      .receipt-item-subtotal{font-size:19px;font-weight:1000;text-align:right;white-space:nowrap}
+      .receipt-item-options{grid-column:1/-1;margin:1px 0 0 2px;color:#000;font-size:14px;font-weight:850;text-align:left}
+      .receipt-total{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;font-size:21px;font-weight:1000;text-align:left}
+      .receipt-total strong{font-size:25px;font-weight:1000;white-space:nowrap}
+      .receipt-note{margin-top:5px;line-height:1.35;font-size:15px;font-weight:850}
+      .pickup-ticket-only .receipt-brand{font-size:25px}.pickup-ticket-only .receipt-pickup{font-size:24px}
     </style></head><body>${receipt}
 
-    <div class="backfill-ui-actions"><button type="button" class="primary" onclick="closeBackfillSuccessDialog()">完成</button></div>
-  </div>
-</div>
 </body></html>`;
     const config=qz.configs.create(printer,{copies:1,margins:0});
     // HTML/Pixels 列印交由印表機驅動執行既有自動切紙設定；不再額外送第二道切紙指令。
