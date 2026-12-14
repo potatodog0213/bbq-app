@@ -856,7 +856,15 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 #backfill-finish-overlay .backfill-finish-options button{flex:1;min-width:0;min-height:44px;padding:8px 10px;border:0;border-radius:10px;font-weight:900;white-space:nowrap;cursor:pointer}
 #backfill-finish-overlay .backfill-finish-options .save{background:#5c432e;color:#fff}
 #backfill-finish-overlay .backfill-finish-options .discard,#backfill-finish-overlay .backfill-finish-options .return{background:#eee2d2;color:#5c432e}
-</style></head><body>
+</style>
+<style id="backfill-finish-large-buttons">
+#backfill-finish-overlay .backfill-finish-card{width:min(1100px,calc(100vw - 48px))!important;max-width:1100px!important;padding:38px!important;border-radius:28px!important}
+#backfill-finish-overlay .backfill-finish-options{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:22px!important;width:100%!important}
+#backfill-finish-overlay .backfill-finish-options button{flex:1 1 0!important;min-width:0!important;min-height:132px!important;padding:24px 18px!important;border-radius:20px!important;font-size:30px!important;font-weight:950!important;letter-spacing:1px!important;white-space:nowrap!important;box-shadow:0 7px 18px #49372720!important}
+#backfill-finish-overlay .backfill-finish-options button:hover{transform:translateY(-3px)!important;filter:brightness(.97)!important}
+@media(max-width:700px){#backfill-finish-overlay .backfill-finish-card{width:calc(100vw - 24px)!important;padding:18px!important;border-radius:20px!important}#backfill-finish-overlay .backfill-finish-options{gap:8px!important}#backfill-finish-overlay .backfill-finish-options button{min-height:90px!important;padding:14px 5px!important;font-size:clamp(15px,3.8vw,22px)!important;letter-spacing:0!important;border-radius:13px!important}}
+</style>
+</head><body>
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
 <div id="app" class="app" style="display:none">
 <aside class="sidebar"><div class="brand"><span>馬鈴吉碳烤</span><button type="button" class="pos-fs-btn" id="pos-fs-btn" onclick="togglePosFullscreen()" title="進入全螢幕" aria-label="進入全螢幕">⛶</button></div><button class="nav active" data-icon="🧾" onclick="showView('cashier',this)">收銀台</button><button class="nav nav-inline" data-icon="📋" onclick="showView('orders',this)">現場訂單</button><button class="nav nav-inline" data-icon="🌐" onclick="showView('customer-online',this)">客人線上</button><button class="nav nav-inline" data-icon="🟢" onclick="showView('ubereats-orders',this)">UberEats 訂單</button><button class="nav nav-inline" data-icon="🐼" onclick="showView('foodpanda-orders',this)">foodpanda 訂單</button><button class="nav" data-icon="🖨️" onclick="showView('print-details',this)">列印明細</button><button class="nav" data-icon="🧾" onclick="showView('invoices',this)">開立發票</button><button class="nav" data-icon="⚙️" onclick="showView('interface-settings',this)">介面設定</button><div class="side-foot" id="side-connection-footer">
@@ -1663,7 +1671,15 @@ function buildAutoReceiptHtml(order, sourceLabel='訂單'){
 .side-connection-panel .side-connection-row span{display:block!important;}
 .side-connection-panel .side-connection-retry{flex:0 0 auto!important;width:auto!important;align-self:center!important;margin:0 2px!important;padding:8px 10px!important;white-space:nowrap!important;}
 @media(max-width:950px){.side-connection-panel{top:8px!important;right:8px!important;max-width:calc(100vw - 16px)!important;gap:5px!important;padding:6px!important}.side-connection-panel .side-connection-row{min-width:0!important;padding:6px 7px!important;font-size:10px!important}.side-connection-panel .side-connection-retry{font-size:10px!important;padding:6px 7px!important}}
-</style></head><body><article class="receipt">
+</style>
+<style id="backfill-finish-large-buttons">
+#backfill-finish-overlay .backfill-finish-card{width:min(1100px,calc(100vw - 48px))!important;max-width:1100px!important;padding:38px!important;border-radius:28px!important}
+#backfill-finish-overlay .backfill-finish-options{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:22px!important;width:100%!important}
+#backfill-finish-overlay .backfill-finish-options button{flex:1 1 0!important;min-width:0!important;min-height:132px!important;padding:24px 18px!important;border-radius:20px!important;font-size:30px!important;font-weight:950!important;letter-spacing:1px!important;white-space:nowrap!important;box-shadow:0 7px 18px #49372720!important}
+#backfill-finish-overlay .backfill-finish-options button:hover{transform:translateY(-3px)!important;filter:brightness(.97)!important}
+@media(max-width:700px){#backfill-finish-overlay .backfill-finish-card{width:calc(100vw - 24px)!important;padding:18px!important;border-radius:20px!important}#backfill-finish-overlay .backfill-finish-options{gap:8px!important}#backfill-finish-overlay .backfill-finish-options button{min-height:90px!important;padding:14px 5px!important;font-size:clamp(15px,3.8vw,22px)!important;letter-spacing:0!important;border-radius:13px!important}}
+</style>
+</head><body><article class="receipt">
     <header class="head"><div class="brand">馬鈴吉碳烤</div><div class="sub">${esc(channelLabel)}｜${esc(sourceLabel)}</div></header>
     <div class="order-no">取單號：${esc(String(displayNo))}</div>
     <div class="meta">時間：${esc(dateText)}</div>
@@ -1838,7 +1854,15 @@ async function sendPosReceiptToThermalPrinter(order, sourceLabel='訂單', mode=
 .side-connection-panel .side-connection-row span{display:block!important;}
 .side-connection-panel .side-connection-retry{flex:0 0 auto!important;width:auto!important;align-self:center!important;margin:0 2px!important;padding:8px 10px!important;white-space:nowrap!important;}
 @media(max-width:950px){.side-connection-panel{top:8px!important;right:8px!important;max-width:calc(100vw - 16px)!important;gap:5px!important;padding:6px!important}.side-connection-panel .side-connection-row{min-width:0!important;padding:6px 7px!important;font-size:10px!important}.side-connection-panel .side-connection-retry{font-size:10px!important;padding:6px 7px!important}}
-</style></head><body>${receipt}
+</style>
+<style id="backfill-finish-large-buttons">
+#backfill-finish-overlay .backfill-finish-card{width:min(1100px,calc(100vw - 48px))!important;max-width:1100px!important;padding:38px!important;border-radius:28px!important}
+#backfill-finish-overlay .backfill-finish-options{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:22px!important;width:100%!important}
+#backfill-finish-overlay .backfill-finish-options button{flex:1 1 0!important;min-width:0!important;min-height:132px!important;padding:24px 18px!important;border-radius:20px!important;font-size:30px!important;font-weight:950!important;letter-spacing:1px!important;white-space:nowrap!important;box-shadow:0 7px 18px #49372720!important}
+#backfill-finish-overlay .backfill-finish-options button:hover{transform:translateY(-3px)!important;filter:brightness(.97)!important}
+@media(max-width:700px){#backfill-finish-overlay .backfill-finish-card{width:calc(100vw - 24px)!important;padding:18px!important;border-radius:20px!important}#backfill-finish-overlay .backfill-finish-options{gap:8px!important}#backfill-finish-overlay .backfill-finish-options button{min-height:90px!important;padding:14px 5px!important;font-size:clamp(15px,3.8vw,22px)!important;letter-spacing:0!important;border-radius:13px!important}}
+</style>
+</head><body>${receipt}
 
 </body></html>`;
     const config=qz.configs.create(printer,{copies:1,margins:0});
