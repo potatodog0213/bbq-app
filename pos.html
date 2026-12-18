@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="馬鈴吉POS">
 <meta name="theme-color" content="#f6f3ee">
 <title>馬鈴吉碳烤｜POS 收銀台</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://gyonwgjafukzlmnosykt.supabase.co" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 </script>
 <style>
@@ -818,13 +820,17 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 .local-order-head{padding:14px 18px;border-radius:14px;margin-bottom:14px;background:linear-gradient(135deg,#70533a,#4f3928);color:#fff}.local-order-head h2{color:#fff}.local-order-head .delivery-connection{background:#fff;color:#493727}.delivery-dot.online{background:#20b56b;box-shadow:0 0 0 3px #20b56b25}
 /* ===== 感熱紙列印介面 ===== */
 .print-details-view{display:none;max-width:1000px;padding:4px 0 30px}.print-page-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px;padding:20px 22px;border-radius:18px;background:linear-gradient(135deg,#fff7ec,#f0e2cf);border:1px solid #e8d6bf}.print-page-head h2{margin:0 0 5px;color:#493727;font-size:23px}.print-page-head p{margin:0;color:#806b56;font-size:13px}.printer-model-tag{padding:8px 11px;border-radius:999px;background:#fff;color:#6b5038;font-size:11px;font-weight:950;white-space:nowrap}.print-card{padding:20px;border:1px solid #eadfce;border-radius:17px;background:#fff;box-shadow:0 5px 18px #4c32100a}.print-field{display:block;min-width:0}.print-date-field{position:relative;min-width:220px;margin-bottom:14px}.print-field-label{display:block;margin-bottom:7px;color:#72563f;font-size:12px;font-weight:950}.print-date-field .date-trigger{width:100%;min-width:220px}.print-date-field .date-picker{left:0;top:calc(100% + 8px)}.print-field>span{display:block;margin-bottom:7px;color:#72563f;font-size:12px;font-weight:950}.print-field select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #e4d2bd;border-radius:10px;background:#fffdf9;color:#392d23;font:inherit}.print-query-btn{background:#6b5038;color:#fff;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;flex:0 0 auto;min-width:max-content}.print-date-controls{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}.print-date-controls .date-trigger{flex:1 1 auto;width:auto;min-width:0}.print-platform-field{margin:0 0 14px;max-width:320px}.print-channel-query{display:none;position:fixed;inset:0;z-index:100500;background:#0008;align-items:center;justify-content:center;padding:18px}.print-channel-query.show{display:flex}.print-channel-query-card{width:min(420px,100%);padding:22px;border-radius:16px;background:#fff;box-shadow:0 12px 40px #0003}.print-channel-query-card h3{margin:0 0 16px;color:#493727}.print-channel-query-options{display:grid;grid-template-columns:1fr;gap:10px}.print-channel-query-options button{min-height:48px;border:0;border-radius:10px;background:#5c432e;color:#fff;font-weight:950;font-size:16px;cursor:pointer}.print-channel-query-options button:nth-child(2){background:#09a95f}.print-channel-query-options button:nth-child(3){background:#d60f63}.print-channel-query-cancel{margin-top:12px;width:100%;min-height:42px;border:1px solid #ddd;border-radius:10px;background:#fff;color:#5c432e;font-weight:850;cursor:pointer}
-.print-actions{display:flex;align-items:end;gap:10px;margin-top:14px;flex-wrap:wrap}.print-actions button{min-height:44px;padding:10px 16px;border:0;border-radius:10px;font-weight:950;cursor:pointer}.print-refresh-btn{background:#f1e4d2;color:#5c432e}.print-main-btn{background:#5c432e;color:#fff}.print-ticket-btn{background:#8b6848;color:#fff}.print-hint{display:flex;flex-direction:column;gap:4px;margin-top:16px;padding:12px 14px;border-radius:11px;background:#f8f3eb;color:#806b56;font-size:12px;line-height:1.65}.print-hint strong{color:#5c432e}.receipt-paper{width:300px;margin:0 auto;padding:0 15px 18px;background:#fff;color:#111;font-family:Arial,'Microsoft JhengHei',sans-serif;font-size:12px;box-shadow:0 5px 20px #0001}.receipt-paper-58{width:220px}.receipt-center{text-align:center;line-height:1.65}.receipt-topline{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}.receipt-brand{display:block;width:100%;font-size:23px;font-weight:1000;letter-spacing:.04em;text-align:center}.receipt-pickup{font-size:15px;font-weight:950;text-align:center;white-space:normal}.receipt-datetime{margin-top:7px;text-align:center;font-size:13px;font-weight:750}.receipt-spice-banner{margin:9px 0 10px;padding:8px 5px;border:1px solid #000;background:#000;color:#fff;text-align:center;font-size:15px;font-weight:950;print-color-adjust:exact;-webkit-print-color-adjust:exact}.receipt-spice-group{break-inside:avoid;page-break-inside:avoid}.receipt-divider{border-top:1px dashed #555;margin:12px 0}.receipt-line{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;justify-items:center;text-align:center;column-gap:2px;padding:7px 0;border-bottom:1px dotted #bbb}.receipt-item-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:950;text-align:center!important;justify-self:center}.receipt-unit-price,.receipt-qty,.receipt-item-subtotal{display:block;width:100%;white-space:nowrap;font-size:13px;font-weight:800;text-align:center!important;justify-self:center!important}.receipt-item-options{grid-column:1/-1}.receipt-item-name{font-weight:900;line-height:1.55}.receipt-item-meta{display:flex;justify-content:space-between;gap:8px;margin-top:3px}.receipt-item-options{margin-top:3px;color:#333;font-size:12px;font-weight:700}.receipt-total{display:flex;justify-content:center;gap:12px;align-items:center;text-align:center;font-weight:1000;font-size:21px}.receipt-footer{display:none!important}.receipt-note{margin-top:10px;line-height:1.55;font-size:12px;font-weight:650}
-/* 收據預覽：外層為 80mm 紙卷，內層 72mm 有效列印寬度，與 QZ 實際輸出一致 */
+ .print-actions{display:grid;grid-template-columns:1.35fr 1fr;align-items:stretch;gap:10px;margin-top:16px;padding-top:15px;border-top:1px solid #eee3d5}
+.print-actions button{min-height:54px;padding:12px 16px;border:1px solid transparent;border-radius:12px;font-weight:950;font-size:15px;letter-spacing:.02em;cursor:pointer;transition:transform .15s ease,filter .15s ease,box-shadow .15s ease}
+.print-actions button:hover{transform:translateY(-1px);filter:brightness(.98)}
+.print-main-btn{background:linear-gradient(135deg,#654a32,#493321);color:#fff;box-shadow:0 4px 10px #49332124}
+.print-ticket-btn{background:linear-gradient(135deg,#fff8ed,#efe0cb);color:#5c432e;border-color:#ddc7aa!important;box-shadow:0 3px 8px #49332110}
+@media(max-width:520px){.print-actions{grid-template-columns:1fr}.print-actions button{min-height:50px}}.print-hint{display:flex;flex-direction:column;gap:4px;margin-top:16px;padding:12px 14px;border-radius:11px;background:#f8f3eb;color:#806b56;font-size:12px;line-height:1.65}.print-hint strong{color:#5c432e}.receipt-paper{width:300px;margin:0 auto;padding:0 15px 18px;background:#fff;color:#111;font-family:Arial,'Microsoft JhengHei',sans-serif;font-size:12px;box-shadow:0 5px 20px #0001}.receipt-paper-58{width:220px}.receipt-center{text-align:center;line-height:1.65}.receipt-topline{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}.receipt-brand{display:block;width:100%;font-size:23px;font-weight:1000;letter-spacing:.04em;text-align:center}.receipt-pickup{font-size:15px;font-weight:950;text-align:center;white-space:normal}.receipt-datetime{margin-top:7px;text-align:center;font-size:13px;font-weight:750}.receipt-spice-banner{margin:9px 0 10px;padding:8px 5px;border:1px solid #000;background:#000;color:#fff;text-align:center;font-size:15px;font-weight:950;print-color-adjust:exact;-webkit-print-color-adjust:exact}.receipt-spice-group{break-inside:avoid;page-break-inside:avoid}.receipt-divider{border-top:1px dashed #555;margin:12px 0}.receipt-line{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;justify-items:center;text-align:center;column-gap:2px;padding:7px 0;border-bottom:1px dotted #bbb}.receipt-item-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:950;text-align:center!important;justify-self:center}.receipt-unit-price,.receipt-qty,.receipt-item-subtotal{display:block;width:100%;white-space:nowrap;font-size:13px;font-weight:800;text-align:center!important;justify-self:center!important}.receipt-item-options{grid-column:1/-1}.receipt-item-name{font-weight:900;line-height:1.55}.receipt-item-meta{display:flex;justify-content:space-between;gap:8px;margin-top:3px}.receipt-item-options{margin-top:3px;color:#333;font-size:12px;font-weight:700}.receipt-total{display:flex;justify-content:center;gap:12px;align-items:center;text-align:center;font-weight:1000;font-size:21px}.receipt-footer{display:none!important}.receipt-note{margin-top:10px;line-height:1.55;font-size:12px;font-weight:650}
+/* 明細預覽：外層紙卷與 QZ 80mm 熱感紙比例一致 */
 .print-preview-card{margin-top:16px;padding:18px;border:1px solid #e7ddcf;border-radius:16px;background:#fff;box-shadow:0 5px 18px #4c32100a;min-width:0}
 .print-preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .print-preview-head>div{display:flex;flex-direction:column;gap:4px;min-width:0}
 .print-preview-head strong{color:#493727;font-size:16px;font-weight:950}
-.print-preview-head>div span,.print-preview-footnote{color:#8a7968;font-size:11px;line-height:1.55}
 .print-preview-live{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:6px 9px;border:1px solid #dcecdf;border-radius:999px;background:#f3faf4;color:#477653;font-size:10px;font-weight:850}
 .print-preview-live i{width:6px;height:6px;border-radius:50%;background:#43a663}
 .receipt-preview-stage{display:flex;justify-content:center;align-items:flex-start;min-width:0;overflow:hidden;padding:22px 12px 26px;border:1px solid #e8e3dc;border-radius:12px;background:repeating-linear-gradient(135deg,#f5f3ef 0,#f5f3ef 8px,#f0eee9 8px,#f0eee9 16px)}
@@ -848,7 +854,6 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 .receipt-preview-content .receipt-total{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:6px 0;font-size:15px;font-weight:1000;text-align:left}
 .receipt-preview-content .receipt-total strong{font-size:18px;font-weight:1000;white-space:nowrap}
 .receipt-preview-content .receipt-note{margin-top:6px;font-size:12px;line-height:1.45;font-weight:850;overflow-wrap:anywhere}
-.print-preview-footnote{margin:10px 2px 0}
 .print-preview-content .print-empty{display:flex;flex-direction:column;align-items:center;gap:7px;padding:55px 16px;text-align:center;color:#8b7a69}
 .print-preview-content .print-empty span{font-size:30px;opacity:.55}.print-preview-content .print-empty strong{font-size:14px;color:#66513d}.print-preview-content .print-empty small{font-size:11px;line-height:1.6}
 
@@ -987,10 +992,9 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
   <div class="print-page-head"><div><h2>列印明細</h2></div><span class="printer-model-tag">SPRT SP-POS8811AUEd</span></div>
   <div class="print-card"><div class="print-date-field"><span class="print-field-label">查詢日期</span><div class="print-date-controls"><button type="button" class="date-trigger" id="print-date-trigger" onclick="togglePrintDatePicker(event)" aria-haspopup="dialog" aria-expanded="false"><span class="date-icon">▦</span><span class="date-text" id="print-date-trigger-text">選擇日期</span></button><button type="button" class="query-btn print-query-btn" onclick="refreshPrintOrders()">查詢訂單</button></div><div class="date-picker" id="print-date-picker" role="dialog" aria-label="選擇列印明細日期" onclick="event.stopPropagation()"><div class="dp-header"><button type="button" class="dp-nav" onclick="changePrintPickerMonth(-1)" aria-label="上個月">‹</button><div class="dp-title" id="print-dp-title"></div><button type="button" class="dp-nav" onclick="changePrintPickerMonth(1)" aria-label="下個月">›</button></div><div class="dp-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="dp-days" id="print-dp-days"></div><div class="dp-footer"><button type="button" class="dp-today-btn" onclick="pickPrintToday()">今天</button><button type="button" class="dp-confirm-btn" onclick="confirmPrintPickerDate()">確認查詢</button></div></div></div><label class="print-field print-platform-field"><span>選擇平台</span><select id="print-channel-select" onchange="selectPrintPlatform(this.value)"><option value="onsite">現場</option><option value="ubereats">UberEats</option><option value="foodpanda">foodpanda</option></select></label><label class="print-field"><span>選擇訂單</span><select id="print-order-select" onchange="renderPrintReceipt()"><option value="">請選擇訂單</option></select></label><div class="print-actions"><button type="button" class="print-main-btn" onclick="printSelectedOrder()">列印明細</button><button type="button" class="print-ticket-btn" onclick="printSelectedPickupNumber()">只列印取單號</button></div>
   </div>
-  <section class="print-preview-card" aria-label="收據列印預覽">
-    <div class="print-preview-head"><div><strong>收據預覽</strong><span>依照 80mm 感熱紙比例呈現</span></div><span class="print-preview-live"><i></i> 即時預覽</span></div>
+  <section class="print-preview-card" aria-label="明細預覽">
+    <div class="print-preview-head"><div><strong>明細預覽</strong></div><span class="print-preview-live"><i></i> 即時預覽</span></div>
     <div class="receipt-preview-stage"><div class="receipt-preview-roll"><div id="print-receipt-preview" class="receipt-preview-content"><div class="print-empty"><span>▤</span><strong>尚未選擇訂單</strong><small>選擇日期、平台與訂單後，這裡會顯示實際列印版面。</small></div></div></div></div>
-    <p class="print-preview-footnote">預覽會依訂單內容自動調整高度；商品名稱過長時會換行，不會擠壓數量與金額。</p>
   </section>
 </section>
 <section id="invoices" class="invoice-view">
@@ -1071,7 +1075,27 @@ function syncPosFullscreenButton(){const btn=document.getElementById('pos-fs-btn
 async function togglePosFullscreen(){try{if(document.fullscreenElement||document.webkitFullscreenElement){if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen()}else{const root=document.documentElement;if(root.requestFullscreen)await root.requestFullscreen();else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();else{alert('此瀏覽器不支援全螢幕功能');return}}}catch(error){alert('無法切換全螢幕：'+(error?.message||error))}syncPosFullscreenButton()}
 document.addEventListener('fullscreenchange',syncPosFullscreenButton);document.addEventListener('webkitfullscreenchange',syncPosFullscreenButton);syncPosFullscreenButton();
 
-async function boot(){const {data:{session}}=await sb.auth.getSession();if(!session){showLogin();return}const {data:{user}}=await sb.auth.getUser();if(user?.app_metadata?.role!=='store_owner'){await sb.auth.signOut();showLogin('此帳號未授權為店家管理帳號');return}document.getElementById('login').style.display='none';document.getElementById('app').style.display='grid';const todayLabel=document.getElementById('today-label');if(todayLabel)todayLabel.textContent=localDate(new Date());await Promise.all([loadMenu(),loadOrders()]);updateDateTriggerText();subscribe();showView('cashier',document.querySelector('.nav'))}
+async function boot(){
+  const startedAt=performance.now();
+  const {data:{session},error:sessionError}=await sb.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session){showLogin();return}
+  // getSession 已含 session.user 與簽章 JWT 的 app_metadata；避免再額外等待一次 getUser 網路請求。
+  const user=session.user;
+  if(user?.app_metadata?.role!=='store_owner'){await sb.auth.signOut();showLogin('此帳號未授權為店家管理帳號');return}
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='grid';
+  const todayLabel=document.getElementById('today-label');
+  if(todayLabel)todayLabel.textContent=localDate(new Date());
+  updateDateTriggerText();
+  // 先顯示 POS 外框，再平行載入菜單與訂單，避免所有資料完成前整頁空白。
+  const results=await Promise.allSettled([loadMenu(),loadOrders()]);
+  const failed=results.find(r=>r.status==='rejected');
+  if(failed)throw failed.reason;
+  subscribe();
+  showView('cashier',document.querySelector('.nav'));
+  console.info('[POS載入] 登入與首屏資料完成：',Math.round(performance.now()-startedAt),'ms');
+}
 function showLogin(msg=''){document.getElementById('login').style.display='flex';document.getElementById('login-error').textContent=msg}
 async function signIn(){const {data,error}=await sb.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});if(error){showLogin('登入失敗：'+error.message);return}await boot()}
 async function loadMenu(){const [p,m,s]=await Promise.all([sb.from('products').select('*').order('id',{ascending:true}),sb.from('menu_generator_settings').select('settings_json').eq('id','default').maybeSingle(),sb.from('settings').select('settings_json').eq('month',localDate(new Date()).slice(0,7)).maybeSingle()]);if(p.error||m.error||s.error)throw new Error((p.error||m.error||s.error).message);products=p.data||[];const cfg=m.data?.settings_json||{};images=cfg.customerOrderProductImages||{};menuSettings=cfg.menuItemSettings||{};const drinkProducts=products.filter(p=>productCategory(p)==='飲品類');const allDrinkIds=drinkProducts.map(p=>String(p.id));giftDrinkIds=Array.isArray(cfg.customerOrderGiftDrinkProductIds)?cfg.customerOrderGiftDrinkProductIds.map(String).filter(id=>allDrinkIds.includes(id)):[];soldOutDrinkIds=cfg.customerOrderSoldOutDate===localDate(new Date())?new Set((cfg.customerOrderSoldOutProductIds||[]).map(String)):new Set();rates={...rates,...(s.data?.settings_json||{})};renderCategories();renderQuickOptions();renderProducts()}
@@ -1870,33 +1894,40 @@ async function sendPosReceiptToThermalPrinter(order, sourceLabel='訂單', mode=
     const paper='80';
     const fullReceipt=buildPrintReceiptMarkup(order,'80');
     const channel=order?.channel||'onsite';
-    const pickupLabel=channel==='ubereats'?`UberEats:${esc(getOrderDisplayNumber(order))}`:channel==='foodpanda'?`foodpanda:${esc(getOrderDisplayNumber(order))}`:`我的取單號：${esc(getOrderDisplayNumber(order))}`;
+    const orderNumber=esc(getOrderDisplayNumber(order));
+    const pickupLabel=channel==='ubereats'?`UberEats 訂單　${orderNumber}`:channel==='foodpanda'?`foodpanda 訂單　${orderNumber}`:`取單號　${orderNumber}`;
     const receipt=mode==='pickup'
-      ? `<article class="receipt-paper receipt-paper-${paper} pickup-ticket-only"><header class="receipt-heading"><strong class="receipt-brand">馬鈴吉碳烤</strong></header><div class="receipt-pickup">${pickupLabel}</div></article>`
+      ? `<article class="receipt-paper receipt-paper-${paper} pickup-ticket-only"><div class="ticket-kicker">ORDER TICKET</div><header class="receipt-heading"><strong class="receipt-brand">馬鈴吉碳烤</strong></header><div class="ticket-caption">${channel==='ubereats'?'UberEats 訂單':channel==='foodpanda'?'foodpanda 訂單':'取單號'}</div><div class="ticket-number">${orderNumber}</div><div class="ticket-date">${new Date(order.created_at).toLocaleString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})}</div><div class="ticket-bottom-line">請憑此號碼取餐</div></article>`
       : fullReceipt;
-    // 與畫面預覽共用同一份 HTML；放大字體但不改動商品資料與計算。
+    // 明細與取單號使用獨立的熱感紙版型；不改動訂單資料、金額或商品計算。
     const html=`<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Type" content="text/html;charset=utf-8"><style>
       *{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;color:#000;font-family:Arial,'Microsoft JhengHei',sans-serif;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;-webkit-text-stroke:.25px currentColor}
       @page{size:80mm auto;margin:0}
       html,body{width:80mm;height:auto;min-height:0;margin:0!important;padding:0!important}
       body{display:block!important;overflow:visible}
-      .receipt-paper{width:72mm;max-width:72mm;margin:0!important;padding:0 2mm 1mm!important;background:#fff;color:#000;box-shadow:none;font-size:17px;font-weight:900}
-      .receipt-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:4px;margin:0 0 2px;padding:0;line-height:1.15}
-      .receipt-brand{font-size:23px;font-weight:1000;letter-spacing:.01em;white-space:nowrap}
-      .receipt-pickup{display:block;width:100%;margin:2px 0 4px;padding:4px 3px;background:#000!important;color:#fff!important;text-align:left;font-size:24px;line-height:1.2;font-weight:1000;letter-spacing:.02em;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-      .receipt-datetime{margin:2px 0 5px;text-align:left;font-size:17px;line-height:1.35;font-weight:950}
-      .receipt-divider{border-top:1px dashed #000;margin:5px 0}
-      .receipt-spice-group{break-inside:avoid;page-break-inside:avoid;margin:0 0 3px}
-      .receipt-spice-label{padding:2px 0 1px;font-size:16px;font-weight:1000;text-align:left}
-      .receipt-line{display:grid;grid-template-columns:minmax(0,1fr) 42px 76px;align-items:center;column-gap:5px;padding:3px 0;border-bottom:1px dotted #777;text-align:left}
-      .receipt-item-name{min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:19px;line-height:1.3;font-weight:1000;text-align:left}
-      .receipt-qty{font-size:19px;font-weight:1000;text-align:center;white-space:nowrap}
-      .receipt-item-subtotal{font-size:20px;font-weight:1000;text-align:right;white-space:nowrap}
-      .receipt-item-options{grid-column:1/-1;margin:1px 0 0 2px;color:#000;font-size:15px;font-weight:950;text-align:left}
-      .receipt-total{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;font-size:22px;font-weight:1000;text-align:left}
-      .receipt-total strong{font-size:26px;font-weight:1000;white-space:nowrap}
-      .receipt-note{margin-top:5px;line-height:1.35;font-size:16px;font-weight:950}
-      .pickup-ticket-only .receipt-brand{font-size:25px}.pickup-ticket-only .receipt-pickup{font-size:24px}
+      .receipt-paper{width:72mm;max-width:72mm;margin:0!important;padding:0 2mm 1.5mm!important;background:#fff;color:#000;box-shadow:none;font-size:16px;font-weight:900}
+      .receipt-heading{display:flex;align-items:center;justify-content:center;gap:4px;margin:0 0 3px;padding:0;line-height:1.15}
+      .receipt-brand{font-size:24px;font-weight:1000;letter-spacing:.04em;white-space:nowrap}
+      .receipt-pickup{display:block;width:100%;margin:3px 0 5px;padding:6px 5px;background:#000!important;color:#fff!important;text-align:center;font-size:22px;line-height:1.2;font-weight:1000;letter-spacing:.02em;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+      .receipt-datetime{margin:3px 0 6px;text-align:center;font-size:14px;line-height:1.35;font-weight:900}
+      .receipt-divider{border:0;border-top:1.5px dashed #000;margin:6px 0}
+      .receipt-spice-group{break-inside:avoid;page-break-inside:avoid;margin:0 0 4px}
+      .receipt-spice-label{margin:3px 0 1px;padding:4px 5px;background:#eee;border-left:3px solid #000;font-size:16px;font-weight:1000;text-align:left;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+      .receipt-line{display:grid;grid-template-columns:minmax(0,1fr) 34px 72px;align-items:start;column-gap:4px;padding:4px 0;border-bottom:1px dotted #888;text-align:left}
+      .receipt-item-name{min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:17px;line-height:1.32;font-weight:1000;text-align:left}
+      .receipt-qty{font-size:17px;font-weight:1000;text-align:center;white-space:nowrap}
+      .receipt-item-subtotal{font-size:18px;font-weight:1000;text-align:right;white-space:nowrap}
+      .receipt-item-options{grid-column:1/-1;margin:2px 0 0 2px;color:#000;font-size:14px;font-weight:900;text-align:left;overflow-wrap:anywhere}
+      .receipt-total{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:2px;padding:7px 0;border-top:2px solid #000;border-bottom:2px solid #000;font-size:19px;font-weight:1000;text-align:left}
+      .receipt-total strong{font-size:24px;font-weight:1000;white-space:nowrap}
+      .receipt-note{margin-top:7px;padding-top:5px;border-top:1px dashed #555;line-height:1.4;font-size:14px;font-weight:900;overflow-wrap:anywhere}
+      .pickup-ticket-only{padding-top:3mm!important;padding-bottom:4mm!important;text-align:center}
+      .ticket-kicker{margin-bottom:7px;font-size:10px;font-weight:900;letter-spacing:.24em;text-align:center}
+      .pickup-ticket-only .receipt-brand{font-size:26px;letter-spacing:.06em}
+      .ticket-caption{margin:10px 0 4px;font-size:16px;font-weight:950;letter-spacing:.08em;text-align:center}
+      .ticket-number{display:flex;align-items:center;justify-content:center;min-height:28mm;margin:0;padding:2mm 1mm;border:2px solid #000;font-size:39px;line-height:1.05;font-weight:1000;letter-spacing:.04em;text-align:center;overflow-wrap:anywhere}
+      .ticket-date{margin-top:8px;font-size:13px;font-weight:850;text-align:center}
+      .ticket-bottom-line{margin-top:8px;padding-top:6px;border-top:1px dashed #555;font-size:14px;font-weight:950;letter-spacing:.12em;text-align:center}
     
 /* 展開狀態列時解除側欄的 overflow 裁切，否則 fixed 面板會被側欄限制在底部區域。 */
 .sidebar.connection-panel-open{overflow:visible!important;overflow-y:visible!important;}
@@ -1920,7 +1951,7 @@ async function sendPosReceiptToThermalPrinter(order, sourceLabel='訂單', mode=
     const config=qz.configs.create(printer,{copies:1,margins:0});
     // HTML/Pixels 列印交由印表機驅動執行既有自動切紙設定；不再額外送第二道切紙指令。
     await qz.print(config,[{type:'pixel',format:'html',flavor:'plain',data:html,options:{pageWidth:3.15}}]);
-    console.info('[POS感熱列印] 已送出預覽版面（單次列印工作，不另送第二道切紙）：',printer,'訂單：',String(order.id),'來源：',sourceLabel,'模式：',mode);
+    console.info('[POS感熱列印] 已送出熱感紙版面（單次列印工作，不另送第二道切紙）：',printer,'訂單：',String(order.id),'來源：',sourceLabel,'模式：',mode);
     return true;
   }catch(error){
     console.error('[POS感熱列印] QZ Tray 列印失敗',error);
