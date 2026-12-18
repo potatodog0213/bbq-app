@@ -1520,12 +1520,14 @@ function backToCustomerToday(){
 function renderCustomerOnlineOrders(){
   const rows=customerOnlineOrders||[];
   const active=rows.filter(o=>!['completed','cancelled'].includes(o.status));
-  const total=rows.reduce((sum,o)=>sum+Number(o.total_amount||0),0);
+  // 已取消訂單保留在下方清單，但不計入有效訂單總金額與筆數。
+  const billableRows=rows.filter(o=>o.status!=='cancelled');
+  const total=billableRows.reduce((sum,o)=>sum+Number(o.total_amount||0),0);
   const summary=document.getElementById('customer-online-summary');
   if(summary)summary.innerHTML=
     `<div class="metric" style="border-top:5px solid #d9c6ae">客人線上訂單<b>${rows.length} 筆</b><small>查詢日期：${esc(selectedCustomerOrderDate)}</small></div>`+
     `<div class="metric" style="border-top:5px solid #d9c6ae">待處理訂單<b>${active.length} 筆</b><small>尚未完成或取消</small></div>`+
-    `<div class="metric" style="border-top:5px solid #d9c6ae">訂單總金額<b>${money(total)}</b><small>${rows.length} 筆訂單合計</small></div>`;
+    `<div class="metric" style="border-top:5px solid #d9c6ae">訂單總金額<b>${money(total)}</b><small>${billableRows.length} 筆有效訂單合計</small></div>`;
   updateCustomerDateTriggerText();
   const statusMap={new:'尚未確認訂單',confirmed:'已確認',preparing:'製作中',completed:'已完成',cancelled:'已取消'};
   const list=document.getElementById('customer-online-orders');
