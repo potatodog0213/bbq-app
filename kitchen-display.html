@@ -586,9 +586,22 @@ function renderTickets(){
   active.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
   const onsiteMap=buildOnsiteSequenceMap(pos);
   const rail=document.getElementById('ticket-rail');
+  // 重繪卡片前記住水平訂單列位置，以及每張訂單明細目前讀到的位置。
+  const railScrollLeft=rail.scrollLeft;
+  const ticketBodyScroll=new Map();
+  rail.querySelectorAll('.ticket[data-order-key]').forEach(card=>{
+    const body=card.querySelector('.ticket-body');
+    if(body)ticketBodyScroll.set(card.dataset.orderKey,body.scrollTop);
+  });
   rail.innerHTML=active.length
     ? active.map(o=>ticket(o,onsiteMap)).join('')
     : '<div class="empty">目前沒有待處理訂單</div>';
+  // 即使新增訂單或狀態更新觸發重繪，也留在原本看的訂單與明細位置。
+  rail.scrollLeft=railScrollLeft;
+  rail.querySelectorAll('.ticket[data-order-key]').forEach(card=>{
+    const body=card.querySelector('.ticket-body');
+    if(body&&ticketBodyScroll.has(card.dataset.orderKey))body.scrollTop=ticketBodyScroll.get(card.dataset.orderKey);
+  });
 }
 
 function ticket(o,onsiteMap){
@@ -624,13 +637,15 @@ function ticket(o,onsiteMap){
     itemHtml+='<section class="ticket-spice-group"><div class="ticket-spice-title">🌶️ 其他</div>'+otherRows.map(ticketItemRow).join('')+'</section>';
   }
   const chClass='ch-'+(o._channel||(isCustomer?'customer':'onsite'));
-  return '<article class="ticket '+chClass+(state==='completed'?' done':'')+'">'+
+  const orderKey=(o._source||'')+':'+String(o.id||'');
+  const customerNote=isCustomer?parseOrderMeta(o.note).cleaned:'';
+  return '<article class="ticket '+chClass+(state==='completed'?' done':'')+'" data-order-key="'+esc(orderKey)+'">'+
     '<div class="ticket-top"><span>'+esc(orderLabel)+' #'+esc(number)+'</span><span class="tag">'+statusLabel+'</span></div>'+
     '<div class="ticket-body">'+
       '<div class="ticket-time">'+new Date(o.created_at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})+(isCustomer&&o.pickup_time?'　取餐 '+new Date(o.pickup_time).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}):'')+'</div>'+
       '<div class="ticket-items">'+(itemHtml||'（無餐點明細）')+'</div>'+
       (isCustomer?'<div class="ticket-time">客人：'+esc(o.customer_name||o.line_display_name||'未提供')+(o.customer_phone?'　'+esc(o.customer_phone):'')+'</div>':'')+
-      ''+
+      (isCustomer&&customerNote?'<div class="ticket-note">📝 客人備註：'+esc(customerNote)+'</div>':'')+
     '</div>'+
     '<div class="ticket-actions">'+
       ((isCustomer?state==='confirmed':(state==='new'||state==='confirmed'))?(isCustomer?'<button class="start" onclick="updateCustomer(\''+o.id+'\',\'preparing\')">開始製作</button>':'<button class="start" onclick="updatePos(\''+o.id+'\',\'preparing\')">開始製作</button>'):'')+
