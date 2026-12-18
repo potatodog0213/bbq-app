@@ -8,7 +8,6 @@
 <meta name="apple-mobile-web-app-title" content="馬鈴吉POS">
 <meta name="theme-color" content="#f6f3ee">
 <title>馬鈴吉碳烤｜POS 收銀台</title>
-<script src="https://cdn.jsdelivr.net/npm/qz-tray@2.2.5/qz-tray.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 </script>
 <style>
@@ -1034,7 +1033,7 @@ function syncPosFullscreenButton(){const btn=document.getElementById('pos-fs-btn
 async function togglePosFullscreen(){try{if(document.fullscreenElement||document.webkitFullscreenElement){if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen()}else{const root=document.documentElement;if(root.requestFullscreen)await root.requestFullscreen();else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();else{alert('此瀏覽器不支援全螢幕功能');return}}}catch(error){alert('無法切換全螢幕：'+(error?.message||error))}syncPosFullscreenButton()}
 document.addEventListener('fullscreenchange',syncPosFullscreenButton);document.addEventListener('webkitfullscreenchange',syncPosFullscreenButton);syncPosFullscreenButton();
 
-async function boot(){const {data:{session}}=await sb.auth.getSession();if(!session){showLogin();return}const {data:{user}}=await sb.auth.getUser();if(user?.app_metadata?.role!=='store_owner'){await sb.auth.signOut();showLogin('此帳號未授權為店家管理帳號');return}document.getElementById('login').style.display='none';document.getElementById('app').style.display='grid';const todayLabel=document.getElementById('today-label');if(todayLabel)todayLabel.textContent=localDate(new Date());await loadMenu();updateDateTriggerText();await loadOrders();subscribe();showView('cashier',document.querySelector('.nav'))}
+async function boot(){const {data:{session}}=await sb.auth.getSession();if(!session){showLogin();return}const {data:{user}}=await sb.auth.getUser();if(user?.app_metadata?.role!=='store_owner'){await sb.auth.signOut();showLogin('此帳號未授權為店家管理帳號');return}document.getElementById('login').style.display='none';document.getElementById('app').style.display='grid';const todayLabel=document.getElementById('today-label');if(todayLabel)todayLabel.textContent=localDate(new Date());await Promise.all([loadMenu(),loadOrders()]);updateDateTriggerText();subscribe();showView('cashier',document.querySelector('.nav'))}
 function showLogin(msg=''){document.getElementById('login').style.display='flex';document.getElementById('login-error').textContent=msg}
 async function signIn(){const {data,error}=await sb.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});if(error){showLogin('登入失敗：'+error.message);return}await boot()}
 async function loadMenu(){const [p,m,s]=await Promise.all([sb.from('products').select('*').order('id',{ascending:true}),sb.from('menu_generator_settings').select('settings_json').eq('id','default').maybeSingle(),sb.from('settings').select('settings_json').eq('month',localDate(new Date()).slice(0,7)).maybeSingle()]);if(p.error||m.error||s.error)throw new Error((p.error||m.error||s.error).message);products=p.data||[];const cfg=m.data?.settings_json||{};images=cfg.customerOrderProductImages||{};menuSettings=cfg.menuItemSettings||{};const drinkProducts=products.filter(p=>productCategory(p)==='飲品類');const allDrinkIds=drinkProducts.map(p=>String(p.id));giftDrinkIds=Array.isArray(cfg.customerOrderGiftDrinkProductIds)?cfg.customerOrderGiftDrinkProductIds.map(String).filter(id=>allDrinkIds.includes(id)):[];soldOutDrinkIds=cfg.customerOrderSoldOutDate===localDate(new Date())?new Set((cfg.customerOrderSoldOutProductIds||[]).map(String)):new Set();rates={...rates,...(s.data?.settings_json||{})};renderCategories();renderQuickOptions();renderProducts()}
@@ -1760,11 +1759,25 @@ function setMalingjiQzStatus(message, connected=false){
   if(retry)retry.hidden=connected||!(/失敗|未載入/.test(malinjiQzStatusMessage));
 }
 
-async function connectMalingjiQzTray(force=false){
-  if(!window.qz){
-    setMalingjiQzStatus('程式未載入');
-    throw new Error('QZ Tray 列印程式尚未載入，請確認網路連線後重新整理 POS。');
+let malinjiQzScriptPromise=null;
+async function ensureMalingjiQzScript(){
+  if(window.qz)return window.qz;
+  if(!malinjiQzScriptPromise){
+    malinjiQzScriptPromise=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='https://cdn.jsdelivr.net/npm/qz-tray@2.2.5/qz-tray.js';
+      script.async=true;
+      script.onload=()=>{if(window.qz)resolve(window.qz);else reject(new Error('QZ Tray 程式載入後未能初始化。'));};
+      script.onerror=()=>reject(new Error('QZ Tray 列印程式下載失敗，請確認網路連線。'));
+      document.head.appendChild(script);
+    }).catch(error=>{malinjiQzScriptPromise=null;throw error;});
   }
+  return malinjiQzScriptPromise;
+}
+
+async function connectMalingjiQzTray(force=false){
+  try{await ensureMalingjiQzScript();}
+  catch(error){setMalingjiQzStatus('程式未載入');throw error;}
   if(qz.websocket.isActive()){
     setMalingjiQzStatus('已連線',true);
     return true;
