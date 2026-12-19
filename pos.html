@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="馬鈴吉POS">
 <meta name="theme-color" content="#f6f3ee">
 <title>馬鈴吉碳烤｜POS 收銀台</title>
+<script src="https://cdn.jsdelivr.net/npm/qz-tray@2.2.5/qz-tray.js"></script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://gyonwgjafukzlmnosykt.supabase.co" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
@@ -1878,25 +1879,11 @@ function setMalingjiQzStatus(message, connected=false){
   if(retry)retry.hidden=connected||!(/失敗|未載入/.test(malinjiQzStatusMessage));
 }
 
-let malinjiQzScriptPromise=null;
-async function ensureMalingjiQzScript(){
-  if(window.qz)return window.qz;
-  if(!malinjiQzScriptPromise){
-    malinjiQzScriptPromise=new Promise((resolve,reject)=>{
-      const script=document.createElement('script');
-      script.src='https://cdn.jsdelivr.net/npm/qz-tray@2.2.5/qz-tray.js';
-      script.async=true;
-      script.onload=()=>{if(window.qz)resolve(window.qz);else reject(new Error('QZ Tray 程式載入後未能初始化。'));};
-      script.onerror=()=>reject(new Error('QZ Tray 列印程式下載失敗，請確認網路連線。'));
-      document.head.appendChild(script);
-    }).catch(error=>{malinjiQzScriptPromise=null;throw error;});
-  }
-  return malinjiQzScriptPromise;
-}
-
 async function connectMalingjiQzTray(force=false){
-  try{await ensureMalingjiQzScript();}
-  catch(error){setMalingjiQzStatus('程式未載入');throw error;}
+  if(!window.qz){
+    setMalingjiQzStatus('程式未載入');
+    throw new Error('QZ Tray 列印程式尚未載入，請確認網路連線後重新整理 POS。');
+  }
   if(qz.websocket.isActive()){
     setMalingjiQzStatus('已連線',true);
     return true;
