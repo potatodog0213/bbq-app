@@ -1873,20 +1873,83 @@ function setMalingjiQzStatus(message, connected=false){
   if(retry)retry.hidden=connected||!(/失敗|未載入/.test(malinjiQzStatusMessage));
 }
 
+const QZ_CERTIFICATE_URL='https://potatodog0213.github.io/bbq-app/qz/digital-certificate.txt';
+const QZ_SIGN_URL='https://gyonwgjafukzlmnosykt.supabase.co/functions/v1/qz-sign';
+let malinjiQzSecurityConfigured=false;
+
+function configureMalingjiQzSecurity(){
+  if(malinjiQzSecurityConfigured)return;
+
+  qz.security.setCertificatePromise(function(resolve,reject){
+    fetch(QZ_CERTIFICATE_URL,{cache:'no-store',headers:{'Accept':'text/plain'}})
+      .then(response=>{
+        if(!response.ok)throw new Error('公開憑證載入失敗：HTTP '+response.status);
+        return response.text();
+      })
+      .then(resolve)
+      .catch(reject);
+  });
+
+  qz.security.setSignatureAlgorithm('SHA512');
+
+  qz.security.setSignaturePromise(function(toSign){
+    return function(resolve,reject){
+      (async function(){
+        const {data,error}=await sb.auth.getSession();
+        if(error)throw error;
+
+        const session=data?.session;
+        if(!session||session.user?.app_metadata?.role!=='store_owner'){
+          throw new Error('請先登入店家管理員帳號。');
+        }
+
+        const response=await fetch(QZ_SIGN_URL,{
+          method:'POST',
+          cache:'no-store',
+          headers:{
+            'Authorization':'Bearer '+session.access_token,
+            'apikey':SUPABASE_KEY,
+            'Content-Type':'application/json'
+          },
+          body:JSON.stringify({request:toSign})
+        });
+
+        const result=await response.json().catch(()=>null);
+
+        if(!response.ok){
+          throw new Error(result?.error||'QZ 簽章服務失敗：HTTP '+response.status);
+        }
+
+        if(typeof result?.signature!=='string'||!result.signature.trim()){
+          throw new Error('QZ 簽章服務沒有回傳有效簽章。');
+        }
+
+        return result.signature;
+      })().then(resolve).catch(reject);
+    };
+  });
+
+  malinjiQzSecurityConfigured=true;
+}
+
 let malinjiQzScriptPromise=null;
 async function ensureMalingjiQzScript(){
-  if(window.qz)return window.qz;
-  if(!malinjiQzScriptPromise){
-    malinjiQzScriptPromise=new Promise((resolve,reject)=>{
-      const script=document.createElement('script');
-      script.src='https://cdn.jsdelivr.net/npm/qz-tray@2.2.5/qz-tray.js';
-      script.async=true;
-      script.onload=()=>{if(window.qz)resolve(window.qz);else reject(new Error('QZ Tray 程式載入後未能初始化。'));};
-      script.onerror=()=>reject(new Error('QZ Tray 列印程式下載失敗，請確認網路連線。'));
-      document.head.appendChild(script);
-    }).catch(error=>{malinjiQzScriptPromise=null;throw error;});
+  if(!window.qz){
+    if(!malinjiQzScriptPromise){
+      malinjiQzScriptPromise=new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.src='https://cdn.jsdelivr.net/npm/qz-tray@2.2.5/qz-tray.js';
+        script.async=true;
+        script.onload=()=>{if(window.qz)resolve(window.qz);else reject(new Error('QZ Tray 程式載入後未能初始化。'));};
+        script.onerror=()=>reject(new Error('QZ Tray 列印程式下載失敗，請確認網路連線。'));
+        document.head.appendChild(script);
+      }).catch(error=>{malinjiQzScriptPromise=null;throw error;});
+    }
+    await malinjiQzScriptPromise;
   }
-  return malinjiQzScriptPromise;
+
+  configureMalingjiQzSecurity();
+  return window.qz;
 }
 
 async function connectMalingjiQzTray(force=false){
