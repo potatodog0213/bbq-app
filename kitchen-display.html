@@ -348,6 +348,13 @@ function formatPickup(iso){
     return d.toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
   }catch(e){return '';}
 }
+function formatKitchenDateTime(iso){
+  if(!iso)return '';
+  const d=new Date(iso);
+  if(isNaN(d.getTime()))return '';
+  const pad=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'年'+pad(d.getMonth()+1)+'月'+pad(d.getDate())+'日 '+pad(d.getHours())+':'+pad(d.getMinutes());
+}
 
 
 
@@ -659,7 +666,7 @@ function ticket(o,onsiteMap){
   return '<article class="ticket '+chClass+(state==='completed'?' done':'')+'" data-order-key="'+esc(orderKey)+'">'+
     '<div class="ticket-top"><span>'+esc(orderLabel)+' #'+esc(number)+'</span><span class="tag">'+statusLabel+'</span></div>'+
     '<div class="ticket-body">'+
-      '<div class="ticket-time">'+new Date(o.created_at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})+(isCustomer&&o.pickup_time?'　取餐 '+new Date(o.pickup_time).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}):'')+'</div>'+
+      '<div class="ticket-time">'+formatKitchenDateTime(o.created_at)+(isCustomer&&o.pickup_time?'　取餐 '+formatKitchenDateTime(o.pickup_time):'')+'</div>'+
       '<div class="ticket-items">'+(itemHtml||'（無餐點明細）')+'</div>'+
       (isCustomer?'<div class="ticket-time">客人：'+esc(o.customer_name||o.line_display_name||'未提供')+(o.customer_phone?'　'+esc(o.customer_phone):'')+'</div>':'')+
       (isCustomer&&customerNote?'<div class="ticket-note">📝 客人備註：'+esc(customerNote)+'</div>':'')+
