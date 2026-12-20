@@ -8,7 +8,6 @@
 <meta name="apple-mobile-web-app-title" content="馬鈴吉POS">
 <meta name="theme-color" content="#f6f3ee">
 <title>馬鈴吉碳烤｜POS 收銀台</title>
-<script src="https://cdn.jsdelivr.net/npm/qz-tray@2.2.5/qz-tray.js"></script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://gyonwgjafukzlmnosykt.supabase.co" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
@@ -902,31 +901,10 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 #backfill-finish-overlay .backfill-finish-options button:hover{transform:translateY(-3px)!important;filter:brightness(.97)!important}
 @media(max-width:700px){#backfill-finish-overlay .backfill-finish-card{width:calc(100vw - 24px)!important;padding:18px!important;border-radius:20px!important}#backfill-finish-overlay .backfill-finish-options{gap:8px!important}#backfill-finish-overlay .backfill-finish-options button{min-height:90px!important;padding:14px 5px!important;font-size:clamp(15px,3.8vw,22px)!important;letter-spacing:0!important;border-radius:13px!important}}
 </style>
-
-<style id="cash-drawer-and-quick-pages">
-.quick-options{display:flex!important;align-items:stretch;gap:8px!important}
-.quick-options .quick-page{display:none;flex:1 1 auto;min-width:0;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(58px,auto));gap:8px}
-.quick-options .quick-page.active{display:grid!important}
-.quick-options .quick-page .quick-group{display:contents}
-.quick-options .quick-page .quick-buttons{display:contents}
-.quick-options .quick-page-nav{flex:0 0 76px;align-self:stretch;border:1px solid #d9c8b3;border-radius:11px;background:#f8eddb;color:#5c432e;font-size:14px;font-weight:950;cursor:pointer;padding:5px;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
-.quick-options .quick-page-nav span{font-size:24px;line-height:1}
-.quick-options .drawer-page-action{grid-column:1;grid-row:1 / span 2;min-height:0;border:1px solid #b99a75;border-radius:12px;background:linear-gradient(145deg,#fff8ed,#ead6b9);color:#4e3825;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px;cursor:pointer;box-shadow:0 3px 8px #5c432e12}
-.drawer-page-action .drawer-page-icon{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#5c432e;color:#fff;font-size:21px;font-weight:900}
-.drawer-page-action strong{font-size:clamp(13px,1.05vw,18px);font-weight:950;white-space:nowrap}
-.drawer-page-action small{font-size:12px;color:#80654a;font-weight:800}
-.cash-drawer-log-count{padding:7px 12px;border-radius:999px;background:#f8eddb;color:#674b31;font-weight:900;font-size:13px}
-.cash-drawer-log-list{display:flex;flex-direction:column;gap:9px;margin-top:14px}
-.cash-drawer-log-row{display:flex;align-items:center;gap:13px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 12px #4c321008}
-.cash-drawer-log-index{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:#f6ecdf;color:#725338;font-weight:950}
-.cash-drawer-log-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}.cash-drawer-log-main strong{font-size:16px;color:#352a20;font-variant-numeric:tabular-nums}.cash-drawer-log-main small{font-size:12px;color:#8a7968}.cash-drawer-log-status{font-size:12px;font-weight:850;color:#39734c;white-space:nowrap}
-@media(max-width:700px){.quick-options .quick-page{grid-template-rows:repeat(2,minmax(48px,auto));gap:4px}.quick-options .quick-page-nav{flex-basis:60px;font-size:11px;padding:3px}.quick-options .drawer-page-action strong{font-size:12px}.quick-options .drawer-page-action small{font-size:10px}.cash-drawer-log-row{padding:11px;gap:9px}.cash-drawer-log-main strong{font-size:14px}}
-</style>
-
 </head><body>
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
 <div id="app" class="app" style="display:none">
-<aside class="sidebar"><div class="brand"><span>馬鈴吉碳烤</span><button type="button" class="pos-fs-btn" id="pos-fs-btn" onclick="togglePosFullscreen()" title="進入全螢幕" aria-label="進入全螢幕">⛶</button></div><button class="nav active" data-icon="🧾" onclick="showView('cashier',this)">收銀台</button><button class="nav nav-inline" data-icon="💰" onclick="showView('cash-drawer-logs',this)">收銀紀錄</button><button class="nav nav-inline" data-icon="📋" onclick="showView('orders',this)">現場訂單</button><button class="nav nav-inline" data-icon="🌐" onclick="showView('customer-online',this)">客人線上</button><button class="nav nav-inline" data-icon="🟢" onclick="showView('ubereats-orders',this)">UberEats 訂單</button><button class="nav nav-inline" data-icon="🐼" onclick="showView('foodpanda-orders',this)">foodpanda 訂單</button><button class="nav" data-icon="🖨️" onclick="showView('print-details',this)">列印明細</button><button class="nav" data-icon="🧾" onclick="showView('invoices',this)">開立發票</button><button class="nav" data-icon="⚙️" onclick="showView('interface-settings',this)">介面設定</button><div class="side-foot" id="side-connection-footer">
+<aside class="sidebar"><div class="brand"><span>馬鈴吉碳烤</span><button type="button" class="pos-fs-btn" id="pos-fs-btn" onclick="togglePosFullscreen()" title="進入全螢幕" aria-label="進入全螢幕">⛶</button></div><button class="nav active" data-icon="🧾" onclick="showView('cashier',this)">收銀台</button><button class="nav nav-inline" data-icon="📋" onclick="showView('orders',this)">現場訂單</button><button class="nav nav-inline" data-icon="🌐" onclick="showView('customer-online',this)">客人線上</button><button class="nav nav-inline" data-icon="🟢" onclick="showView('ubereats-orders',this)">UberEats 訂單</button><button class="nav nav-inline" data-icon="🐼" onclick="showView('foodpanda-orders',this)">foodpanda 訂單</button><button class="nav" data-icon="🖨️" onclick="showView('print-details',this)">列印明細</button><button class="nav" data-icon="🧾" onclick="showView('invoices',this)">開立發票</button><button class="nav" data-icon="⚙️" onclick="showView('interface-settings',this)">介面設定</button><div class="side-foot" id="side-connection-footer">
   <button type="button" class="side-connection-toggle" id="side-connection-toggle" aria-expanded="false" aria-controls="side-connection-panel" onclick="toggleFooterConnectionStatus()">查看連線</button>
   <div class="side-connection-panel" id="side-connection-panel" popover="manual">
     <div class="side-connection-row"><span>感熱機連線</span><span id="footer-qz-status" class="side-connection-error">準備連線…</span></div>
@@ -937,25 +915,8 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 </div></aside>
 <main>
 <section id="cashier">
-<div class="layout"><section class="panel product-panel"><div class="category" id="categories"></div><div class="products" id="products"><div class="empty">載入品項中…</div></div><div class="quick-options" id="quick-options"><div class="quick-page active" id="quick-page-1"><div class="quick-group spice-group"><strong>辣度</strong><div class="quick-buttons" id="quick-spice"></div></div><div class="quick-group"><strong>醬料</strong><div class="quick-buttons" id="quick-sauce"></div></div><div class="quick-group"><strong>胡椒</strong><div class="quick-buttons" id="quick-pepper"></div></div></div><div class="quick-page" id="quick-page-2"><button type="button" class="drawer-page-action" onclick="openCashDrawer({source:'manual'})"><span class="drawer-page-icon">↗</span><strong>打開收銀台</strong><small>彈開錢箱</small></button></div><button type="button" class="quick-page-nav" id="quick-page-nav" onclick="toggleQuickOptionsPage()" aria-label="下一頁">下一頁 <span>›</span></button></div></section>
+<div class="layout"><section class="panel product-panel"><div class="category" id="categories"></div><div class="products" id="products"><div class="empty">載入品項中…</div></div><div class="quick-options"><div class="quick-group spice-group"><strong>辣度</strong><div class="quick-buttons" id="quick-spice"></div></div><div class="quick-group"><strong>醬料</strong><div class="quick-buttons" id="quick-sauce"></div></div><div class="quick-group"><strong>胡椒</strong><div class="quick-buttons" id="quick-pepper"></div></div></div></section>
 <aside class="panel cart-panel"><div class="cart-head"><div class="cart-head-channel-actions"><span id="cart-channel" class="pill">現場</span><button type="button" id="backfill-start-btn" class="backfill-start-btn" onclick="openDeliveryBackfillPicker()">外送補登</button></div><div class="cart-head-tools"><span class="bulk-settings-label">設定全部</span><button type="button" class="bulk-setting-btn" onclick="openBulkOptionDialog('spice_level')">辣度</button><button type="button" class="bulk-setting-btn" onclick="openBulkOptionDialog('sauce_level')">醬料</button><button type="button" class="bulk-setting-btn" onclick="openBulkOptionDialog('pepper_level')">胡椒</button></div></div><div class="cart-table-head"><span>商品名稱</span><span>價格</span><span>數量</span><span>小計</span></div><div id="cart" class="cart-scroll"></div><div class="cart-footer"><div id="cart-selected-actions" class="cart-selected-actions"></div><div class="cart-qty-total"><span>商品總數量</span><span id="cart-quantity">0</span></div><div class="sum"><span>訂單總金額</span><span id="total">$0</span></div><button id="submit" class="submit" onclick="submitOrder()">送出訂單</button></div></aside></div>
-</section>
-<section id="cash-drawer-logs" class="orders cash-drawer-logs-view" style="display:none">
-  <div class="delivery-platform-head local-order-head"><h2>收銀紀錄</h2><span class="cash-drawer-log-count" id="cash-drawer-log-count">0 筆紀錄</span></div>
-  <div class="order-query delivery-order-query cash-drawer-query">
-    <label>查詢日期</label>
-    <button type="button" class="date-trigger" id="cash-drawer-date-trigger" onclick="toggleCashDrawerDatePicker(event)" aria-haspopup="dialog" aria-expanded="false"><span class="date-icon">▦</span><span class="date-text" id="cash-drawer-date-trigger-text"></span></button>
-    <button class="query-btn" type="button" onclick="applyCashDrawerDate()">查詢紀錄</button>
-    <button class="today-btn" type="button" onclick="backToCashDrawerToday()">回到今天</button>
-    <span class="query-date-label" id="cash-drawer-query-date-label"></span>
-    <div class="date-picker" id="cash-drawer-date-picker" role="dialog" aria-label="選擇收銀紀錄日期" onclick="event.stopPropagation()">
-      <div class="dp-header"><button type="button" class="dp-nav" onclick="changeCashDrawerPickerMonth(-1)" aria-label="上個月">‹</button><div class="dp-title" id="cash-drawer-dp-title"></div><button type="button" class="dp-nav" onclick="changeCashDrawerPickerMonth(1)" aria-label="下個月">›</button></div>
-      <div class="dp-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
-      <div class="dp-days" id="cash-drawer-dp-days"></div>
-      <div class="dp-footer"><button type="button" class="dp-today-btn" onclick="pickCashDrawerToday()">今天</button><button type="button" class="dp-confirm-btn" onclick="confirmCashDrawerPickerDate()">確認查詢</button></div>
-    </div>
-  </div>
-  <div class="cash-drawer-log-list" id="cash-drawer-log-list"><div class="empty">尚無開錢箱紀錄</div></div>
 </section>
 <section id="orders" class="orders onsite-orders-view"><div class="delivery-platform-head local-order-head"><h2>現場訂單</h2><div class="delivery-connection"><span class="delivery-dot offline" id="onsite-realtime-dot"></span><span id="onsite-realtime-label">即時同步未連線</span></div></div><div class="order-summary" id="summary"></div><div class="order-query"><label>查詢日期</label><button type="button" class="date-trigger" id="date-trigger" onclick="toggleDatePicker(event)" aria-haspopup="dialog" aria-expanded="false"><span class="date-icon">▦</span><span class="date-text" id="date-trigger-text"></span></button><button class="query-btn" type="button" onclick="applyOrderDate()">查詢訂單</button><button class="today-btn" type="button" onclick="backToToday()">回到今天</button><span class="query-date-label" id="query-date-label"></span><div class="date-picker" id="date-picker" role="dialog" aria-label="選擇日期" onclick="event.stopPropagation()"><div class="dp-header"><button type="button" class="dp-nav" onclick="changePickerMonth(-1)" aria-label="上個月">‹</button><div class="dp-title" id="dp-title"></div><button type="button" class="dp-nav" onclick="changePickerMonth(1)" aria-label="下個月">›</button></div><div class="dp-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="dp-days" id="dp-days"></div><div class="dp-footer"><button type="button" class="dp-today-btn" onclick="pickToday()">今天</button><button type="button" class="dp-confirm-btn" onclick="confirmPickerDate()">確認查詢</button></div></div></div><div id="today-orders" class="order-list"></div></section>
 <section id="customer-online" class="orders customer-online-view">
@@ -1098,8 +1059,6 @@ const sb=window.supabase.createClient('https://gyonwgjafukzlmnosykt.supabase.co'
 const CHANNELS={onsite:{label:'現場',color:'#f8eddb'},ubereats:{label:'UberEats',color:'#09bf6a'},foodpanda:{label:'foodpanda',color:'#d60f63'}};
 const CATEGORY_ORDER=['碳烤伴餐類','雞肉類','牛肉類','豬肉類','羊肉類','海鮮類','蔬菜類','炸物類','飲品類'];
 let products=[],images={},menuSettings={},giftDrinkIds=[],soldOutDrinkIds=[],rates={ubereatsCommissionRate:0,foodpandaCommissionRate:0},channel='onsite',category='碳烤伴餐類',cart={},giftQty={},orders=[],orderFilter='all',realtime=null,quickOptions={spice_level:'不辣',sauce_level:null,pepper_level:null},selectedCartKey=null,selectedOrderDate=localDate(new Date()),submittingOrder=false,pickerYear=null,pickerMonth=null,tempPickerDate=null;
-let quickOptionsPage=0,cashDrawerSelectedDate=localDate(new Date()),cashDrawerPickerYear=null,cashDrawerPickerMonth=null,cashDrawerTempPickerDate=null;
-const CASH_DRAWER_LOG_KEY='malinji_pos_cash_drawer_logs_v1';
 let deliveryBackfillMode=false,deliveryBackfillPlatform='',deliveryBackfillOrderNo='',deliveryBackfillDate='',backfillDraftDate='',backfillPickerMonth=new Date();
 let customerOnlineOrders=[],selectedCustomerOrderDate=localDate(new Date()),customerPickerYear=null,customerPickerMonth=null,customerTempPickerDate=null;
 const money=n=>'$'+(Number(n)||0).toLocaleString('zh-TW');
@@ -1264,8 +1223,7 @@ function resetDeliveryBackfill(){
   renderCategories();renderProducts();renderCart();
   renderQuickOptions();
 }
-function renderQuickOptions(){const groups={spice_level:{id:'quick-spice',values:['不辣','微辣','小辣','中辣','大辣','辣包']},sauce_level:{id:'quick-sauce',values:['醬多','醬少','不醬']},pepper_level:{id:'quick-pepper',values:['胡椒多','胡椒少','不胡椒'],labels:{'胡椒多':'胡多','胡椒少':'胡少','不胡椒':'不胡'}}};for(const [key,group] of Object.entries(groups)){document.getElementById(group.id).innerHTML=group.values.map(v=>`<button type="button" class="${quickOptions[key]===v?'selected':''}" aria-pressed="${quickOptions[key]===v}" onclick="toggleQuickOption('${key}','${v}')">${group.labels?.[v]||v}</button>`).join('')}const first=document.getElementById('quick-page-1'),second=document.getElementById('quick-page-2'),nav=document.getElementById('quick-page-nav');if(first&&second&&nav){first.classList.toggle('active',quickOptionsPage===0);second.classList.toggle('active',quickOptionsPage===1);nav.innerHTML=quickOptionsPage===0?'下一頁 <span>›</span>':'<span>‹</span> 上一頁';nav.setAttribute('aria-label',quickOptionsPage===0?'下一頁':'上一頁')}}
-function toggleQuickOptionsPage(){quickOptionsPage=quickOptionsPage===0?1:0;renderQuickOptions()}
+function renderQuickOptions(){const groups={spice_level:{id:'quick-spice',values:['不辣','微辣','小辣','中辣','大辣','辣包']},sauce_level:{id:'quick-sauce',values:['醬多','醬少','不醬']},pepper_level:{id:'quick-pepper',values:['胡椒多','胡椒少','不胡椒'],labels:{'胡椒多':'胡多','胡椒少':'胡少','不胡椒':'不胡'}}};for(const [key,group] of Object.entries(groups)){document.getElementById(group.id).innerHTML=group.values.map(v=>`<button type="button" class="${quickOptions[key]===v?'selected':''}" aria-pressed="${quickOptions[key]===v}" onclick="toggleQuickOption('${key}','${v}')">${group.labels?.[v]||v}</button>`).join('')}}
 function toggleQuickOption(key,value){
   const next=quickOptions[key]===value?null:value;quickOptions[key]=next;
   if(selectedCartKey&&cart[selectedCartKey]){
@@ -1421,9 +1379,6 @@ async function submitOrder(){
     renderCart();
     openSuccess();
 
-    // 訂單成功寫入後，只送出 ESC/POS 開錢箱指令，不列印紙張。
-    openCashDrawer({source:'order',silent:true});
-
     // 收銀台送單不自動列印；請到「列印明細」選取訂單後手動列印。
 
     // 推播在背景執行，不阻擋 POS
@@ -1451,19 +1406,6 @@ async function submitOrder(){
   }
 }
 
-function getCashDrawerLogs(){try{const value=JSON.parse(localStorage.getItem(CASH_DRAWER_LOG_KEY)||'[]');return Array.isArray(value)?value:[]}catch(e){return []}}
-function formatCashDrawerTimestamp(date){const d=date instanceof Date?date:new Date(date);return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`}
-function saveCashDrawerLog(source){const now=new Date(),logs=getCashDrawerLogs();logs.unshift({id:`${now.getTime()}-${Math.random().toString(16).slice(2,8)}`,created_at:now.toISOString(),display_time:formatCashDrawerTimestamp(now),date:localDate(now),source:source==='order'?'送出訂單自動開啟':'手動開啟'});try{localStorage.setItem(CASH_DRAWER_LOG_KEY,JSON.stringify(logs.slice(0,10000)))}catch(error){console.warn('[POS收銀紀錄] 儲存失敗',error)}renderCashDrawerLogs()}
-async function openCashDrawer(options={}){if(openCashDrawer.promise)return openCashDrawer.promise;const task=(async()=>{const source=options.source||'manual';try{const printer=await getMalingjiThermalPrinter();const config=qz.configs.create(printer,{copies:1,margins:0});const raw=String.fromCharCode(0x1B,0x70,0x00,0x32,0xFA);await qz.print(config,[{type:'raw',format:'command',data:raw}]);saveCashDrawerLog(source);if(!options.silent)showSettingsAppliedToast('已送出開錢箱指令');console.info('[POS錢箱] 已送出 ESC/POS 開錢箱指令（Pin 2），未送出列印內容。');return true}catch(error){console.error('[POS錢箱] 開啟失敗',error);if(!options.silent)alert('開錢箱指令送出失敗：\n'+(error?.message||String(error))+'\n\n請確認 QZ Tray 正在執行，且 80mm Series Printer 已連線。');else showSettingsAppliedToast('訂單已送出，但開錢箱指令失敗，請檢查感熱機連線。');return false}finally{openCashDrawer.promise=null}})();openCashDrawer.promise=task;return task}
-function updateCashDrawerDateTriggerText(){const trigger=document.getElementById('cash-drawer-date-trigger-text'),label=document.getElementById('cash-drawer-query-date-label');if(trigger)trigger.textContent=cashDrawerSelectedDate;if(label)label.textContent='目前查詢：'+cashDrawerSelectedDate}
-function renderCashDrawerLogs(){const list=document.getElementById('cash-drawer-log-list');if(!list)return;const rows=getCashDrawerLogs().filter(row=>row.date===cashDrawerSelectedDate);const count=document.getElementById('cash-drawer-log-count');if(count)count.textContent=`${rows.length} 筆紀錄`;list.innerHTML=rows.length?rows.map((row,index)=>`<article class="cash-drawer-log-row"><span class="cash-drawer-log-index">${rows.length-index}</span><div class="cash-drawer-log-main"><strong>${esc(row.display_time||formatCashDrawerTimestamp(row.created_at))}</strong><small>${esc(row.source||'手動開啟')}</small></div><span class="cash-drawer-log-status">已送出指令</span></article>`).join(''):'<div class="empty">這一天沒有開錢箱紀錄</div>';updateCashDrawerDateTriggerText()}
-function toggleCashDrawerDatePicker(event){event?.stopPropagation();const picker=document.getElementById('cash-drawer-date-picker'),trigger=document.getElementById('cash-drawer-date-trigger');if(!picker)return;const opening=!picker.classList.contains('show');document.querySelectorAll('.date-picker.show').forEach(el=>el.classList.remove('show'));picker.classList.toggle('show',opening);trigger?.setAttribute('aria-expanded',String(opening));if(opening){const [y,m]=cashDrawerSelectedDate.split('-').map(Number);cashDrawerPickerYear=y;cashDrawerPickerMonth=m-1;cashDrawerTempPickerDate=cashDrawerSelectedDate;renderCashDrawerDatePicker()}}
-function renderCashDrawerDatePicker(){const title=document.getElementById('cash-drawer-dp-title'),days=document.getElementById('cash-drawer-dp-days');if(!title||!days)return;title.textContent=`${cashDrawerPickerYear} 年 ${cashDrawerPickerMonth+1} 月`;const first=new Date(cashDrawerPickerYear,cashDrawerPickerMonth,1).getDay(),total=new Date(cashDrawerPickerYear,cashDrawerPickerMonth+1,0).getDate(),today=localDate(new Date());let html='';for(let i=0;i<first;i++)html+='<span class="dp-empty"></span>';for(let day=1;day<=total;day++){const value=`${cashDrawerPickerYear}-${String(cashDrawerPickerMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;html+=`<button type="button" class="dp-day ${value===cashDrawerTempPickerDate?'selected':''} ${value===today?'today':''}" onclick="cashDrawerTempPickerDate='${value}';renderCashDrawerDatePicker()">${day}</button>`}days.innerHTML=html}
-function changeCashDrawerPickerMonth(delta){const d=new Date(cashDrawerPickerYear,cashDrawerPickerMonth+delta,1);cashDrawerPickerYear=d.getFullYear();cashDrawerPickerMonth=d.getMonth();renderCashDrawerDatePicker()}
-function pickCashDrawerToday(){cashDrawerTempPickerDate=localDate(new Date());const [y,m]=cashDrawerTempPickerDate.split('-').map(Number);cashDrawerPickerYear=y;cashDrawerPickerMonth=m-1;renderCashDrawerDatePicker()}
-function confirmCashDrawerPickerDate(){if(cashDrawerTempPickerDate)cashDrawerSelectedDate=cashDrawerTempPickerDate;document.getElementById('cash-drawer-date-picker')?.classList.remove('show');document.getElementById('cash-drawer-date-trigger')?.setAttribute('aria-expanded','false');renderCashDrawerLogs()}
-function applyCashDrawerDate(){renderCashDrawerLogs()}
-function backToCashDrawerToday(){cashDrawerSelectedDate=localDate(new Date());renderCashDrawerLogs()}
 function openSuccess(){document.getElementById('success-overlay').classList.add('show')}
 function closeSuccess(){document.getElementById('success-overlay').classList.remove('show')}
 function dateBounds(dateString){const [y,m,d]=dateString.split('-').map(Number);const start=new Date(y,m-1,d,0,0,0,0);const end=new Date(y,m-1,d+1,0,0,0,0);return {start,end}}
@@ -1698,7 +1640,7 @@ async function updateCustomerOnlineStatus(id,status){
   await loadCustomerOnlineOrders();
 }
 
-function showView(view,button){const views=['cashier','cash-drawer-logs','customer-online','orders','invoices','interface-settings','ubereats-orders','foodpanda-orders','print-details'];views.forEach(v=>{const el=document.getElementById(v);if(el)el.style.display=v===view?'block':'none'});const main=document.querySelector('#app > main');if(main)main.classList.toggle('cashier-mode',view==='cashier');const channelBar=document.querySelector('.top-right.channels');if(channelBar)channelBar.style.display=view==='cashier'?'flex':'none';const titles={cashier:'收銀台','cash-drawer-logs':'收銀紀錄','customer-online':'客人線上',orders:'現場訂單',invoices:'開立發票','interface-settings':'介面設定','ubereats-orders':'UberEats 訂單','foodpanda-orders':'foodpanda 訂單','print-details':'列印明細'};const pageTitle=document.getElementById('page-title');if(pageTitle)pageTitle.textContent=titles[view]||'收銀台';document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b===button));if(view==='cash-drawer-logs'){updateCashDrawerDateTriggerText();renderCashDrawerLogs()}if(view==='customer-online'){updateCustomerDateTriggerText();loadCustomerOnlineOrders()}if(view==='orders')loadOrders();if(view==='ubereats-orders'){updateDeliveryDateTriggerText('ubereats');loadDeliveryOrders('ubereats')}if(view==='foodpanda-orders'){updateDeliveryDateTriggerText('foodpanda');loadDeliveryOrders('foodpanda')}if(view==='invoices'){updateInvoiceDateTriggerText();loadOrders().then(renderInvoiceView)}if(view==='print-details'){updatePrintDateTriggerText();loadOrders().then(renderPrintOrders)}}
+function showView(view,button){const views=['cashier','customer-online','orders','invoices','interface-settings','ubereats-orders','foodpanda-orders','print-details'];views.forEach(v=>{const el=document.getElementById(v);if(el)el.style.display=v===view?'block':'none'});const main=document.querySelector('#app > main');if(main)main.classList.toggle('cashier-mode',view==='cashier');const channelBar=document.querySelector('.top-right.channels');if(channelBar)channelBar.style.display=view==='cashier'?'flex':'none';const titles={cashier:'收銀台','customer-online':'客人線上',orders:'現場訂單',invoices:'開立發票','interface-settings':'介面設定','ubereats-orders':'UberEats 訂單','foodpanda-orders':'foodpanda 訂單','print-details':'列印明細'};const pageTitle=document.getElementById('page-title');if(pageTitle)pageTitle.textContent=titles[view]||'收銀台';document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b===button));if(view==='customer-online'){updateCustomerDateTriggerText();loadCustomerOnlineOrders()}if(view==='orders')loadOrders();if(view==='ubereats-orders'){updateDeliveryDateTriggerText('ubereats');loadDeliveryOrders('ubereats')}if(view==='foodpanda-orders'){updateDeliveryDateTriggerText('foodpanda');loadDeliveryOrders('foodpanda')}if(view==='invoices'){updateInvoiceDateTriggerText();loadOrders().then(renderInvoiceView)}if(view==='print-details'){updatePrintDateTriggerText();loadOrders().then(renderPrintOrders)}}
 
 function showSettingsAppliedToast(message='設定已套用'){const el=document.getElementById('settings-applied-overlay');if(!el)return;const title=el.querySelector('h3'),p=el.querySelector('p');if(title)title.textContent=message;if(p)p.textContent=message==='設定已套用'?'新的介面設定已保存並立即生效。':(message==='目前點餐還沒有商品，請先加入商品。'?'請先加入商品，再使用批次設定。':'請確認設定後再試一次。');el.classList.add('show')}
 function closeSettingsAppliedToast(){document.getElementById('settings-applied-overlay')?.classList.remove('show')}
@@ -1879,11 +1821,25 @@ function setMalingjiQzStatus(message, connected=false){
   if(retry)retry.hidden=connected||!(/失敗|未載入/.test(malinjiQzStatusMessage));
 }
 
-async function connectMalingjiQzTray(force=false){
-  if(!window.qz){
-    setMalingjiQzStatus('程式未載入');
-    throw new Error('QZ Tray 列印程式尚未載入，請確認網路連線後重新整理 POS。');
+let malinjiQzScriptPromise=null;
+async function ensureMalingjiQzScript(){
+  if(window.qz)return window.qz;
+  if(!malinjiQzScriptPromise){
+    malinjiQzScriptPromise=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='https://cdn.jsdelivr.net/npm/qz-tray@2.2.5/qz-tray.js';
+      script.async=true;
+      script.onload=()=>{if(window.qz)resolve(window.qz);else reject(new Error('QZ Tray 程式載入後未能初始化。'));};
+      script.onerror=()=>reject(new Error('QZ Tray 列印程式下載失敗，請確認網路連線。'));
+      document.head.appendChild(script);
+    }).catch(error=>{malinjiQzScriptPromise=null;throw error;});
   }
+  return malinjiQzScriptPromise;
+}
+
+async function connectMalingjiQzTray(force=false){
+  try{await ensureMalingjiQzScript();}
+  catch(error){setMalingjiQzStatus('程式未載入');throw error;}
   if(qz.websocket.isActive()){
     setMalingjiQzStatus('已連線',true);
     return true;
@@ -2417,7 +2373,7 @@ async function pollDeliveryBridge(){
   }catch(e){console.warn('外送訂單佇列讀取失敗：',e);}
   finally{deliveryBridgePolling=false;}
 }
-function startDeliveryBridgePolling(){if(deliveryBridgeTimer)return;pollDeliveryBridge();deliveryBridgeTimer=setInterval(pollDeliveryBridge,2500)}
+function startDeliveryBridgePolling(){if(deliveryBridgeTimer)return;pollDeliveryBridge();deliveryBridgeTimer=setInterval(pollDeliveryBridge,1500)}
 startDeliveryBridgePolling();
 
 boot().catch(e=>{console.error(e);showLogin('載入失敗：'+e.message)});
