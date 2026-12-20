@@ -504,6 +504,25 @@ let kitchenRefreshPending=false;
 let kitchenRefreshTimer=null;
 let kitchenPollTimer=null;
 
+async function fetchKitchenOrders(table,columns){
+  const pageSize=1000;
+  let from=0;
+  const rows=[];
+  while(true){
+    const {data,error}=await sb.from(table).select(columns)
+      .or('status.is.null,status.not.in.(completed,cancelled)')
+      .order('created_at',{ascending:true})
+      .order('id',{ascending:true})
+      .range(from,from+pageSize-1);
+    if(error)return {data:null,error};
+    const page=data||[];
+    rows.push(...page);
+    if(page.length<pageSize)break;
+    from+=pageSize;
+  }
+  return {data:rows,error:null};
+}
+
 async function refresh(){
   if(kitchenRefreshInFlight){
     kitchenRefreshPending=true;
@@ -513,11 +532,9 @@ async function refresh(){
   try{
     do{
       kitchenRefreshPending=false;
-      const start=new Date();start.setHours(0,0,0,0);
-      const end=new Date(start);end.setDate(end.getDate()+1);
       const [p,c]=await Promise.all([
-        sb.from('pos_orders').select('*').gte('created_at',start.toISOString()).lt('created_at',end.toISOString()).order('created_at',{ascending:true}),
-        sb.from('customer_orders').select('id,customer_name,customer_phone,line_display_name,pickup_time,items,total_amount,note,status,created_at,daily_sequence').gte('created_at',start.toISOString()).lt('created_at',end.toISOString()).order('created_at',{ascending:true})
+        fetchKitchenOrders('pos_orders','*'),
+        fetchKitchenOrders('customer_orders','id,customer_name,customer_phone,line_display_name,pickup_time,items,total_amount,note,status,created_at,daily_sequence')
       ]);
       if(p.error){
         console.error('POS 訂單讀取失敗',p.error);
