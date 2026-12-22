@@ -939,6 +939,22 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 .cash-drawer-log-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}.cash-drawer-log-main strong{font-size:16px;color:#352a20;font-variant-numeric:tabular-nums}.cash-drawer-log-main small{font-size:12px;color:#8a7968}.cash-drawer-log-status{font-size:12px;font-weight:850;color:#39734c;white-space:nowrap}
 @media(max-width:700px){.quick-options .quick-page{grid-template-rows:repeat(2,minmax(48px,auto));gap:4px}.quick-options .quick-page-nav{flex-basis:60px;font-size:11px;padding:3px}.quick-options .drawer-page-action strong{font-size:12px}.quick-options .drawer-page-action small{font-size:10px}.cash-drawer-log-row{padding:11px;gap:9px}.cash-drawer-log-main strong{font-size:14px}}
 </style>
+
+<style id="quick-action-redesign">
+#quick-page-2{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr)!important;gap:12px!important;align-items:stretch!important}
+#quick-page-2 .drawer-page-action{grid-column:auto!important;grid-row:auto!important;position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:88px;padding:12px 8px!important;gap:9px!important;border:1px solid #d8c3a8!important;border-radius:17px!important;background:linear-gradient(150deg,#fffdf8 0%,#f2e5d2 100%)!important;color:#493727!important;box-shadow:0 4px 12px #49372712, inset 0 1px 0 #ffffff!important;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+#quick-page-2 .drawer-page-action:before{content:"";position:absolute;z-index:-1;width:110px;height:110px;right:-38px;top:-48px;border-radius:50%;background:#ffffff70}
+#quick-page-2 .drawer-page-action:hover{transform:translateY(-2px);box-shadow:0 7px 16px #49372720!important;border-color:#b99a75!important}
+#quick-page-2 .drawer-page-action:active{transform:scale(.97)}
+#quick-page-2 .drawer-page-icon{width:42px!important;height:42px!important;flex:0 0 42px;border-radius:14px!important;background:#5c432e!important;color:#fff!important;font-size:25px!important;box-shadow:0 3px 7px #49372725}
+#quick-page-2 .drawer-page-action strong{font-size:clamp(14px,1.15vw,18px)!important;font-weight:950;letter-spacing:.3px}
+#quick-page-2 .discount-page-action{background:linear-gradient(150deg,#fffaf3 0%,#f5dfc9 100%)!important;border-color:#dfb995!important;color:#754326!important}
+#quick-page-2 .discount-page-action .drawer-page-icon{background:#b96d35!important}
+#quick-page-2 .drawer-page-action:focus-visible{outline:3px solid #b87943;outline-offset:2px}
+@media(max-width:700px){#quick-page-2{gap:7px!important}#quick-page-2 .drawer-page-action{min-height:72px;padding:8px 4px!important;gap:6px!important;border-radius:13px!important}#quick-page-2 .drawer-page-icon{width:36px!important;height:36px!important;flex-basis:36px;font-size:21px!important;border-radius:11px!important}#quick-page-2 .drawer-page-action strong{font-size:12px!important;white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){#quick-page-2 .drawer-page-action{transition:none}}
+</style>
+
 </head><body>
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
 <div id="app" class="app" style="display:none">
