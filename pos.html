@@ -954,6 +954,23 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 @media(max-width:700px){#quick-page-2{gap:7px!important}#quick-page-2 .drawer-page-action{min-height:72px;padding:8px 4px!important;gap:6px!important;border-radius:13px!important}#quick-page-2 .drawer-page-icon{width:36px!important;height:36px!important;flex-basis:36px;font-size:21px!important;border-radius:11px!important}#quick-page-2 .drawer-page-action strong{font-size:12px!important;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){#quick-page-2 .drawer-page-action{transition:none}}
 </style>
+<style id="cart-group-style">
+#quick-page-2{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#quick-page-2 .group-page-action{background:linear-gradient(150deg,#f7fbf8 0%,#dcebe1 100%)!important;border-color:#b7d1bf!important;color:#315b40!important}
+#quick-page-2 .group-page-action .drawer-page-icon{background:#4d8060!important}
+#categories .cart-group-note-editor{grid-column:span 2;display:flex;align-items:center;gap:6px;min-width:190px;padding:4px 7px;border:1px solid #d7b78f;border-radius:10px;background:#fffaf2}
+#categories .cart-group-note-editor input{width:125px;min-width:0;border:0;outline:0;background:transparent;color:#493727;font-size:13px}
+#categories .cart-group-note-editor button{border:0;border-radius:7px;background:#5c432e;color:#fff;padding:6px 9px;font-weight:800;white-space:nowrap}
+.cart-person-group{margin:0 0 8px;padding:0 0 5px}
+.cart-person-divider{display:flex;align-items:center;gap:8px;margin:9px 0 7px;color:#8b6540;font-size:12px;font-weight:950;white-space:nowrap}
+.cart-person-divider:before,.cart-person-divider:after{content:"";height:2px;flex:1;background:linear-gradient(90deg,#c49b70,#ead9c5)}
+.cart-person-divider:first-child{margin-top:2px}
+.bulk-option-group-wrap[hidden]{display:none!important}
+.bulk-option-group-wrap{display:flex;flex-direction:column;gap:7px;margin:0 0 14px;padding:11px 12px;border:1px solid #e3d2bd;border-radius:12px;background:#fbf5ec}
+.bulk-option-group-wrap label{font-size:13px;font-weight:900;color:#63482f}
+.bulk-option-group-wrap select{width:100%;min-height:42px;padding:8px 10px;border:1px solid #d6c2a8;border-radius:9px;background:#fff;color:#493727;font-size:15px}
+@media(max-width:700px){#quick-page-2{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}#quick-page-2 .drawer-page-action{padding:6px 2px!important}#quick-page-2 .drawer-page-action strong{font-size:11px!important}.cart-group-note-editor{min-width:0!important}.cart-group-note-editor input{width:90px!important}}
+</style>
 
 </head><body>
 <div id="login" class="login" style="display:none"><section class="malinji-login-card"><div class="malinji-login-brand"><span class="malinji-login-mark">🍢</span><span><strong>馬鈴吉碳烤</strong><small>MALINJI · STORE SYSTEM</small></span></div><h2>店家登入</h2><p class="malinji-login-hint">登入後即可使用 POS 收銀與訂單管理功能。</p><label for="email">店家 Email</label><input id="email" type="email" autocomplete="username" placeholder="請輸入登入 Email"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="請輸入密碼"><button onclick="signIn()">登入系統</button><p id="login-error" class="malinji-login-error"></p><p class="malinji-login-foot">店務管理系統・安全登入</p></section></div>
@@ -969,7 +986,7 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 </div></aside>
 <main>
 <section id="cashier">
-<div class="layout"><section class="panel product-panel"><div class="category" id="categories"></div><div class="products" id="products"><div class="empty">載入品項中…</div></div><div class="quick-options" id="quick-options"><div class="quick-page active" id="quick-page-1"><div class="quick-group spice-group"><strong>辣度</strong><div class="quick-buttons" id="quick-spice"></div></div><div class="quick-group"><strong>醬料</strong><div class="quick-buttons" id="quick-sauce"></div></div><div class="quick-group"><strong>胡椒</strong><div class="quick-buttons" id="quick-pepper"></div></div></div><div class="quick-page" id="quick-page-2"><button type="button" class="drawer-page-action" onclick="openCashDrawer({source:'manual'})"><span class="drawer-page-icon">↗</span><strong>打開收銀台</strong></button><button type="button" class="drawer-page-action discount-page-action" onclick="openDiscountDialog()"><span class="drawer-page-icon">−</span><strong>折扣</strong></button></div><button type="button" class="quick-page-nav" id="quick-page-nav" onclick="toggleQuickOptionsPage()" aria-label="下一頁">下一頁 <span>›</span></button></div></section>
+<div class="layout"><section class="panel product-panel"><div class="category" id="categories"></div><div class="products" id="products"><div class="empty">載入品項中…</div></div><div class="quick-options" id="quick-options"><div class="quick-page active" id="quick-page-1"><div class="quick-group spice-group"><strong>辣度</strong><div class="quick-buttons" id="quick-spice"></div></div><div class="quick-group"><strong>醬料</strong><div class="quick-buttons" id="quick-sauce"></div></div><div class="quick-group"><strong>胡椒</strong><div class="quick-buttons" id="quick-pepper"></div></div></div><div class="quick-page" id="quick-page-2"><button type="button" class="drawer-page-action" onclick="openCashDrawer({source:'manual'})"><span class="drawer-page-icon">↗</span><strong>打開收銀台</strong></button><button type="button" class="drawer-page-action discount-page-action" onclick="openDiscountDialog()"><span class="drawer-page-icon">−</span><strong>折扣</strong></button><button type="button" class="drawer-page-action group-page-action" onclick="startCartGroup()"><span class="drawer-page-icon">≋</span><strong>群組劃分</strong></button></div><button type="button" class="quick-page-nav" id="quick-page-nav" onclick="toggleQuickOptionsPage()" aria-label="下一頁">下一頁 <span>›</span></button></div></section>
 <aside class="panel cart-panel"><div class="cart-head"><div class="cart-head-channel-actions"><span id="cart-channel" class="pill">現場</span><button type="button" id="backfill-start-btn" class="backfill-start-btn" onclick="openDeliveryBackfillPicker()">外送補登</button></div><div class="cart-head-tools"><span class="bulk-settings-label">設定全部</span><button type="button" class="bulk-setting-btn" onclick="openBulkOptionDialog('spice_level')">辣度</button><button type="button" class="bulk-setting-btn" onclick="openBulkOptionDialog('sauce_level')">醬料</button><button type="button" class="bulk-setting-btn" onclick="openBulkOptionDialog('pepper_level')">胡椒</button></div></div><div class="cart-table-head"><span>商品名稱</span><span>價格</span><span>數量</span><span>小計</span></div><div id="cart" class="cart-scroll"></div><div class="cart-footer"><div id="cart-selected-actions" class="cart-selected-actions"></div><div class="cart-qty-total"><span>商品總數量</span><span id="cart-quantity">0</span></div><div class="sum"><span>訂單總金額</span><span id="total">$0</span></div><button id="submit" class="submit" onclick="submitOrder()">送出訂單</button></div></aside></div>
 </section>
 <section id="cash-drawer-logs" class="orders cash-drawer-logs-view" style="display:none">
@@ -1102,7 +1119,7 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 </section>
 </main></div>
 <div id="settings-applied-overlay" class="settings-toast-overlay" role="status" aria-live="polite"><div class="settings-toast-card"><div class="settings-toast-icon">✓</div><h3>設定已套用</h3><p>新的介面設定已保存並立即生效。</p><button type="button" onclick="closeSettingsAppliedToast()">知道了</button></div></div>
-<div id="bulk-option-overlay" class="bulk-option-overlay" onclick="if(event.target===this)closeBulkOptionDialog()"><div class="bulk-option-dialog" role="dialog" aria-modal="true"><h2 id="bulk-option-title">設定全部商品</h2><p id="bulk-option-description">選擇要套用到目前點餐商品的設定。</p><div id="bulk-option-values" class="bulk-option-values"></div><div class="bulk-option-actions"><button type="button" onclick="closeBulkOptionDialog()">取消</button><button type="button" class="confirm" onclick="confirmBulkOption()">全部套用</button></div></div></div>
+<div id="bulk-option-overlay" class="bulk-option-overlay" onclick="if(event.target===this)closeBulkOptionDialog()"><div class="bulk-option-dialog" role="dialog" aria-modal="true"><h2 id="bulk-option-title">設定全部商品</h2><p id="bulk-option-description">選擇要套用到目前點餐商品的設定。</p><div id="bulk-option-group-wrap" class="bulk-option-group-wrap" hidden><label for="bulk-option-group">選擇要設定的對象</label><select id="bulk-option-group"></select></div><div id="bulk-option-values" class="bulk-option-values"></div><div class="bulk-option-actions"><button type="button" onclick="closeBulkOptionDialog()">取消</button><button type="button" class="confirm" onclick="confirmBulkOption()">全部套用</button></div></div></div>
 <div id="background-color-overlay" class="color-wheel-overlay" onclick="if(event.target===this)closeBackgroundColorPicker()"><div class="color-wheel-dialog" role="dialog" aria-modal="true" aria-labelledby="color-wheel-title"><h2 id="color-wheel-title">調整顏色</h2><p>按住圓形調色盤並滑動，選擇想要的背景顏色</p><div class="color-wheel-canvas-wrap"><canvas id="background-color-wheel" class="wheel" width="368" height="368"></canvas></div><div class="color-wheel-preview"><span id="background-color-swatch" class="color-wheel-swatch"></span><span id="background-color-hex">#F6F3EE</span></div><div class="color-wheel-actions"><button type="button" class="color-wheel-cancel" onclick="closeBackgroundColorPicker()">取消</button><button type="button" class="color-wheel-save" onclick="saveBackgroundColor()">保存</button></div></div></div>
 <div id="edit-overlay" class="edit-overlay" onclick="if(event.target===this)closeEditOrder()"><div class="edit-dialog"><h3 id="edit-title">修改訂單</h3><div id="edit-body"></div><div class="edit-actions"><button type="button" class="edit-cancel" onclick="closeEditOrder()">取消</button><button type="button" class="edit-save" onclick="saveEditOrder()">儲存修改</button></div></div></div>
 <div id="edit-option-overlay" class="edit-option-overlay" role="dialog" aria-modal="true" onclick="if(event.target===this)closeEditItemOptionDialog()"><div class="edit-option-dialog"><h2 id="edit-option-title">設定商品選項</h2><div id="edit-option-dialog-buttons" class="edit-option-buttons"></div><div class="edit-option-dialog-actions"><button type="button" onclick="closeEditItemOptionDialog()">取消</button><button type="button" class="confirm" onclick="confirmEditItemOption()">確定</button></div></div></div>
@@ -1131,6 +1148,7 @@ const CHANNELS={onsite:{label:'現場',color:'#f8eddb'},ubereats:{label:'UberEat
 const CATEGORY_ORDER=['碳烤伴餐類','雞肉類','牛肉類','豬肉類','羊肉類','海鮮類','蔬菜類','炸物類','飲品類'];
 let products=[],images={},menuSettings={},giftDrinkIds=[],soldOutDrinkIds=[],rates={ubereatsCommissionRate:0,foodpandaCommissionRate:0},channel='onsite',category='碳烤伴餐類',cart={},giftQty={},orderDiscountAmount=0,discountInputValue='',orders=[],orderFilter='all',realtime=null,quickOptions={spice_level:'不辣',sauce_level:null,pepper_level:null},selectedCartKey=null,selectedOrderDate=localDate(new Date()),submittingOrder=false,pickerYear=null,pickerMonth=null,tempPickerDate=null;
 let quickOptionsPage=0,cashDrawerSelectedDate=localDate(new Date()),cashDrawerPickerYear=null,cashDrawerPickerMonth=null,cashDrawerTempPickerDate=null;
+let cartGroups=[{id:'group-1',name:'未註記'}],activeCartGroupId='group-1',cartGroupCounter=1,pendingCartGroup=false;
 const CASH_DRAWER_LOG_KEY='malinji_pos_cash_drawer_logs_v1';
 let deliveryBackfillMode=false,deliveryBackfillPlatform='',deliveryBackfillOrderNo='',deliveryBackfillDate='',backfillDraftDate='',backfillPickerMonth=new Date();
 let customerOnlineOrders=[],selectedCustomerOrderDate=localDate(new Date()),customerPickerYear=null,customerPickerMonth=null,customerTempPickerDate=null;
@@ -1176,14 +1194,18 @@ function renderCategories(){
   const box=document.getElementById('categories');if(!box)return;
   const cats=CATEGORY_ORDER.filter(c=>products.some(p=>productCategory(p)===c));
   const buttons=cats.map(c=>`<button type="button" class="${category===c?'active':''}" data-category-name="${c}" style="--category-item-bg:${getCategoryButtonColor(c)}" onclick="setCategory('${c}')">${c}</button>`);
-  if(deliveryBackfillMode){
-    const drinkIndex=cats.indexOf('飲品類');
-    const insertAt=drinkIndex>=0?drinkIndex+1:buttons.length;
-    buttons.splice(insertAt,0,`<button type="button" class="backfill-order-number-btn" onclick="inputDeliveryBackfillOrderNo()">${deliveryBackfillOrderNo?'單號：'+esc(deliveryBackfillOrderNo):'輸入單號'}</button>`);
-  }
+  const drinkIndex=cats.indexOf('飲品類');
+  const insertAt=drinkIndex>=0?drinkIndex+1:buttons.length;
+  if(deliveryBackfillMode)buttons.splice(insertAt,0,`<button type="button" class="backfill-order-number-btn" onclick="inputDeliveryBackfillOrderNo()">${deliveryBackfillOrderNo?'單號：'+esc(deliveryBackfillOrderNo):'輸入單號'}</button>`);
+  if(pendingCartGroup)buttons.splice(insertAt+(deliveryBackfillMode?1:0),0,`<div class="cart-group-note-editor"><input id="cart-group-note-input" type="text" maxlength="24" placeholder="輸入這一組的註記" onkeydown="if(event.key==='Enter')confirmCartGroup()"><button type="button" onclick="confirmCartGroup()">確認</button></div>`);
   box.innerHTML=buttons.join('');
   applyCategoryButtonStyle();
+  if(pendingCartGroup)setTimeout(()=>document.getElementById('cart-group-note-input')?.focus(),0);
 }
+function startCartGroup(){if(deliveryBackfillMode){alert('外送補登暫不支援群組劃分。');return}pendingCartGroup=true;renderCategories()}
+function confirmCartGroup(){const input=document.getElementById('cart-group-note-input'),name=String(input?.value||'').trim();if(!name){alert('請輸入這一組的註記，例如：小明。');input?.focus();return}cartGroupCounter++;const id='group-'+cartGroupCounter;cartGroups.push({id,name});activeCartGroupId=id;pendingCartGroup=false;renderCategories();renderCart()}
+function resetCartGroups(){cartGroups=[{id:'group-1',name:'未註記'}];activeCartGroupId='group-1';cartGroupCounter=1;pendingCartGroup=false}
+function cartItemKey(item){return [String(item.product_id),item.spice_level||'',item.sauce_level||'',item.pepper_level||'',item.group_id||'group-1'].join('|')}
 function setCategory(c){category=c;renderCategories();renderProducts()}
 function setChannel(c){
   if(deliveryBackfillMode){alert('請先結束外送補登，再切換收銀通路。');return}
@@ -1210,7 +1232,7 @@ function startDeliveryBackfill(platform){
   deliveryBackfillOrderNo='';
   deliveryBackfillDate=new Date().toLocaleDateString('en-CA');
   channel=platform;
-  cart={};giftQty={};orderDiscountAmount=0;selectedCartKey=null;
+  cart={};giftQty={};orderDiscountAmount=0;selectedCartKey=null;resetCartGroups();
   const label=platform==='ubereats'?'UberEats':'foodpanda';
   const channelEl=document.getElementById('cart-channel');
   channelEl.outerHTML=`<button type="button" id="cart-channel" class="backfill-finish-btn" onclick="openBackfillFinishDialog()">結束補登</button>`;
@@ -1285,7 +1307,7 @@ async function finishDeliveryBackfill(){
 function resetDeliveryBackfill(){
   const savedPlatform=deliveryBackfillPlatform;
   deliveryBackfillMode=false;deliveryBackfillPlatform='';deliveryBackfillOrderNo='';deliveryBackfillDate='';
-  cart={};giftQty={};selectedCartKey=null;
+  cart={};giftQty={};selectedCartKey=null;resetCartGroups();
   channel='onsite';
   const old=document.getElementById('cart-channel');
   if(old)old.outerHTML='<span id="cart-channel" class="pill">現場</span>';
@@ -1301,7 +1323,7 @@ function toggleQuickOptionsPage(){quickOptionsPage=quickOptionsPage===0?1:0;rend
   const next=quickOptions[key]===value?null:value;quickOptions[key]=next;
   if(selectedCartKey&&cart[selectedCartKey]){
     const oldKey=selectedCartKey,item=cart[oldKey],updated={...item,[key]:next};
-    const newKey=[String(updated.product_id),updated.spice_level||'',updated.sauce_level||'',updated.pepper_level||''].join('|');
+    const newKey=cartItemKey(updated);
     if(newKey!==oldKey){if(cart[newKey])cart[newKey].quantity+=updated.quantity;else cart[newKey]=updated;delete cart[oldKey];selectedCartKey=newKey}else cart[oldKey]=updated;
     renderCart();
   }
@@ -1323,12 +1345,12 @@ function confirmBulkSpice(){
   const spice=chosen.value,nextCart={};
   for(const item of Object.values(cart)){
     const updated={...item,spice_level:spice};
-    const key=[String(updated.product_id),updated.spice_level||'',updated.sauce_level||'',updated.pepper_level||''].join('|');
+    const key=cartItemKey(updated);
     if(nextCart[key])nextCart[key].quantity+=updated.quantity;else nextCart[key]=updated;
   }
   cart=nextCart;selectedCartKey=null;quickOptions.spice_level=spice;renderCart();renderQuickOptions();closeBulkSpiceDialog();
 }
-function selectCartRow(id){if(!cart[id])return;selectedCartKey=id;quickOptions={spice_level:cart[id].spice_level||'不辣',sauce_level:cart[id].sauce_level||null,pepper_level:cart[id].pepper_level||null};renderCart();renderQuickOptions()}
+function selectCartRow(id){if(!cart[id])return;selectedCartKey=id;activeCartGroupId=cart[id].group_id||'group-1';quickOptions={spice_level:cart[id].spice_level||'不辣',sauce_level:cart[id].sauce_level||null,pepper_level:cart[id].pepper_level||null};renderCart();renderQuickOptions()}
 
 function productDisplayName(p){return p.name||p.product_name||p.title||p.item_name||p.display_name||'未命名商品'}
 function renderProducts(){
@@ -1361,13 +1383,13 @@ function renderProducts(){
     }).join('') || '<div class="empty">沒有符合的品項</div>';
 }
 
-function addItem(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;const price=priceFor(p);if(price===null){alert('抽成率為 100%，無法計算打平售價');return}const productId=String(p.id),options={...quickOptions},key=[productId,options.spice_level||'',options.sauce_level||'',options.pepper_level||''].join('|');cart[key]??={product_id:p.id,name:productDisplayName(p),quantity:0,unit_price:price,image_url:(typeof images[productId]==='string'?images[productId]:images[productId]?.url)||'',category:productCategory(p),...options};cart[key].quantity++;cart[key].unit_price=price;selectedCartKey=key;renderCart();requestAnimationFrame(()=>{const cartView=document.getElementById('cart');if(cartView)cartView.scrollTo({top:cartView.scrollHeight,behavior:'smooth'});})}
+function addItem(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;const price=priceFor(p);if(price===null){alert('抽成率為 100%，無法計算打平售價');return}const productId=String(p.id),options={...quickOptions},group=cartGroups.find(g=>g.id===activeCartGroupId)||cartGroups[0],item={product_id:p.id,name:productDisplayName(p),quantity:0,unit_price:price,image_url:(typeof images[productId]==='string'?images[productId]:images[productId]?.url)||'',category:productCategory(p),group_id:group.id,group_note:group.name,...options},key=cartItemKey(item);cart[key]??=item;cart[key].quantity++;cart[key].unit_price=price;selectedCartKey=key;renderCart();requestAnimationFrame(()=>{const cartView=document.getElementById('cart');if(cartView)cartView.scrollTo({top:cartView.scrollHeight,behavior:'smooth'});})}
 function adjust(id,delta){if(!cart[id])return;cart[id].quantity+=delta;if(cart[id].quantity<=0){delete cart[id];if(selectedCartKey===id)selectedCartKey=null}renderCart()}
 function removeItem(id){if(!cart[id])return;delete cart[id];if(selectedCartKey===id)selectedCartKey=null;renderCart()}
 function clearCart(){if(!Object.keys(cart).length&&!Object.keys(giftQty).length)return;openClearCartDialog()}
 function openClearCartDialog(){const overlay=document.getElementById('clear-cart-overlay');if(!overlay)return;overlay.classList.add('show');document.body.style.overflow='hidden';const cancel=overlay.querySelector('.clear-cart-cancel');if(cancel)cancel.focus()}
 function closeClearCartDialog(){const overlay=document.getElementById('clear-cart-overlay');if(!overlay)return;overlay.classList.remove('show');document.body.style.overflow=''}
-function confirmClearCart(){cart={};giftQty={};orderDiscountAmount=0;selectedCartKey=null;renderCart();closeClearCartDialog()}
+function confirmClearCart(){cart={};giftQty={};orderDiscountAmount=0;selectedCartKey=null;resetCartGroups();renderCategories();renderCart();closeClearCartDialog()}
 function openDiscountDialog(){if(deliveryBackfillMode){alert('外送補登期間不可使用折扣。');return}if(!Object.keys(cart).length){alert('請先選擇餐點，再設定折扣。');return}discountInputValue=orderDiscountAmount?String(orderDiscountAmount):'';updateDiscountDisplay();document.getElementById('discount-overlay')?.classList.add('show')}
 function closeDiscountDialog(){document.getElementById('discount-overlay')?.classList.remove('show')}
 function updateDiscountDisplay(){const display=document.getElementById('discount-display');if(display)display.textContent=discountInputValue||'0'}
@@ -1382,7 +1404,29 @@ function changeGiftQty(id,delta){const max=giftLimit(),current=Number(giftQty[id
 function editSelectedBackfillPrice(){if(!deliveryBackfillMode){alert('修改價格僅限外送補登期間使用。');return}if(!selectedCartKey||!cart[selectedCartKey]){alert('請先選擇要修改價格的商品。');return}const item=cart[selectedCartKey];document.getElementById('backfill-price-title').textContent='修改 '+item.name+' 的價格';document.getElementById('backfill-price-input').value=String(item.unit_price);document.getElementById('backfill-price-overlay')?.classList.add('show');setTimeout(()=>document.getElementById('backfill-price-input')?.focus(),50)}
 function closeBackfillPriceDialog(){document.getElementById('backfill-price-overlay')?.classList.remove('show')}
 function saveBackfillPrice(){if(!deliveryBackfillMode||!selectedCartKey||!cart[selectedCartKey]){closeBackfillPriceDialog();return}const raw=document.getElementById('backfill-price-input')?.value,price=Number(raw);if(raw===''||!Number.isFinite(price)||price<0){alert('請輸入有效的價格。');return}cart[selectedCartKey].unit_price=price;closeBackfillPriceDialog();renderCart()}
-function renderCart(){if(!Object.keys(cart).length)orderDiscountAmount=0;else orderDiscountAmount=Math.min(orderDiscountAmount,paidTotal());let excess=Math.max(0,selectedGiftCount()-giftLimit());for(const id of Object.keys(giftQty).reverse()){if(excess<=0)break;const take=Math.min(excess,Number(giftQty[id])||0);giftQty[id]-=take;excess-=take;if(giftQty[id]<=0)delete giftQty[id]}const entries=Object.entries(cart),total=paidTotal(),drinks=products.filter(p=>giftDrinkIds.includes(String(p.id))&&!soldOutDrinkIds.has(String(p.id)));const spiceOrder=['不辣','微辣','小辣','中辣','大辣','辣包'];const row=([id,i])=>`<div class="cart-row ${selectedCartKey===id?'selected':''}" onclick="selectCartRow('${esc(id)}')"><div class="cart-product-cell"><div class="cart-product-meta"><strong title="${esc(i.name)}">${esc(i.name)}</strong>${(i.sauce_level||i.pepper_level)?`<small class="cart-item-options">${[i.sauce_level&&esc(i.sauce_level),i.pepper_level&&esc(i.pepper_level)].filter(Boolean).join('・')}</small>`:''}</div></div><div class="cart-unit-price">${money(i.unit_price)}</div><div class="cart-qty-cell">${i.quantity}</div><div class="cart-line-subtotal">${money(i.quantity*i.unit_price)}</div></div>`;let html=entries.length?spiceOrder.map(spice=>{const group=entries.filter(([,i])=>(i.spice_level||'不辣')===spice);return group.length?`<section class="cart-spice-group"><div class="cart-spice-title">${spice}</div>${group.map(row).join('')}</section>`:''}).join(''):'<div class="cart-empty">尚未選擇餐點</div>';if(channel==='onsite'&&giftLimit()>0){html+=`<div class="gift-panel"><h3>🎁 滿額贈飲料｜可選 ${giftLimit()} 杯，已選 ${selectedGiftCount()} 杯</h3>${drinks.map(p=>{const id=String(p.id),qty=Number(giftQty[id])||0;return `<div class="gift-row"><strong>${esc(p.name)}</strong><div class="gift-controls"><button onclick="changeGiftQty('${esc(id)}',-1)">−</button><b>${qty}</b><button onclick="changeGiftQty('${esc(id)}',1)" ${selectedGiftCount()>=giftLimit()?'disabled':''}>＋</button></div></div>`}).join('')||'<small>目前沒有可供贈送的飲料（可能尚未設定或皆已售完）</small>'}</div>`}document.getElementById('cart').innerHTML=html;const actionBox=document.getElementById('cart-selected-actions');const selectedItem=selectedCartKey&&cart[selectedCartKey]?cart[selectedCartKey]:null;if(actionBox){actionBox.innerHTML=entries.length?`${selectedItem?`<div class="cart-selected-name">已選擇：${esc(selectedItem.name)} <small>(${esc(selectedItem.spice_level||'不辣')})</small></div><div class="cart-selected-controls"><div class="cart-selected-left"><button type="button" class="cart-action-delete" onclick="removeItem('${esc(selectedCartKey)}')">刪除商品</button>${deliveryBackfillMode?`<button type="button" class="cart-action-price" onclick="editSelectedBackfillPrice()">修改價格</button>`:''}</div><div class="cart-action-qty"><button type="button" onclick="adjust('${esc(selectedCartKey)}',-1)">−</button><b>${selectedItem.quantity}</b><button type="button" onclick="adjust('${esc(selectedCartKey)}',1)">＋</button></div></div>`:''}<button type="button" class="cart-action-delete" style="width:100%;margin-top:${selectedItem?'8px':'0'};min-height:42px" onclick="clearCart()">全部刪除目前點餐</button>`:'';actionBox.style.display=entries.length?'block':'none'}document.getElementById('total').textContent=money(Math.max(0,total-orderDiscountAmount));const totalLabel=document.querySelector('.sum');if(totalLabel){let discountRow=document.getElementById('cart-discount-row');if(orderDiscountAmount>0){if(!discountRow){discountRow=document.createElement('div');discountRow.id='cart-discount-row';discountRow.className='discount-summary';totalLabel.parentNode.insertBefore(discountRow,totalLabel)}discountRow.innerHTML=`<span>折扣</span><span>-${money(orderDiscountAmount)}</span>`}else discountRow?.remove()}document.getElementById('cart-quantity').textContent=Object.values(cart).reduce((n,i)=>n+i.quantity,0)+selectedGiftCount()}
+function renderCart(){
+  if(!Object.keys(cart).length)orderDiscountAmount=0;else orderDiscountAmount=Math.min(orderDiscountAmount,paidTotal());
+  let excess=Math.max(0,selectedGiftCount()-giftLimit());
+  for(const id of Object.keys(giftQty).reverse()){if(excess<=0)break;const take=Math.min(excess,Number(giftQty[id])||0);giftQty[id]-=take;excess-=take;if(giftQty[id]<=0)delete giftQty[id]}
+  const entries=Object.entries(cart),total=paidTotal(),drinks=products.filter(p=>giftDrinkIds.includes(String(p.id))&&!soldOutDrinkIds.has(String(p.id)));
+  const spiceOrder=['不辣','微辣','小辣','中辣','大辣','辣包'];
+  const row=([id,i])=>`<div class="cart-row ${selectedCartKey===id?'selected':''}" onclick="selectCartRow('${esc(id)}')"><div class="cart-product-cell"><div class="cart-product-meta"><strong title="${esc(i.name)}">${esc(i.name)}</strong>${(i.sauce_level||i.pepper_level)?`<small class="cart-item-options">${[i.sauce_level&&esc(i.sauce_level),i.pepper_level&&esc(i.pepper_level)].filter(Boolean).join('・')}</small>`:''}</div></div><div class="cart-unit-price">${money(i.unit_price)}</div><div class="cart-qty-cell">${i.quantity}</div><div class="cart-line-subtotal">${money(i.quantity*i.unit_price)}</div></div>`;
+  let html=entries.length?cartGroups.map((person,index)=>{
+    const personEntries=entries.filter(([,item])=>(item.group_id||'group-1')===person.id);
+    if(!personEntries.length)return '';
+    const divider=index>0?`<div class="cart-person-divider"><span>${esc(person.name)} 的餐點</span></div>`:`<div class="cart-person-divider"><span>${esc(person.name)} 的餐點</span></div>`;
+    const groups=spiceOrder.map(spice=>{const group=personEntries.filter(([,item])=>(item.spice_level||'不辣')===spice);return group.length?`<section class="cart-spice-group"><div class="cart-spice-title">${spice}</div>${group.map(row).join('')}</section>`:''}).join('');
+    return `<section class="cart-person-group">${divider}${groups}</section>`;
+  }).join(''):'<div class="cart-empty">尚未選擇餐點</div>';
+  if(channel==='onsite'&&giftLimit()>0){html+=`<div class="gift-panel"><h3>🎁 滿額贈飲料｜可選 ${giftLimit()} 杯，已選 ${selectedGiftCount()} 杯</h3>${drinks.map(p=>{const id=String(p.id),qty=Number(giftQty[id])||0;return `<div class="gift-row"><strong>${esc(p.name)}</strong><div class="gift-controls"><button onclick="changeGiftQty('${esc(id)}',-1)">−</button><b>${qty}</b><button onclick="changeGiftQty('${esc(id)}',1)" ${selectedGiftCount()>=giftLimit()?'disabled':''}>＋</button></div></div>`}).join('')||'<small>目前沒有可供贈送的飲料（可能尚未設定或皆已售完）</small>'}</div>`}
+  document.getElementById('cart').innerHTML=html;
+  const actionBox=document.getElementById('cart-selected-actions'),selectedItem=selectedCartKey&&cart[selectedCartKey]?cart[selectedCartKey]:null;
+  if(actionBox){actionBox.innerHTML=entries.length?`${selectedItem?`<div class="cart-selected-name">已選擇：${esc(selectedItem.name)} <small>(${esc(selectedItem.spice_level||'不辣')})${selectedItem.group_note?`・${esc(selectedItem.group_note)}`:''}</small></div><div class="cart-selected-controls"><div class="cart-selected-left"><button type="button" class="cart-action-delete" onclick="removeItem('${esc(selectedCartKey)}')">刪除商品</button>${deliveryBackfillMode?`<button type="button" class="cart-action-price" onclick="editSelectedBackfillPrice()">修改價格</button>`:''}</div><div class="cart-action-qty"><button type="button" onclick="adjust('${esc(selectedCartKey)}',-1)">−</button><b>${selectedItem.quantity}</b><button type="button" onclick="adjust('${esc(selectedCartKey)}',1)">＋</button></div></div>`:''}<button type="button" class="cart-action-delete" style="width:100%;margin-top:${selectedItem?'8px':'0'};min-height:42px" onclick="clearCart()">全部刪除目前點餐</button>`:'';actionBox.style.display=entries.length?'block':'none'}
+  document.getElementById('total').textContent=money(Math.max(0,total-orderDiscountAmount));
+  const totalLabel=document.querySelector('.sum');
+  if(totalLabel){let discountRow=document.getElementById('cart-discount-row');if(orderDiscountAmount>0){if(!discountRow){discountRow=document.createElement('div');discountRow.id='cart-discount-row';discountRow.className='discount-summary';totalLabel.parentNode.insertBefore(discountRow,totalLabel)}discountRow.innerHTML=`<span>折扣</span><span>-${money(orderDiscountAmount)}</span>`}else discountRow?.remove()}
+  document.getElementById('cart-quantity').textContent=Object.values(cart).reduce((n,i)=>n+i.quantity,0)+selectedGiftCount();
+}
 
 async function submitOrder(){
   if(deliveryBackfillMode){alert('外送補登請使用「結束補登」儲存。');return}
@@ -1452,12 +1496,14 @@ async function submitOrder(){
     giftQty={};
     orderDiscountAmount=0;
     selectedCartKey=null;
+    resetCartGroups();
     quickOptions={
       spice_level:'不辣',
       sauce_level:null,
       pepper_level:null
     };
     renderQuickOptions();
+    renderCategories();
     renderCart();
     openSuccess();
 openCashDrawer({source:'order',silent:true});
@@ -1742,9 +1788,9 @@ function showSettingsAppliedToast(message='設定已套用'){const el=document.g
 function closeSettingsAppliedToast(){document.getElementById('settings-applied-overlay')?.classList.remove('show')}
 let bulkOptionField='spice_level';
 const BULK_OPTION_CONFIG={spice_level:{title:'全部設定辣度',description:'',values:['不辣','微辣','小辣','中辣','大辣','辣包'],default:'不辣'},sauce_level:{title:'全部設定醬料',description:'',values:['醬多','醬少','不醬'],default:'醬多'},pepper_level:{title:'全部設定胡椒',description:'',values:['胡椒多','胡椒少','不胡椒'],default:'胡椒多'}};
-function openBulkOptionDialog(field){const cfg=BULK_OPTION_CONFIG[field];if(!cfg)return;if(!Object.keys(cart).length){showSettingsAppliedToast('目前點餐還沒有商品，請先加入商品。');return}bulkOptionField=field;const current=quickOptions[field]||cfg.default;document.getElementById('bulk-option-title').textContent=cfg.title;document.getElementById('bulk-option-description').textContent='';document.getElementById('bulk-option-values').innerHTML=cfg.values.map(v=>`<label><input type="radio" name="bulk-option-value" value="${v}" ${v===current?'checked':''}><span>${v}</span></label>`).join('');document.getElementById('bulk-option-overlay').classList.add('show');document.body.style.overflow='hidden'}
+function openBulkOptionDialog(field){const cfg=BULK_OPTION_CONFIG[field];if(!cfg)return;if(!Object.keys(cart).length){showSettingsAppliedToast('目前點餐還沒有商品，請先加入商品。');return}bulkOptionField=field;const current=quickOptions[field]||cfg.default;document.getElementById('bulk-option-title').textContent=cfg.title;document.getElementById('bulk-option-description').textContent='請先選擇要調整哪一組，再選擇設定內容。';document.getElementById('bulk-option-values').innerHTML=cfg.values.map(v=>`<label><input type="radio" name="bulk-option-value" value="${v}" ${v===current?'checked':''}><span>${v}</span></label>`).join('');const groups=cartGroups.filter(g=>Object.values(cart).some(item=>(item.group_id||'group-1')===g.id)),wrap=document.getElementById('bulk-option-group-wrap'),select=document.getElementById('bulk-option-group');if(wrap&&select){wrap.hidden=groups.length<2;select.innerHTML=`<option value="">請選擇註記對象</option>`+groups.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');select.value=''}document.getElementById('bulk-option-overlay').classList.add('show');document.body.style.overflow='hidden'}
 function closeBulkOptionDialog(){document.getElementById('bulk-option-overlay').classList.remove('show');document.body.style.overflow=''}
-function confirmBulkOption(){const chosen=document.querySelector('input[name="bulk-option-value"]:checked');if(!chosen)return;const field=bulkOptionField,value=chosen.value,nextCart={};for(const item of Object.values(cart)){const updated={...item,[field]:value};const key=[String(updated.product_id),updated.spice_level||'',updated.sauce_level||'',updated.pepper_level||''].join('|');if(nextCart[key])nextCart[key].quantity+=updated.quantity;else nextCart[key]=updated}cart=nextCart;selectedCartKey=null;quickOptions[field]=value;renderCart();renderQuickOptions();closeBulkOptionDialog()}
+function confirmBulkOption(){const chosen=document.querySelector('input[name="bulk-option-value"]:checked');if(!chosen)return;const field=bulkOptionField,value=chosen.value,groupWrap=document.getElementById('bulk-option-group-wrap'),groupId=document.getElementById('bulk-option-group')?.value||'',nextCart={};if(groupWrap&&!groupWrap.hidden&&!groupId){alert('請先選擇要設定的註記對象。');return}for(const item of Object.values(cart)){const updated=(groupId&&(item.group_id||'group-1')===groupId)?{...item,[field]:value}:{...item};const key=cartItemKey(updated);if(nextCart[key])nextCart[key].quantity+=updated.quantity;else nextCart[key]=updated}cart=nextCart;selectedCartKey=null;if(groupId){quickOptions[field]=value;activeCartGroupId=groupId}renderCart();renderQuickOptions();closeBulkOptionDialog()}
 
 let printPickerYear=new Date().getFullYear(),printPickerMonth=new Date().getMonth(),printTempPickerDate='';
 function updatePrintDateTriggerText(){const el=document.getElementById('print-date-trigger-text');if(el)el.textContent=selectedOrderDate||localDate(new Date())}
