@@ -955,13 +955,9 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 @media(prefers-reduced-motion:reduce){#quick-page-2 .drawer-page-action{transition:none}}
 </style>
 <style id="cart-group-style">
-#quick-page-2{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-#quick-page-2 .group-page-action{background:linear-gradient(150deg,#f7fbf8 0%,#dcebe1 100%)!important;border-color:#b7d1bf!important;color:#315b40!important}
-#quick-page-2 .group-page-action .drawer-page-icon{background:#4d8060!important}
-#categories .cart-group-note-editor{grid-column:span 2;display:flex;align-items:center;gap:6px;min-width:190px;padding:4px 7px;border:1px solid #d7b78f;border-radius:10px;background:#fffaf2}
-#categories .cart-group-note-editor strong{min-width:42px;padding:6px 10px;border-radius:7px;background:#f0dfca;color:#493727;font-size:14px;font-weight:950;text-align:center}
-#categories .cart-group-note-editor input{width:125px;min-width:0;border:0;outline:0;background:transparent;color:#493727;font-size:13px}
-#categories .cart-group-note-editor button{border:0;border-radius:7px;background:#5c432e;color:#fff;padding:6px 9px;font-weight:800;white-space:nowrap}
+#categories .cart-group-mode-btn{background:linear-gradient(145deg,#e5f2e8,#c8e2cf)!important;color:#315b40!important;border-color:#9fc5a9!important}
+#categories .cart-group-mode-btn.active{background:linear-gradient(145deg,#4d8060,#356849)!important;color:#fff!important;border-color:#356849!important}
+#categories .cart-group-mode-btn:hover{filter:brightness(.97)}
 .cart-person-group{margin:0 0 8px;padding:0 0 5px}
 .cart-person-divider{display:flex;align-items:center;gap:8px;margin:9px 0 7px;color:#8b6540;font-size:12px;font-weight:950;white-space:nowrap}
 .cart-person-divider:before,.cart-person-divider:after{content:"";height:2px;flex:1;background:linear-gradient(90deg,#c49b70,#ead9c5)}
@@ -970,7 +966,7 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 .bulk-option-group-wrap{display:flex;flex-direction:column;gap:7px;margin:0 0 14px;padding:11px 12px;border:1px solid #e3d2bd;border-radius:12px;background:#fbf5ec}
 .bulk-option-group-wrap label{font-size:13px;font-weight:900;color:#63482f}
 .bulk-option-group-wrap select{width:100%;min-height:42px;padding:8px 10px;border:1px solid #d6c2a8;border-radius:9px;background:#fff;color:#493727;font-size:15px}
-@media(max-width:700px){#quick-page-2{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}#quick-page-2 .drawer-page-action{padding:6px 2px!important}#quick-page-2 .drawer-page-action strong{font-size:11px!important}.cart-group-note-editor{min-width:0!important}.cart-group-note-editor input{width:90px!important}.cart-group-note-editor strong{min-width:34px!important;padding:6px 7px!important}}
+@media(max-width:700px){#quick-page-2{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}#quick-page-2 .drawer-page-action{padding:8px 4px!important}#quick-page-2 .drawer-page-action strong{font-size:12px!important}}
 </style>
 
 </head><body>
@@ -987,7 +983,7 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 </div></aside>
 <main>
 <section id="cashier">
-<div class="layout"><section class="panel product-panel"><div class="category" id="categories"></div><div class="products" id="products"><div class="empty">載入品項中…</div></div><div class="quick-options" id="quick-options"><div class="quick-page active" id="quick-page-1"><div class="quick-group spice-group"><strong>辣度</strong><div class="quick-buttons" id="quick-spice"></div></div><div class="quick-group"><strong>醬料</strong><div class="quick-buttons" id="quick-sauce"></div></div><div class="quick-group"><strong>胡椒</strong><div class="quick-buttons" id="quick-pepper"></div></div></div><div class="quick-page" id="quick-page-2"><button type="button" class="drawer-page-action" onclick="openCashDrawer({source:'manual'})"><span class="drawer-page-icon">↗</span><strong>打開收銀台</strong></button><button type="button" class="drawer-page-action discount-page-action" onclick="openDiscountDialog()"><span class="drawer-page-icon">−</span><strong>折扣</strong></button><button type="button" class="drawer-page-action group-page-action" onclick="toggleCartGroupMode()"><span class="drawer-page-icon">≋</span><strong>群組劃分</strong></button></div><button type="button" class="quick-page-nav" id="quick-page-nav" onclick="toggleQuickOptionsPage()" aria-label="下一頁">下一頁 <span>›</span></button></div></section>
+<div class="layout"><section class="panel product-panel"><div class="category" id="categories"></div><div class="products" id="products"><div class="empty">載入品項中…</div></div><div class="quick-options" id="quick-options"><div class="quick-page active" id="quick-page-1"><div class="quick-group spice-group"><strong>辣度</strong><div class="quick-buttons" id="quick-spice"></div></div><div class="quick-group"><strong>醬料</strong><div class="quick-buttons" id="quick-sauce"></div></div><div class="quick-group"><strong>胡椒</strong><div class="quick-buttons" id="quick-pepper"></div></div></div><div class="quick-page" id="quick-page-2"><button type="button" class="drawer-page-action" onclick="openCashDrawer({source:'manual'})"><span class="drawer-page-icon">↗</span><strong>打開收銀台</strong></button><button type="button" class="drawer-page-action discount-page-action" onclick="openDiscountDialog()"><span class="drawer-page-icon">−</span><strong>折扣</strong></button></div><button type="button" class="quick-page-nav" id="quick-page-nav" onclick="toggleQuickOptionsPage()" aria-label="下一頁">下一頁 <span>›</span></button></div></section>
 <aside class="panel cart-panel"><div class="cart-head"><div class="cart-head-channel-actions"><span id="cart-channel" class="pill">現場</span><button type="button" id="backfill-start-btn" class="backfill-start-btn" onclick="openDeliveryBackfillPicker()">外送補登</button></div><div class="cart-head-tools"><span class="bulk-settings-label">設定全部</span><button type="button" class="bulk-setting-btn" onclick="openBulkOptionDialog('spice_level')">辣度</button><button type="button" class="bulk-setting-btn" onclick="openBulkOptionDialog('sauce_level')">醬料</button><button type="button" class="bulk-setting-btn" onclick="openBulkOptionDialog('pepper_level')">胡椒</button></div></div><div class="cart-table-head"><span>商品名稱</span><span>價格</span><span>數量</span><span>小計</span></div><div id="cart" class="cart-scroll"></div><div class="cart-footer"><div id="cart-selected-actions" class="cart-selected-actions"></div><div class="cart-qty-total"><span>商品總數量</span><span id="cart-quantity">0</span></div><div class="sum"><span>訂單總金額</span><span id="total">$0</span></div><button id="submit" class="submit" onclick="submitOrder()">送出訂單</button></div></aside></div>
 </section>
 <section id="cash-drawer-logs" class="orders cash-drawer-logs-view" style="display:none">
@@ -1198,17 +1194,17 @@ function renderCategories(){
   const drinkIndex=cats.indexOf('飲品類');
   const insertAt=drinkIndex>=0?drinkIndex+1:buttons.length;
   if(deliveryBackfillMode)buttons.splice(insertAt,0,`<button type="button" class="backfill-order-number-btn" onclick="inputDeliveryBackfillOrderNo()">${deliveryBackfillOrderNo?'單號：'+esc(deliveryBackfillOrderNo):'輸入單號'}</button>`);
-  if(pendingCartGroup)buttons.splice(insertAt+(deliveryBackfillMode?1:0),0,`<div class="cart-group-note-editor"><strong>${esc(cartGroups.find(g=>g.id===activeCartGroupId)?.name||'A')}</strong><button type="button" onclick="confirmCartGroup()">確認</button></div>`);
+  if(!deliveryBackfillMode)buttons.splice(insertAt+(deliveryBackfillMode?1:0),0,`<button type="button" class="cart-group-mode-btn ${pendingCartGroup?'active':''}" onclick="toggleCartGroupMode()">${pendingCartGroup?'目前為 '+esc(cartGroups.find(g=>g.id===activeCartGroupId)?.name||'A'):'群組劃分'}</button>`);
   box.innerHTML=buttons.join('');
   applyCategoryButtonStyle();
   updateCartGroupButton();
 }
-function updateCartGroupButton(){const btn=document.querySelector('.group-page-action strong');if(btn)btn.textContent=pendingCartGroup?'取消群組劃分':'群組劃分'}
+function updateCartGroupButton(){const btn=document.querySelector('.cart-group-mode-btn');if(btn){btn.classList.toggle('active',pendingCartGroup);btn.textContent=pendingCartGroup?'目前為 '+(cartGroups.find(g=>g.id===activeCartGroupId)?.name||'A'):'群組劃分'}}
 function nextCartGroupName(){let n=cartGroups.length+1,result='';while(n>0){n--;result=String.fromCharCode(65+n%26)+result;n=Math.floor(n/26)}return result}
-function toggleCartGroupMode(){if(deliveryBackfillMode){alert('外送補登暫不支援群組劃分。');return}if(pendingCartGroup){cancelCartGroup();return}cartGroupSnapshot={cart:JSON.parse(JSON.stringify(cart)),selectedCartKey};const name=nextCartGroupName(),id='group-'+(cartGroupCounter+1);cartGroupCounter++;cartGroups.push({id,name});activeCartGroupId=id;pendingCartGroup=true;if(selectedCartKey&&cart[selectedCartKey])assignCartItemToActiveGroup(selectedCartKey);renderCategories();renderCart()}
+function toggleCartGroupMode(){if(deliveryBackfillMode){alert('外送補登暫不支援群組劃分。');return}if(pendingCartGroup){const currentId=activeCartGroupId,hasItems=Object.values(cart).some(item=>item.group_id===currentId);if(!hasItems){cartGroups=cartGroups.filter(g=>g.id!==currentId);cartGroupCounter=Math.max(0,cartGroupCounter-1)}pendingCartGroup=false;activeCartGroupId=null;cartGroupSnapshot=null;renderCategories();renderCart();return}const name=nextCartGroupName(),id='group-'+(cartGroupCounter+1);cartGroupCounter++;cartGroups.push({id,name});activeCartGroupId=id;pendingCartGroup=true;if(selectedCartKey&&cart[selectedCartKey])assignCartItemToActiveGroup(selectedCartKey);renderCategories();renderCart()}
 function assignCartItemToActiveGroup(id){if(!pendingCartGroup||!cart[id])return;const item={...cart[id],group_id:activeCartGroupId,group_note:cartGroups.find(g=>g.id===activeCartGroupId)?.name||''},quantity=item.quantity;delete cart[id];const key=cartItemKey(item);if(cart[key])cart[key].quantity+=quantity;else cart[key]=item;selectedCartKey=key}
-function confirmCartGroup(){if(!pendingCartGroup)return;pendingCartGroup=false;activeCartGroupId=null;cartGroupSnapshot=null;renderCategories();renderCart()}
-function cancelCartGroup(){if(!pendingCartGroup)return;if(cartGroupSnapshot){cart=cartGroupSnapshot.cart;selectedCartKey=cartGroupSnapshot.selectedCartKey}cartGroups=cartGroups.filter(g=>g.id!==activeCartGroupId);cartGroupCounter=cartGroups.length;pendingCartGroup=false;activeCartGroupId=null;cartGroupSnapshot=null;renderCategories();renderCart()}
+function confirmCartGroup(){if(!pendingCartGroup)return;toggleCartGroupMode()}
+function cancelCartGroup(){if(!pendingCartGroup)return;toggleCartGroupMode()}
 function resetCartGroups(){cartGroups=[];activeCartGroupId=null;cartGroupCounter=0;pendingCartGroup=false;cartGroupSnapshot=null}
 function cartItemKey(item){return [String(item.product_id),item.spice_level||'',item.sauce_level||'',item.pepper_level||'',item.group_id||''].join('|')}
 function setCategory(c){category=c;renderCategories();renderProducts()}
