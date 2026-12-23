@@ -209,10 +209,9 @@ body{background:#171b20;color:#f7f3ed;font-family:-apple-system,BlinkMacSystemFo
   padding-right:4px;
 }
 .ticket-items{font-size:16px;line-height:1.55;font-weight:800}
-.ticket-spice-group{margin:9px 0}
-.ticket-person-group{margin:12px 0 14px;padding:9px 9px 5px;border:1px solid #c99f6c;border-radius:10px;background:rgba(201,159,108,.10)}
+.ticket-person-group{margin:0 0 12px;padding:9px 9px 5px;border:1px solid #c99f6c;border-radius:10px;background:rgba(201,159,108,.10)}
 .ticket-person-title{margin:0 0 8px;padding:7px 9px;border-radius:7px;background:#e8c99f;color:#392d23;font-size:15px;font-weight:950;letter-spacing:.04em}
-.ticket-ungrouped{margin-top:8px}
+.ticket-spice-group{margin:9px 0}
 .ticket-spice-title{
   font-size:14px;font-weight:950;background:#4b5661;color:#fff;
   padding:7px 9px;border-radius:7px;margin-bottom:6px;position:sticky;top:0;
@@ -646,65 +645,32 @@ function ticket(o,onsiteMap){
     }
     return '<div class="ticket-item"><div class="ticket-item-name">'+esc(i.name||i.product_name||'餐點')+' × '+(Number(i.quantity)||0)+(i.is_gift?' <span style="background:#e4f1df;color:#2d6b3e;font-size:12px;padding:2px 6px;border-radius:5px;font-weight:900">贈品</span>':'')+'</div>'+(opts.length?'<div class="ticket-item-options">'+opts.join('<br>')+'</div>':'')+'</div>';
   }
-    const spiceOrder=['不辣','微辣','小辣','中辣','大辣','辣包'];
-
+  // 與 POS「全部設定辣度」選項一致，微辣與辣包必須各自成組，不可被歸入「其他」。
+  const spiceOrder=['不辣','微辣','小辣','中辣','大辣','辣包'];
   function renderItemCollection(rows){
     const gifts=rows.filter(i=>!!i.is_gift);
     const nonGifts=rows.filter(i=>!i.is_gift);
     let html='';
-
-    if(gifts.length){
-      html+='<section class="ticket-spice-group"><div class="ticket-spice-title">🎁 贈品</div>'+gifts.map(ticketItemRow).join('')+'</section>';
-    }
-
+    if(gifts.length)html+='<section class="ticket-spice-group"><div class="ticket-spice-title">🎁 贈品</div>'+gifts.map(ticketItemRow).join('')+'</section>';
     html+=spiceOrder.map(spice=>{
-      const matched=nonGifts.filter(i=>String(i.spice_level||'').trim()===spice);
-      if(!matched.length)return '';
-      return '<section class="ticket-spice-group"><div class="ticket-spice-title">🌶️ '+esc(spice)+'</div>'+matched.map(ticketItemRow).join('')+'</section>';
+      const spiceRows=nonGifts.filter(i=>String(i.spice_level||'').trim()===spice);
+      if(!spiceRows.length)return '';
+      return '<section class="ticket-spice-group"><div class="ticket-spice-title">🌶️ '+esc(spice)+'</div>'+spiceRows.map(ticketItemRow).join('')+'</section>';
     }).join('');
-
     const otherRows=nonGifts.filter(i=>!String(i.spice_level||'').trim()||!spiceOrder.includes(String(i.spice_level||'').trim()));
-
-    if(otherRows.length){
-      html+='<section class="ticket-spice-group"><div class="ticket-spice-title">🌶️ 其他</div>'+otherRows.map(ticketItemRow).join('')+'</section>';
-    }
-
+    if(otherRows.length)html+='<section class="ticket-spice-group"><div class="ticket-spice-title">🌶️ 其他</div>'+otherRows.map(ticketItemRow).join('')+'</section>';
     return html;
   }
-
-  const groupBuckets=[];
-  const groupMap=new Map();
-  const ungroupedItems=[];
-
-  items.forEach(item=>{
-    const groupId=String(item.group_id||'').trim();
-    const groupName=String(item.group_note||'').trim();
-
-    if(!groupId&&!groupName){
-      ungroupedItems.push(item);
-      return;
-    }
-
-    const key=groupId||groupName;
-
-    if(!groupMap.has(key)){
-      const bucket={name:groupName||groupId,items:[]};
-      groupMap.set(key,bucket);
-      groupBuckets.push(bucket);
-    }
-
-    groupMap.get(key).items.push(item);
+  const groupedItems=new Map();
+  items.forEach(i=>{
+    if(!i.group_id&&!i.group_note)return;
+    const key=String(i.group_id||i.group_note);
+    if(!groupedItems.has(key))groupedItems.set(key,{name:i.group_note||i.group_id,items:[]});
+    groupedItems.get(key).items.push(i);
   });
-
-  let itemHtml='';
-
-  groupBuckets.forEach(group=>{
-    itemHtml+='<section class="ticket-person-group"><div class="ticket-person-title">'+esc(group.name)+' 的餐點</div>'+renderItemCollection(group.items)+'</section>';
-  });
-
-  if(ungroupedItems.length){
-    itemHtml+='<section class="ticket-ungrouped">'+renderItemCollection(ungroupedItems)+'</section>';
-  }
+  let itemHtml=[...groupedItems.values()].map(group=>'<section class="ticket-person-group"><div class="ticket-person-title">'+esc(group.name)+' 的餐點</div>'+renderItemCollection(group.items)+'</section>').join('');
+  const ungroupedItems=items.filter(i=>!i.group_id&&!i.group_note);
+  itemHtml+=renderItemCollection(ungroupedItems);
   const chClass='ch-'+(o._channel||(isCustomer?'customer':'onsite'));
   const orderKey=(o._source||'')+':'+String(o.id||'');
   const customerNote=isCustomer?parseOrderMeta(o.note).cleaned:'';
