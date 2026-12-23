@@ -669,6 +669,11 @@ main{min-width:0;padding:22px 24px 28px}.top{display:flex;align-items:center;jus
 .edit-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;color:#493727}
 .edit-section-heading strong{font-size:17px;font-weight:950}
 .edit-section-heading span{font-size:12px;color:#897866;font-weight:800}
+
+.edit-order-group{margin:0 0 14px;padding:10px;border:1px solid #eadcc9;border-radius:12px;background:#fffaf3}
+.edit-order-group-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.edit-order-group-heading strong{color:#493727;font-size:15px;font-weight:950}
+.edit-group-select{max-width:150px;min-height:36px;padding:5px 28px 5px 9px;border:1px solid #d9c3a9;border-radius:8px;background:#fff;color:#5c432e;font-size:13px;font-weight:850}
 .edit-current-list{display:grid;gap:10px;max-height:48vh;overflow:auto;padding-right:3px}
 .edit-item-card{min-width:0;padding:12px;border:1px solid #eee2d3;border-radius:12px;background:#fffdf9}
 .edit-item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -2253,7 +2258,9 @@ function openEditOrder(id){
     spice_level:i.spice_level||'不辣',
     sauce_level:i.sauce_level||null,
     pepper_level:i.pepper_level||null,
-    category:i.category||''
+    category:i.category||'',
+    group_id:i.group_id||null,
+    group_note:i.group_note||null
   }));
   const cats=CATEGORY_ORDER.filter(c=>products.some(pr=>productCategory(pr)===c));
   editAddCategory=cats[0]||'碳烤伴餐類';
@@ -2308,7 +2315,7 @@ function editAddOptionButtons(){
   return options.map(o=>{const selected=o.field==='spice_level'?editAddSpice===o.value:o.field==='sauce_level'?editAddSauce===o.value:editAddPepper===o.value;return `<button type="button" class="edit-option-btn ${selected?'selected':''}" aria-pressed="${selected}" onclick="editSetAddOption('${o.field}','${o.value}')">${o.label}</button>`}).join('');
 }
 function editChangeSummary(){
-  const aggregate=list=>{const map=new Map();(list||[]).forEach(i=>{const key=[String(i.product_id??''),String(i.name||''),i.is_gift?'gift':'paid',i.spice_level||'不辣',i.sauce_level||'',i.pepper_level||''].join('|');map.set(key,{item:i,qty:(map.get(key)?.qty||0)+(Number(i.quantity)||0)});});return map;};
+  const aggregate=list=>{const map=new Map();(list||[]).forEach(i=>{const key=[String(i.product_id??''),String(i.name||''),i.is_gift?'gift':'paid',i.spice_level||'不辣',i.sauce_level||'',i.pepper_level||'',i.group_id||'',i.group_note||''].join('|');map.set(key,{item:i,qty:(map.get(key)?.qty||0)+(Number(i.quantity)||0)});});return map;};
   const before=aggregate(editingOriginalItems),after=aggregate(editingItems),added=[],removed=[];
   const keys=new Set([...before.keys(),...after.keys()]);
   keys.forEach(key=>{const b=before.get(key),a=after.get(key),diff=(a?.qty||0)-(b?.qty||0);if(!diff)return;const item=(a||b).item,opts=[item.spice_level||'不辣',item.sauce_level,item.pepper_level].filter(Boolean).join('／');const label=(item.name||'商品')+(item.is_gift?'（贈品）':'')+'｜'+opts;if(diff>0)added.push(`${label} × ${diff}`);else removed.push(`${label} × ${Math.abs(diff)}`);});
@@ -2318,14 +2325,32 @@ function editChangeSummary(){
 function renderEditBody(){
   const body=document.getElementById('edit-body');if(!body)return;
   const spiceOrder=[...EDIT_SPICE_OPTIONS,'其他'];
-  const grouped={};
-  editingItems.forEach((item,idx)=>{const spice=item.is_gift?'贈品':(spiceOrder.includes(item.spice_level||'不辣')?(item.spice_level||'不辣'):'其他');(grouped[spice]=grouped[spice]||[]).push({item,idx});});
+  const groupMap=new Map();
+  editingItems.forEach(item=>{
+    const id=item.group_id==null?'':String(item.group_id);
+    const key=id||'__ungrouped__';
+    if(!groupMap.has(key))groupMap.set(key,{key,id,label:id?(item.group_note||id):'未分組',items:[]});
+    groupMap.get(key).items.push(item);
+  });
+  const availableGroups=[...groupMap.values()].filter(g=>g.id);
+  const groupSections=[...groupMap.values()];
   const renderItem=({item:i,idx})=>{
     if(i.is_gift)return `<article class="edit-item-card edit-gift-item"><div class="edit-item-top"><div class="edit-item-main"><strong class="edit-item-name">${esc(i.name)}</strong><div class="edit-item-price">免費飲料</div></div><div class="edit-item-right"><div class="edit-qty-control"><button type="button" onclick="editQtyStep(${idx},-1)" aria-label="減少數量">−</button><b>${i.quantity}</b><button type="button" onclick="editQtyStep(${idx},1)" aria-label="增加數量">＋</button></div><button type="button" class="edit-remove-btn" onclick="editRemove(${idx})">移除</button></div></div></article>`;
     const optionValue=(field,defaultText)=>i[field]||defaultText;
     return `<article class="edit-item-card"><div class="edit-item-top"><div class="edit-item-main"><strong class="edit-item-name">${esc(i.name)}</strong><div class="edit-item-price">${money(i.unit_price)}／份</div></div><div class="edit-item-option-actions"><button type="button" class="edit-item-option-btn" aria-label="設定辣度" title="設定辣度" onclick="openEditItemOptionDialog(${idx},'spice_level')">${esc(optionValue('spice_level','不辣'))}</button><button type="button" class="edit-item-option-btn" aria-label="設定醬料" title="設定醬料" onclick="openEditItemOptionDialog(${idx},'sauce_level')">${esc(optionValue('sauce_level','一般'))}</button><button type="button" class="edit-item-option-btn" aria-label="設定胡椒" title="設定胡椒" onclick="openEditItemOptionDialog(${idx},'pepper_level')">${esc(optionValue('pepper_level','一般').replace('胡椒','胡'))}</button></div><div class="edit-item-right"><div class="edit-qty-control"><button type="button" onclick="editQtyStep(${idx},-1)" aria-label="減少數量">−</button><b>${i.quantity}</b><button type="button" onclick="editQtyStep(${idx},1)" aria-label="增加數量">＋</button></div><button type="button" class="edit-remove-btn" onclick="editRemove(${idx})">移除</button></div></div></article>`;
   };
-  const rows=editingItems.length?spiceOrder.filter(sp=>grouped[sp]?.length).map(sp=>`<section class="edit-spice-section"><h4 class="edit-spice-section-title">${esc(sp)}</h4><div class="edit-current-list">${grouped[sp].map(renderItem).join('')}</div></section>`).join(''):'<div class="edit-empty">目前沒有品項，請從右側加點</div>';
+  const rows=editingItems.length?groupSections.map(group=>{
+    const grouped={};
+    group.items.forEach(item=>{
+      const idx=editingItems.indexOf(item);
+      const spice=item.is_gift?'贈品':(spiceOrder.includes(item.spice_level||'不辣')?(item.spice_level||'不辣'):'其他');
+      (grouped[spice]=grouped[spice]||[]).push({item,idx});
+    });
+    const options=[{id:'',label:'未分組'},...availableGroups.map(g=>({id:g.id,label:g.label}))];
+    const selector=`<select class="edit-group-select" data-edit-group-from="${esc(group.id)}" data-edit-group-key="${esc(group.key)}">${options.map(option=>`<option value="${esc(option.id)}" ${String(option.id)===String(group.id)?'selected':''}>${esc(option.label)}</option>`).join('')}</select>`;
+    const sections=spiceOrder.filter(sp=>grouped[sp]?.length).map(sp=>`<section class="edit-spice-section"><h4 class="edit-spice-section-title">${esc(sp)}</h4><div class="edit-current-list">${grouped[sp].map(renderItem).join('')}</div></section>`).join('');
+    return `<section class="edit-order-group"><div class="edit-order-group-heading"><strong>${esc(group.label)} 的目前品項</strong>${selector}</div>${sections}</section>`;
+  }).join(''):'<div class="edit-empty">目前沒有品項，請從右側加點</div>';
   const cats=CATEGORY_ORDER.filter(c=>products.some(pr=>productCategory(pr)===c));
   if(!editAddCategory||!cats.includes(editAddCategory))editAddCategory=cats[0]||'';
   const catBtns=cats.map(c=>`<button type="button" class="edit-cat-btn ${editAddCategory===c?'active':''}" data-edit-cat="${esc(c)}">${esc(c)}</button>`).join('');
@@ -2334,8 +2359,20 @@ function renderEditBody(){
   const eligibleDrinks=products.filter(p=>giftDrinkIds.includes(String(p.id))&&!soldOutDrinkIds.has(String(p.id)));
   const giftPanel=editingOrderChannel==='onsite'&&editGiftLimit()>0?`<section class="edit-gift-panel"><div class="edit-gift-head"><strong>🎁 滿額贈飲料</strong><span>每滿 $400 可選 1 杯｜可選 ${editGiftLimit()} 杯，已選 ${editGiftCount()} 杯</span></div>${eligibleDrinks.map(p=>{const id=String(p.id),gift=editingItems.find(i=>i.is_gift&&String(i.product_id)===id),qty=gift?gift.quantity:0;return `<div class="edit-gift-row"><strong>${esc(productDisplayName(p))}</strong><div class="edit-qty-control"><button type="button" onclick="editGiftQty('${esc(id)}',-1)">−</button><b>${qty}</b><button type="button" onclick="editGiftQty('${esc(id)}',1)" ${editGiftCount()>=editGiftLimit()?'disabled':''}>＋</button></div></div>`}).join('')||'<small>目前沒有可供贈送的飲料（請確認贈品飲料設定及售完狀態）</small>'}</section>`:'';
   body.innerHTML=`<div class="edit-columns"><section class="edit-current-column"><div class="edit-section-heading"><strong>目前品項</strong><span>${editingItems.filter(i=>!i.is_gift).reduce((n,i)=>n+(Number(i.quantity)||0),0)} 份</span></div><div class="edit-current-list">${rows}</div>${giftPanel}<div class="edit-current-total"><span>修改後金額</span><strong>${money(editPaidTotal())}</strong></div>${editChangeSummary()}</section><section class="edit-add-column"><div class="edit-section-heading"><strong>＋ 加點品項</strong><span>點選商品即可加入</span></div><div class="edit-add-options">${editAddOptionButtons()}</div><div class="edit-add-cats">${catBtns}</div><div class="edit-add-products">${prodBtns}</div></section></div>`;
+  body.querySelectorAll('.edit-group-select').forEach(el=>{el.onchange=()=>editMoveGroup(el.getAttribute('data-edit-group-key')||'__ungrouped__',el.value);});
   body.querySelectorAll('.edit-cat-btn').forEach(el=>{el.onclick=()=>{editAddCategory=el.getAttribute('data-edit-cat')||'';renderEditBody();};});
   body.querySelectorAll('.edit-prod-btn').forEach(el=>{el.onclick=ev=>{ev.preventDefault();ev.stopPropagation();editAddProduct(el.getAttribute('data-edit-prod'));};});
+}
+function editMoveGroup(fromKey,targetId){
+  const sourceId=fromKey==='__ungrouped__'?'':fromKey;
+  const target=targetId?editingItems.find(item=>String(item.group_id||'')===String(targetId)):null;
+  const targetNote=target?(target.group_note||target.group_id):null;
+  editingItems.forEach(item=>{
+    if(String(item.group_id||'')!==String(sourceId))return;
+    item.group_id=targetId||null;
+    item.group_note=targetNote;
+  });
+  renderEditBody();
 }
 function editSetAddOption(field,value){if(field==='spice_level')editAddSpice=value||'不辣';else if(field==='sauce_level')editAddSauce=editAddSauce===value?'':value;else if(field==='pepper_level')editAddPepper=editAddPepper===value?'':value;renderEditBody();}
 function editSetItemOption(idx,field,value){const item=editingItems[idx];if(!item||item.is_gift)return;if(field==='spice_level')item.spice_level=value||'不辣';else item[field]=item[field]===value?null:(value||null);renderEditBody();}
@@ -2346,8 +2383,8 @@ function editRemove(idx){editingItems.splice(idx,1);normalizeEditGifts();renderE
 function editAddProduct(id){
   const pr=products.find(x=>String(x.id)===String(id));if(!pr)return;
   const price=Number(pr.price)||0,name=productDisplayName(pr),spice=editAddSpice||'不辣',sauce=editAddSauce||null,pepper=editAddPepper||null;
-  const key=[String(pr.id),spice,sauce||'',pepper||''].join('|');
-  const existing=editingItems.find(i=>!i.is_gift&&[String(i.product_id),i.spice_level||'',i.sauce_level||'',i.pepper_level||''].join('|')===key);
+  const key=[String(pr.id),spice,sauce||'',pepper||'',''].join('|');
+  const existing=editingItems.find(i=>!i.is_gift&&[String(i.product_id),i.spice_level||'',i.sauce_level||'',i.pepper_level||'',i.group_id||''].join('|')===key);
   if(existing){existing.quantity=Math.min(99,(Number(existing.quantity)||0)+1);existing.subtotal=(Number(existing.unit_price)||0)*existing.quantity;}
   else editingItems.push({product_id:pr.id,name,quantity:1,unit_price:price,subtotal:price,is_gift:false,spice_level:spice,sauce_level:sauce,pepper_level:pepper,category:productCategory(pr)});
   normalizeEditGifts();renderEditBody();
@@ -2367,7 +2404,9 @@ async function saveEditOrder(){
     spice_level:i.spice_level||'不辣',
     sauce_level:i.sauce_level||null,
     pepper_level:i.pepper_level||null,
-    category:i.category||''
+    category:i.category||'',
+    group_id:i.group_id||null,
+    group_note:i.group_note||null
   }));
   const total=items.reduce((sum,i)=>sum+(i.is_gift?0:Number(i.subtotal)||0),0);
   const {error}=await sb.from('pos_orders').update({items,total_amount:total,updated_at:new Date().toISOString()}).eq('id',editingOrderId);
