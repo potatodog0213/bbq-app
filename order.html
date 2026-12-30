@@ -3011,6 +3011,7 @@
         let customerEditorProducts = [];
         let customerEditorSpicySettings = {};
         let customerPickupPickerState = null;
+        let customerPickupAvailabilityRequest = 0;
         const CUSTOMER_READ_ORDER_KEY = 'malinji_customer_order_read_ids_v1';
         function customerReadOrderIds(){try{return new Set(JSON.parse(localStorage.getItem(CUSTOMER_READ_ORDER_KEY)||'[]').map(String));}catch(e){return new Set();}}
         function customerSaveReadOrderIds(ids){localStorage.setItem(CUSTOMER_READ_ORDER_KEY,JSON.stringify([...ids].slice(-500)));}
@@ -3146,25 +3147,43 @@
         function customerLocalDateValue(date){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0'),d=String(date.getDate()).padStart(2,'0');return `${y}-${m}-${d}`;}
         function customerParseLocalDate(value){const [y,m,d]=String(value||'').split('-').map(Number);return new Date(y||2000,(m||1)-1,d||1,12,0,0,0);}
         function customerDateAddDays(date,days){const d=new Date(date);d.setDate(d.getDate()+days);return d;}
-        function customerAllowedMinutes(hour){return Array.from({length:12},(_,i)=>String(i*5).padStart(2,'0'));}
-        function customerIsAllowedPickup(date){const h=date.getHours(),m=date.getMinutes();return (h===17&&m>=30&&m<=55&&m%5===0)||(h>=18&&h<=23&&m%5===0)||(h===0&&m===0);}
+        function customerAllowedMinutes(hour){return ['10','25','40','55'];}
+        function customerIsAllowedPickup(date){const h=date.getHours(),m=date.getMinutes();if(!((h>=18&&h<=23)||(h>=0&&h<=1)))return false;const minuteOfDay=h*60+m,offset=minuteOfDay>=18*60+10?minuteOfDay-(18*60+10):minuteOfDay+24*60-(18*60+10);return offset>=0&&offset<=465&&offset%15===0;}
         function customerPickupDateTime(date,hour,minute){const pickupDate=new Date(`${date}T12:00:00`);pickupDate.setHours(Number(hour),Number(minute),0,0);return pickupDate;}
-        function customerPickupIsSelectable(date,hour,minute){const selected=customerPickupDateTime(date,hour,minute);if(customerPickupPickerState?.mode!=='admin'&&selected.getDay()===3)return false;if(!customerIsAllowedPickup(selected))return false;const lead=customerPickupPickerState?.mode==='admin'?30:10;return selected.getTime()>Date.now()+lead*60000;}
-        function customerPickupValidHours(date){return [17,18,19,20,21,22,23,0].filter(hour=>customerAllowedMinutes(hour).some(minute=>customerPickupIsSelectable(date,hour,minute)));}
-        function customerNextValidPickupDateTime(leadMinutes=10,mode='public'){let candidate=new Date(Date.now()+leadMinutes*60000);candidate.setSeconds(0,0);candidate.setMinutes(Math.ceil(candidate.getMinutes()/5)*5);for(let i=0;i<14*24*12;i++,candidate=new Date(candidate.getTime()+5*60000)){if((mode==='admin'||candidate.getDay()!==3)&&customerIsAllowedPickup(candidate)&&candidate.getTime()>Date.now()+leadMinutes*60000)return candidate;}return new Date(Date.now()+24*60*60000);}
-        function openCustomerPickupPicker(){openCustomerDateTimePicker({mode:'public'});}
-        function openCustomerAdminProposeTimePicker(orderId,currentValue){openCustomerDateTimePicker({mode:'admin',orderId,currentValue});}
-        function openCustomerDateTimePicker(options={}){
+        function customerPickupIsSelectable(date,hour,minute){const selected=customerPickupDateTime(date,hour,minute);if(selected.getDay()===2)return false;if(!customerIsAllowedPickup(selected))return false;return selected.getTime()>Date.now()+10*60000;}
+        function customerPickupSlotCount(date,hour,minute){const selected=customerPickupDateTime(date,hour,minute);return Number(customerPickupPickerState?.slotCounts?.get(selected.getTime())||0);}
+        function customerPickupValidHours(date){return [18,19,20,21,22,23,0,1].filter(hour=>customerAllowedMinutes(hour).some(minute=>customerPickupIsSelectable(date,hour,minute)));}
+        function customerNextValidPickupDateTime(leadMinutes=10){let candidate=new Date(Date.now()+leadMinutes*60000);candidate.setSeconds(0,0);for(let i=0;i<14*24*60;i++,candidate=new Date(candidate.getTime()+60000)){if(candidate.getDay()!==2&&customerIsAllowedPickup(candidate)&&candidate.getTime()>Date.now()+leadMinutes*60000)return candidate;}return new Date(Date.now()+24*60*60000);}
+        function openCustomerPickupPicker(){openCustomerDateTimePicker();}
+        function openCustomerDateTimePicker(){
             document.getElementById('customer-pickup-overlay')?.remove();
             const minDate=customerLocalDateValue(new Date()),maxDate=customerLocalDateValue(customerDateAddDays(new Date(),14));
-            const mode=options.mode||'public',leadMinutes=mode==='admin'?30:10;
-            let initial=options.currentValue?new Date(options.currentValue):null;
-            if(!initial||!Number.isFinite(initial.getTime())||initial.getTime()<=Date.now()+leadMinutes*60000||!customerIsAllowedPickup(initial)||(mode!=='admin'&&initial.getDay()===3))initial=customerNextValidPickupDateTime(leadMinutes,mode);
+            const leadMinutes=10;
+            const initial=customerNextValidPickupDateTime(leadMinutes);
             const overlay=document.createElement('div');overlay.id='customer-pickup-overlay';overlay.className='customer-pickup-overlay';
-            customerPickupPickerState={mode,orderId:options.orderId||'',date:customerLocalDateValue(initial),month:new Date(initial.getFullYear(),initial.getMonth(),1),minDate,maxDate,hour:initial.getHours(),minute:String(initial.getMinutes()).padStart(2,'0')};
-            overlay.innerHTML=`<section class="customer-pickup-modal" role="dialog" aria-modal="true" aria-labelledby="customer-pickup-title"><h3 id="customer-pickup-title">${customerPickupPickerState.mode==='admin'?'🕒 提出其他取餐時間':'🗓️ 選擇取餐日期與時間'}</h3><p class="sub">${mode==='admin'?'可預約時段為每日 17:30 至 23:55（午夜 00:00 截止）':'每週三公休；其餘日期可預約 17:30 至 23:55（午夜 00:00 截止）'}</p><div class="customer-pickup-calendar-head"><button type="button" aria-label="上個月" onclick="changeCustomerPickupMonth(-1)">‹</button><strong id="customer-pickup-month-label"></strong><button type="button" aria-label="下個月" onclick="changeCustomerPickupMonth(1)">›</button></div><div class="customer-pickup-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="customer-pickup-calendar" id="customer-pickup-calendar"></div><label class="customer-pickup-time-label">取餐時間</label><div class="customer-pickup-time-row"><div><select id="customer-pickup-hour" aria-label="取餐小時" onchange="customerPickupHourChanged()"></select></div><div><select id="customer-pickup-minute" aria-label="取餐分鐘" onchange="updateCustomerPickupPreview()"></select></div></div><div class="customer-pickup-preview" id="customer-pickup-preview"></div><div class="customer-pickup-actions"><button type="button" class="customer-pickup-cancel" onclick="closeCustomerPickupPicker()">取消</button><button type="button" class="customer-pickup-confirm" onclick="confirmCustomerPickupFromPicker()">✓ 確認時間</button></div></section>`;
+            customerPickupPickerState={date:customerLocalDateValue(initial),month:new Date(initial.getFullYear(),initial.getMonth(),1),minDate,maxDate,hour:initial.getHours(),minute:String(initial.getMinutes()).padStart(2,'0')};
+            overlay.innerHTML=`<section class="customer-pickup-modal" role="dialog" aria-modal="true" aria-labelledby="customer-pickup-title"><h3 id="customer-pickup-title">🗓️ 選擇取餐日期與時間</h3><p class="sub">每週二公休；其餘日期可預約 18:10 至隔日 01:55（02:00 結束營業），每 15 分鐘一個時段</p><div class="customer-pickup-calendar-head"><button type="button" aria-label="上個月" onclick="changeCustomerPickupMonth(-1)">‹</button><strong id="customer-pickup-month-label"></strong><button type="button" aria-label="下個月" onclick="changeCustomerPickupMonth(1)">›</button></div><div class="customer-pickup-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="customer-pickup-calendar" id="customer-pickup-calendar"></div><label class="customer-pickup-time-label">取餐時間</label><div class="customer-pickup-time-row"><div><select id="customer-pickup-hour" aria-label="取餐小時" onchange="customerPickupHourChanged()"></select></div><div><select id="customer-pickup-minute" aria-label="取餐分鐘" onchange="updateCustomerPickupPreview()"></select></div></div><div class="customer-pickup-preview" id="customer-pickup-preview"></div><div class="customer-pickup-actions"><button type="button" class="customer-pickup-cancel" onclick="closeCustomerPickupPicker()">取消</button><button type="button" class="customer-pickup-confirm" onclick="confirmCustomerPickupFromPicker()">✓ 確認時間</button></div></section>`;
             overlay.addEventListener('click',e=>{if(e.target===overlay)closeCustomerPickupPicker();});document.body.appendChild(overlay);
-            renderCustomerPickupCalendar();populateCustomerPickupTimeOptions();updateCustomerPickupPreview();
+            renderCustomerPickupCalendar();populateCustomerPickupTimeOptions();updateCustomerPickupPreview();loadCustomerPickupAvailability(customerPickupPickerState.date);
+        }
+        async function loadCustomerPickupAvailability(date){
+            const state=customerPickupPickerState;if(!state)return;
+            const request=++customerPickupAvailabilityRequest;
+            state.availabilityLoading=true;state.availabilityError=false;state.slotCounts=new Map();
+            const confirmButton=document.querySelector('#customer-pickup-overlay .customer-pickup-confirm');if(confirmButton)confirmButton.disabled=true;
+            populateCustomerPickupTimeOptions();updateCustomerPickupPreview();
+            try{
+                const {data,error}=await _supabase.functions.invoke(CUSTOMER_ORDER_FUNCTION,{body:{action:'pickup-slot-availability',date}});
+                if(customerPickupPickerState!==state||request!==customerPickupAvailabilityRequest)return;
+                if(error||!data?.ok)throw new Error(data?.error||'時段名額載入失敗');
+                state.slotCounts=new Map((Array.isArray(data.slots)?data.slots:[]).map(slot=>[new Date(slot.pickup_time).getTime(),Number(slot.count)||0]));
+            }catch(error){
+                if(customerPickupPickerState!==state||request!==customerPickupAvailabilityRequest)return;
+                state.availabilityError=true;
+            }
+            state.availabilityLoading=false;
+            if(confirmButton)confirmButton.disabled=state.availabilityError;
+            populateCustomerPickupTimeOptions();updateCustomerPickupPreview();
         }
         function renderCustomerPickupCalendar(){
             const state=customerPickupPickerState;if(!state)return;
@@ -3178,9 +3197,9 @@
             const first=new Date(y,m,1),offset=first.getDay(),days=new Date(y,m+1,0).getDate(),cells=[];
             for(let i=0;i<offset;i++)cells.push('<span></span>');
             for(let day=1;day<=days;day++){
-                const d=new Date(y,m,day,12),value=customerLocalDateValue(d),isRest=state.mode!=='admin'&&d.getDay()===3;
+                const d=new Date(y,m,day,12),value=customerLocalDateValue(d),isRest=d.getDay()===2;
                 const disabled=value<state.minDate||value>state.maxDate||isRest,selected=value===state.date,today=value===state.minDate;
-                cells.push(`<button type="button" class="customer-pickup-day ${isRest?'customer-pickup-day-rest ':''}${selected&&!isRest?'selected ':''}${today?'today':''}" data-pickup-date="${value}" ${disabled?'disabled':''} ${isRest?'aria-label="星期三公休" title="公休"':''}>${isRest?'休':day}</button>`);
+                cells.push(`<button type="button" class="customer-pickup-day ${isRest?'customer-pickup-day-rest ':''}${selected&&!isRest?'selected ':''}${today?'today':''}" data-pickup-date="${value}" ${disabled?'disabled':''} ${isRest?'aria-label="星期二公休" title="公休"':''}>${isRest?'休':day}</button>`);
             }
             grid.innerHTML=cells.join('');
             // 使用日曆事件委派處理日期點擊，避免按鈕內嵌 onclick 未觸發而造成日期不更新。
@@ -3211,13 +3230,14 @@
             const y=Number(match[1]),m=Number(match[2]),day=Number(match[3]);
             const selectedDate=new Date(y,m-1,day,12);if(selectedDate.getFullYear()!==y||selectedDate.getMonth()!==m-1||selectedDate.getDate()!==day)return;
             if(value<customerPickupPickerState.minDate||value>customerPickupPickerState.maxDate)return;
-            if(customerPickupPickerState.mode!=='admin'&&selectedDate.getDay()===3)return;
+            if(selectedDate.getDay()===2)return;
             // 點選日期後，以使用者剛選的日期作為唯一狀態來源，避免預覽仍顯示原本日期。
             customerPickupPickerState.date=value;
             customerPickupPickerState.month=new Date(y,m-1,1);
             renderCustomerPickupCalendar();
             populateCustomerPickupTimeOptions();
             updateCustomerPickupPreview();
+            loadCustomerPickupAvailability(value);
         }
         function populateCustomerPickupTimeOptions(){
             const state=customerPickupPickerState,hourSelect=document.getElementById('customer-pickup-hour'),minuteSelect=document.getElementById('customer-pickup-minute');
@@ -3228,21 +3248,27 @@
             hourSelect.innerHTML=hours.map(h=>`<option value="${h}" ${h===state.hour?'selected':''}>${String(h).padStart(2,'0')} 時</option>`).join('');
             const mins=customerAllowedMinutes(state.hour).filter(m=>customerPickupIsSelectable(state.date,state.hour,m));
             if(!mins.length){minuteSelect.innerHTML='<option value="">無可選分鐘</option>';state.minute='';return;}
-            if(!mins.includes(state.minute))state.minute=mins[0];
-            minuteSelect.innerHTML=mins.map(m=>`<option value="${m}" ${m===state.minute?'selected':''}>${m} 分</option>`).join('');
+            const available=mins.filter(m=>customerPickupSlotCount(state.date,state.hour,m)<2);
+            if(!mins.includes(state.minute)||customerPickupSlotCount(state.date,state.hour,state.minute)>=2)state.minute=available[0]||mins[0];
+            minuteSelect.innerHTML=mins.map(m=>{const full=customerPickupSlotCount(state.date,state.hour,m)>=2;return `<option value="${m}" ${m===state.minute?'selected':''} ${full?'disabled':''}>${m} 分${full?'（該時段已滿）':''}</option>`;}).join('');
         }
-        function customerPickupHourChanged(){if(!customerPickupPickerState)return;customerPickupPickerState.hour=Number(document.getElementById('customer-pickup-hour').value);const mins=customerAllowedMinutes(customerPickupPickerState.hour).filter(m=>customerPickupIsSelectable(customerPickupPickerState.date,customerPickupPickerState.hour,m));customerPickupPickerState.minute=mins[0]||'00';populateCustomerPickupTimeOptions();updateCustomerPickupPreview();}
+        function customerPickupHourChanged(){if(!customerPickupPickerState)return;customerPickupPickerState.hour=Number(document.getElementById('customer-pickup-hour').value);const state=customerPickupPickerState,mins=customerAllowedMinutes(state.hour).filter(m=>customerPickupIsSelectable(state.date,state.hour,m));const available=mins.filter(m=>customerPickupSlotCount(state.date,state.hour,m)<2);state.minute=available[0]||mins[0]||'';populateCustomerPickupTimeOptions();updateCustomerPickupPreview();}
         function updateCustomerPickupPreview(){
             const state=customerPickupPickerState,preview=document.getElementById('customer-pickup-preview');if(!state||!preview)return;
+            const confirmButton=document.querySelector('#customer-pickup-overlay .customer-pickup-confirm');
+            if(state.availabilityLoading){if(confirmButton)confirmButton.disabled=true;preview.textContent='正在確認時段名額…';return;}
+            if(state.availabilityError){if(confirmButton)confirmButton.disabled=true;preview.textContent='時段名額載入失敗，請稍後重試';return;}
             const selectedDate=customerParseLocalDate(state.date);
             if(!state.date||!Number.isFinite(selectedDate.getTime())){preview.textContent='請先選擇取餐日期';return;}
             const hourValue=document.getElementById('customer-pickup-hour')?.value,minuteValue=document.getElementById('customer-pickup-minute')?.value;
-            if(hourValue===''||hourValue==null||minuteValue===''||minuteValue==null){preview.textContent='此日期目前無可選時段，請選擇其他日期';return;}
+            if(hourValue===''||hourValue==null||minuteValue===''||minuteValue==null){if(confirmButton)confirmButton.disabled=true;preview.textContent='此日期目前無可選時段，請選擇其他日期';return;}
             const hour=Number(hourValue),minute=String(minuteValue),d=customerPickupDateTime(state.date,hour,minute);
             if(!Number.isFinite(d.getTime())){preview.textContent='請重新選擇取餐日期與時間';return;}
             state.hour=hour;state.minute=minute;
             const dateText=d.toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
-            preview.textContent=`${dateText}　${String(hour).padStart(2,'0')}:${minute}`;
+            const full=customerPickupSlotCount(state.date,hour,minute)>=2;
+            preview.textContent=`${dateText}　${String(hour).padStart(2,'0')}:${minute}${full?'　該時段已滿':''}`;
+            if(confirmButton)confirmButton.disabled=full;
         }
         function closeCustomerPickupPicker(){document.getElementById('customer-pickup-overlay')?.remove();customerPickupPickerState=null;}
         async function confirmCustomerPickupFromPicker(){
@@ -3251,11 +3277,9 @@
             if(hourValue===''||hourValue==null||minuteValue===''||minuteValue==null){customerOrderAlert('此日期沒有可選時段，請改選其他日期。');return;}
             const hour=Number(hourValue),minute=Number(minuteValue);if(!Number.isInteger(hour)||!Number.isInteger(minute)){customerOrderAlert('請重新選擇取餐時間');return;}
             const selected=customerPickupDateTime(date,hour,minute),now=Date.now();if(!Number.isFinite(selected.getTime())||customerLocalDateValue(selected)!==date){customerOrderAlert('取餐日期無效，請重新選擇');return;}
-            if(state.mode!=='admin'&&selected.getDay()===3){customerOrderAlert('每週三公休，請選擇其他取餐日期。');return;}if(!customerIsAllowedPickup(selected)){customerOrderAlert('請選擇 17:30 至 23:55 的營業時段（00:00 截止）。');return;}if(!customerPickupIsSelectable(date,hour,minute)){const lead=state.mode==='admin'?30:10;customerOrderAlert(`取餐時間必須在現在 ${lead} 分鐘之後，請重新選擇。`);populateCustomerPickupTimeOptions();updateCustomerPickupPreview();return;}if(selected.getTime()>now+14*86400000){customerOrderAlert('取餐時間最多只能預約未來 14 天。');return;}
-            if(state.mode==='admin'){
-                const {data,error}=await _supabase.functions.invoke(CUSTOMER_ORDER_FUNCTION,{body:{action:'propose-time',order_id:state.orderId,proposed_pickup_time:selected.toISOString()}});
-                if(error||!data?.ok){customerOrderAlert(data?.error||'提出時間失敗，請稍後再試');return;}closeCustomerPickupPicker();customerOrderAlert('已將新取餐時間送給客人確認。');await refreshCustomerAdminOrders();return;
-            }
+            if(state.availabilityLoading||state.availabilityError){customerOrderAlert('目前無法確認時段名額，請稍後重試。');return;}
+            if(selected.getDay()===2){customerOrderAlert('每週二公休，請選擇其他取餐日期。');return;}if(!customerIsAllowedPickup(selected)){customerOrderAlert('請選擇 18:10 至隔日 01:55 的營業時段（每 15 分鐘一個時段，02:00 結束營業）。');return;}if(!customerPickupIsSelectable(date,hour,minute)){customerOrderAlert('取餐時間必須在現在 10 分鐘之後，請重新選擇。');populateCustomerPickupTimeOptions();updateCustomerPickupPreview();return;}if(selected.getTime()>now+14*86400000){customerOrderAlert('取餐時間最多只能預約未來 14 天。');return;}
+            if(customerPickupSlotCount(date,hour,minute)>=2){customerOrderAlert('該時段已滿，請選擇其他取餐時間。');await loadCustomerPickupAvailability(date);return;}
             const hidden=document.getElementById('customer-public-pickup');if(hidden)hidden.value=`${date}T${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`;customerDesiredPickupConfirmed=true;
             const label=selected.toLocaleString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false});const display=document.getElementById('customer-pickup-display');if(display)display.textContent=label;const status=document.getElementById('customer-pickup-confirmed');if(status)status.textContent='✓ 已確認取餐時間';closeCustomerPickupPicker();
         }
@@ -3380,7 +3404,7 @@ function customerPublicProductClick(id){if(customerPublicSoldOutIds.has(String(i
             const items=Object.entries(customerPublicCart).filter(([key,qty])=>Number(qty)>0&&!customerPublicSoldOutIds.has(key.split('::')[0])).map(([key,qty])=>{const [id,levelKey]=key.split('::');const product=customerPublicProductById.get(id);const isDrink=product&&customerCategory(product,customerPublicMenuSettings)==='飲品類';return {product_id:id,quantity:Number(qty),spice_level:isDrink||levelKey==='__none__'?null:levelKey};});
             const free_drinks=Object.entries(customerPublicGiftDrinkQty).filter(([,quantity])=>Number(quantity)>0).map(([product_id,quantity])=>({product_id,quantity:Number(quantity)}));
             const giftLimit=Math.floor(customerPublicCartTotal()/400),giftAvailable=customerPublicProducts.some(p=>customerPublicGiftDrinkIds.includes(String(p.id))&&!customerPublicSoldOutIds.has(String(p.id)));
-            if(!items.length){customerOrderAlert('請先選擇餐點。');return;}if(giftLimit>0&&giftAvailable&&customerGiftDrinkCount()===0){const skipGift=await customerOrderConfirm('您符合免費飲料資格，目前尚未選擇，確定不要贈品嗎？',{title:'免費贈品尚未選擇',icon:'🎁',confirmText:'確定不要贈品',cancelText:'返回選擇'});if(!skipGift)return;}else if(giftLimit>0&&giftAvailable&&customerGiftDrinkCount()!==giftLimit){customerOrderAlert(`此訂單可選 ${giftLimit} 杯滿額贈飲料，請選滿贈品數量，或清空選擇後確認不領取。`);return;}if(!customerLineAccessToken||!name){customerOrderAlert('LINE 登入狀態已失效，請重新開啟點餐頁。');return;}if(!/^09\d{8}$/.test(phone)){customerOrderAlert('請填寫正確的 10 碼手機號碼（09 開頭）。');return;}if(!pickup||!customerDesiredPickupConfirmed){customerOrderAlert('請先選擇並確認希望取餐時間。');return;}const selectedPickup=new Date(pickup),requiredLead=editState?15:10;if(selectedPickup.getTime()<=Date.now()+requiredLead*60000||!customerIsAllowedPickup(selectedPickup)){customerOrderAlert(editState?'距離預定取餐時間不足 15 分鐘，已無法修改餐點。':'取餐時間必須在現在 10 分鐘之後，且限 17:30 至 23:55（00:00 截止）。');return;}
+            if(!items.length){customerOrderAlert('請先選擇餐點。');return;}if(giftLimit>0&&giftAvailable&&customerGiftDrinkCount()===0){const skipGift=await customerOrderConfirm('您符合免費飲料資格，目前尚未選擇，確定不要贈品嗎？',{title:'免費贈品尚未選擇',icon:'🎁',confirmText:'確定不要贈品',cancelText:'返回選擇'});if(!skipGift)return;}else if(giftLimit>0&&giftAvailable&&customerGiftDrinkCount()!==giftLimit){customerOrderAlert(`此訂單可選 ${giftLimit} 杯滿額贈飲料，請選滿贈品數量，或清空選擇後確認不領取。`);return;}if(!customerLineAccessToken||!name){customerOrderAlert('LINE 登入狀態已失效，請重新開啟點餐頁。');return;}if(!/^09\d{8}$/.test(phone)){customerOrderAlert('請填寫正確的 10 碼手機號碼（09 開頭）。');return;}if(!pickup||!customerDesiredPickupConfirmed){customerOrderAlert('請先選擇並確認希望取餐時間。');return;}const selectedPickup=new Date(pickup),requiredLead=editState?15:10;if(selectedPickup.getTime()<=Date.now()+requiredLead*60000||!customerIsAllowedPickup(selectedPickup)){customerOrderAlert(editState?'距離預定取餐時間不足 15 分鐘，已無法修改餐點。':'取餐時間必須在現在 10 分鐘之後，且限 18:10 至隔日 01:55（每 15 分鐘一個時段，02:00 結束營業）。');return;}
             if(document.getElementById('customer-public-website')?.value)return;
             customerPublicSubmitInFlight=true;btn.disabled=true;btn.textContent='訂單送出中…';
             const submitStartedAt=performance.now();
@@ -3429,14 +3453,14 @@ function customerPublicProductClick(id){if(customerPublicSoldOutIds.has(String(i
                 rows.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
                 box.innerHTML=rows.map(o=>{
                     const items=Array.isArray(o.items)?o.items:[],itemText=customerFormatSpiceGroupedItems(items),created=o.created_at?new Date(o.created_at).toLocaleString('zh-TW'):'',pickup=o.pickup_time?new Date(o.pickup_time).toLocaleString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}):'';
-                    const active=['new','confirmed','preparing'].includes(o.status),steps=['new','confirmed','preparing','completed'],stepIndex=o.status==='cancelled'?-1:steps.indexOf(o.status),proposal=o.proposed_pickup_time?new Date(o.proposed_pickup_time).toLocaleString('zh-TW',{month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}):'';
+                    const active=['new','confirmed','preparing'].includes(o.status),steps=['new','confirmed','preparing','completed'],stepIndex=o.status==='cancelled'?-1:steps.indexOf(o.status);
                     const timeline=[{key:'new',label:'訂單成立',at:o.created_at},{key:'confirmed',label:'店家確認',at:o.confirmed_at},{key:'preparing',label:'開始製作',at:o.preparing_at},{key:'completed',label:'訂單完成',at:o.completed_at}];
                     const timelineHtml=`<div class="customer-order-timeline">${timeline.map((t,i)=>`<div class="customer-order-timeline-item ${t.at?'done':''}"><span class="customer-order-timeline-dot"></span><span class="customer-order-timeline-copy"><strong>${t.label}</strong><time>${t.at?customerEscape(timeLabel(t.at)):'尚未記錄'}</time></span></div>`).join('')}${o.status==='cancelled'?`<div class="customer-order-timeline-item done"><span class="customer-order-timeline-dot"></span><span class="customer-order-timeline-copy"><strong>訂單取消</strong><time>${customerEscape(timeLabel(o.cancelled_at))}</time></span></div>`:''}</div>`;
                     const addonHtml=(o.addons||[]).map((a,i)=>`<div style="margin-top:10px;padding:12px;border-radius:12px;background:#fff8ed;border:1px solid #ead8c5"><b>過往餐點異動紀錄 ${i+1}</b><div class="customer-order-muted">異動時間：${customerEscape(new Date(a.created_at).toLocaleString('zh-TW'))}</div><div class="customer-admin-items">${customerFormatSpiceGroupedItems(a.items)}</div><b>異動金額：${customerMoney(a.total_amount)}</b></div>`).join('');
                     const canEditItems=['new','confirmed','preparing'].includes(o.status)&&new Date(o.pickup_time).getTime()>Date.now()+15*60000;
                     const cancelRequested=!!o.cancel_requested_at;const canRequestCancel=["new","confirmed"].includes(o.status)&&Number.isFinite(new Date(o.pickup_time).getTime())&&new Date(o.pickup_time).getTime()>Date.now()+60*60000;const actionHtml=active?`<div class="customer-admin-actions" style="margin-top:12px">${canEditItems?`<button class="primary" onclick="customerOpenOrderEditor('edit','${customerEscape(o.id)}','${customerEscape(customerHistoryLastPhone)}')">✏️ 修改訂單（增加／減少餐點）</button>`:'<span class="customer-order-muted">距離取餐時間不足 15 分鐘，已停止修改訂單。</span>'}${o.status==='preparing'?'<span class="customer-order-muted">店家已開始製作，無法再申請取消訂單。</span>':cancelRequested?'<span class="customer-order-muted">已送出取消申請，等待店家處理</span>':!canRequestCancel?'<span class="customer-order-muted">距離取餐時間不足 1 小時，無法申請取消</span>':`<button class="customer-time-action" onclick="customerRequestCancelOrder('${customerEscape(o.id)}','${customerEscape(customerHistoryLastPhone)}')">申請取消訂單</button>`}</div>`:'';
                     const progressClass=o.status==='completed'?'is-finished':o.status==='cancelled'?'is-cancelled':'';
-                    return `<article class="customer-admin-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>${customerEscape(customerDisplayOrderLabel(o))}</b><span class="customer-history-status ${active?'active':''}">${customerEscape(statusLabel[o.status]||o.status)}</span></div>${active||o.status==='completed'?`<div class="customer-history-progress ${progressClass}">${steps.map((step,i)=>`<span class="${stepIndex>=i?'done':''}"></span>`).join('')}</div>`:''}${timelineHtml}<div class="customer-admin-meta">下單時間：${customerEscape(created)}<br>取餐時間：${customerEscape(pickup)}</div>${proposal?`<div style="margin:10px 0;padding:12px;border-radius:12px;background:#fff4df;border:1px solid #e8c99c"><b>店家提出其他取餐時間</b><p style="margin:6px 0">${customerEscape(proposal)}</p><div class="customer-admin-actions"><button class="primary" onclick="respondCustomerPickup('${customerEscape(o.id)}',true,'${customerEscape(customerHistoryLastPhone)}')">可以，接受新時間</button><button onclick="respondCustomerPickup('${customerEscape(o.id)}',false,'${customerEscape(customerHistoryLastPhone)}')">不方便，請店家再安排</button></div></div>`:''}<div class="customer-admin-items">${itemText||'（無餐點明細）'}</div>${addonHtml}${actionHtml}<b>總金額：${customerMoney(o.total_amount)}</b></article>`;
+                    return `<article class="customer-admin-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>${customerEscape(customerDisplayOrderLabel(o))}</b><span class="customer-history-status ${active?'active':''}">${customerEscape(statusLabel[o.status]||o.status)}</span></div>${active||o.status==='completed'?`<div class="customer-history-progress ${progressClass}">${steps.map((step,i)=>`<span class="${stepIndex>=i?'done':''}"></span>`).join('')}</div>`:''}${timelineHtml}<div class="customer-admin-meta">下單時間：${customerEscape(created)}<br>取餐時間：${customerEscape(pickup)}</div><div class="customer-admin-items">${itemText||'（無餐點明細）'}</div>${addonHtml}${actionHtml}<b>總金額：${customerMoney(o.total_amount)}</b></article>`;
                 }).join('');
             }catch(e){let detail=e?.message||'未知錯誤';try{if(e?.context?.json){const payload=await e.context.json();detail=payload?.error||payload?.message||detail;}}catch(_){}console.error('lookup customer orders failed',e,detail);if(silent&&/查詢此手機號碼/.test(detail)){if(customerHistoryRefreshTimer)clearInterval(customerHistoryRefreshTimer);customerHistoryRefreshTimer=null;customerHistoryLookupToken='';customerHistoryLookupTokenPhone='';box.innerHTML='<p class="customer-order-muted">查詢授權已過期，請重新開啟 LINE 訂單連結。</p>';}else if(!silent)box.textContent='查詢失敗：'+detail;}finally{customerHistoryLookupInFlight=false;}
         }
@@ -3556,13 +3580,8 @@ function customerPublicProductClick(id){if(customerPublicSoldOutIds.has(String(i
                     const dateText=value=>value?customerEscape(new Date(value).toLocaleString('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})):'尚未設定';
                     const labels={new:'等待店家確認',confirmed:'店家已確認',preparing:'餐點製作中',completed:'訂單已完成',cancelled:'訂單已取消'};
                     let html=`<h3>${customerEscape(labels[data.status]||'訂單進度')}</h3><p>目前取餐時間：${dateText(data.pickup_time)}</p>`;
-                    if(data.proposed_pickup_time){
-                        html+=`<div style="margin-top:14px;padding:14px;background:#fff7ed;border-radius:12px"><h3>店家提出新的取餐時間</h3><p>${dateText(data.proposed_pickup_time)}</p><button class="customer-order-submit" onclick="respondCustomerPickup('${customerEscape(orderId)}',true)">可以，確認這個時間</button><button class="customer-order-submit" style="background:#9b8978" onclick="respondCustomerPickup('${customerEscape(orderId)}',false)">不方便，請店家再安排</button></div>`;
-                    }else if(data.needs_reschedule||data.customer_response==='declined'){
-                        html+='<p>已告知店家新時間不方便，等待店家重新安排。</p>';
-                    }
                     el.innerHTML=html;
-                    if(['completed','cancelled'].includes(data.status)&&!data.proposed_pickup_time){
+                    if(['completed','cancelled'].includes(data.status)) {
                         clearInterval(customerOrderWatchTimer);customerOrderWatchTimer=null;
                     }
                 }catch(e){
@@ -3573,14 +3592,6 @@ function customerPublicProductClick(id){if(customerPublicSoldOutIds.has(String(i
             };
             check();
             customerOrderWatchTimer=setInterval(check,12000);
-        }
-        async function respondCustomerPickup(orderId,accepted){
-            if(!customerLineAccessToken){customerOrderAlert('請先使用 LINE 登入，才能回覆取餐時間。');return;}
-            const {data,error}=await _supabase.functions.invoke(CUSTOMER_ORDER_FUNCTION,{body:{action:'respond-time',order_id:orderId,line_access_token:customerLineAccessToken,accepted}});
-            if(error||!data?.ok){customerOrderAlert(data?.error||'回覆未能送出，請稍後再試');return;}
-            customerOrderAlert(accepted?'已接受店家提出的新取餐時間。':'已告知店家此時間不方便，等待店家重新安排。');
-            const token=new URLSearchParams(location.search).get('token')||'';
-            if(token)customerWatchOrder(orderId,token);
         }
         function customerOwnerRole(user){return user?.app_metadata?.role==='store_owner';}
         async function renderCustomerOrderAdmin(){
@@ -3669,13 +3680,13 @@ function customerPublicProductClick(id){if(customerPublicSoldOutIds.has(String(i
                 const pickup=new Date(o.pickup_time).toLocaleString('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
                 const created=new Date(o.created_at).toLocaleString('zh-TW');const unread=o.status==='new'&&!read.has(String(o.id));
                 const visibleNote=String(o.note||'無').replace(/\n\n\[\[MALINJI_ORDER_META:[\s\S]*?\]\]$/,'')||'無';
-                const proposalMatch=String(o.note||'').match(/\[\[MALINJI_ORDER_META:([\s\S]*?)\]\]$/);let proposedTime='',cancelRequestedAt='',customerResponse='';try{const meta=proposalMatch?JSON.parse(proposalMatch[1]):{};if(meta.proposed_pickup_time)proposedTime=meta.proposed_pickup_time;if(meta.cancel_requested_at)cancelRequestedAt=meta.cancel_requested_at;if(meta.customer_response)customerResponse=meta.customer_response;}catch(e){}
-                const actions=o.status==='new'?(proposedTime?'<span class="customer-order-muted">已提出新時間，等待客人回覆</span>':`<button class="primary" onclick="acceptCustomerDesiredTime('${customerEscape(o.id)}')">✓ 接受希望時間</button><button class="customer-time-action" onclick="openCustomerAdminProposeTimePicker('${customerEscape(o.id)}','${customerEscape(o.pickup_time)}')">提出其他時間</button>`):o.status==='confirmed'?`<button class="primary" onclick="updateCustomerOrderStatus('${customerEscape(o.id)}','preparing')">開始製作</button>`:o.status==='preparing'?`<button class="primary" onclick="updateCustomerOrderStatus('${customerEscape(o.id)}','completed')">完成訂單</button>`:'';
+                const proposalMatch=String(o.note||'').match(/\[\[MALINJI_ORDER_META:([\s\S]*?)\]\]$/);let cancelRequestedAt='';try{const meta=proposalMatch?JSON.parse(proposalMatch[1]):{};if(meta.cancel_requested_at)cancelRequestedAt=meta.cancel_requested_at;}catch(e){}
+                const actions=o.status==='new'?`<button class="primary" onclick="acceptCustomerDesiredTime('${customerEscape(o.id)}')">✓ 接受希望時間</button>`:o.status==='confirmed'?`<button class="primary" onclick="updateCustomerOrderStatus('${customerEscape(o.id)}','preparing')">開始製作</button>`:o.status==='preparing'?`<button class="primary" onclick="updateCustomerOrderStatus('${customerEscape(o.id)}','completed')">完成訂單</button>`:'';
                 const cancelAction=cancelRequestedAt?`<div class="customer-admin-actions"><b style="color:#a33">客人申請取消・${customerEscape(new Date(cancelRequestedAt).toLocaleString('zh-TW'))}</b><button class="primary" onclick="customerReviewCancelRequest('${customerEscape(o.id)}',true)">同意取消</button><button onclick="customerReviewCancelRequest('${customerEscape(o.id)}',false)">不同意</button></div>`:(['new','confirmed'].includes(o.status)?`<button class="customer-time-action" onclick="updateCustomerOrderStatus('${customerEscape(o.id)}','cancelled')">取消訂單</button>`:'');
                 const readAction=o.status==='new'&&!read.has(String(o.id))?`<button onclick="markCustomerOrderRead('${customerEscape(o.id)}')">標記已讀</button>`:'';
                 const addonHtml=(o.addons||[]).map((a,i)=>`<div style="margin-top:8px;padding:10px;border:1px solid #ead8c5;border-radius:10px;background:#fffaf4"><b>過往餐點異動紀錄 ${i+1}・${customerEscape(new Date(a.created_at).toLocaleString('zh-TW'))}</b><div>${customerFormatSpiceGroupedItems(a.items)}</div><b>異動金額：${customerMoney(a.total_amount)}</b></div>`).join('');
                 const auditHtml=(o.change_audits||[]).map(h=>`<div style="margin-top:8px;padding:10px;border:1px solid #d8e4dc;border-radius:10px;background:#f7fbf8"><b>修改完成紀錄・${customerEscape(new Date(h.created_at).toLocaleString('zh-TW'))}</b><div style="margin-top:6px">修改前：${customerFormatSpiceGroupedItems(h.old_items)}<br>金額 ${customerMoney(h.old_total_amount)}</div><div style="margin-top:6px">修改後：${customerFormatSpiceGroupedItems(h.new_items)}<br>金額 ${customerMoney(h.new_total_amount)}</div></div>`).join('');
-                return `<article class="customer-admin-card ${unread?'is-unread':''}"><h3>${customerEscape(customerDisplayOrderLabel(o))}　<span style="font-size:13px;">${customerEscape(({new:'待確認',confirmed:'已確認',preparing:'製作中',completed:'已完成',cancelled:'已取消'})[o.status]||o.status)}</span>${unread?'<span class="customer-unread-badge">未讀</span>':''}</h3><div class="customer-admin-meta">客人：${customerEscape(o.customer_name)}${o.line_display_name?`<br>LINE：${customerEscape(o.line_display_name)}`:''}<br>手機：<a href="tel:${customerEscape(o.customer_phone||'')}">${customerEscape(o.customer_phone||'未提供')}</a><br>取餐時間：${customerEscape(pickup)}${proposedTime?'<br><b>已提出待客人回覆：'+customerEscape(new Date(proposedTime).toLocaleString('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}))+'</b>':''}${customerResponse==='declined'?'<br><b style=\"color:#b45309\">客人表示新時間不方便，請重新安排</b>':''}<br>下單時間：${customerEscape(created)}</div><div class="customer-admin-items">${itemText||'（無餐點明細）'}</div>${addonHtml?`<div class="customer-admin-meta"><b>歷史異動紀錄</b>${addonHtml}</div>`:''}${auditHtml?`<div class="customer-admin-meta"><b>修改稽核紀錄</b>${auditHtml}</div>`:''}<div class="customer-admin-meta">備註：${customerEscape(visibleNote)}<br><b>總金額：${customerMoney(o.total_amount)}</b></div><div class="customer-admin-actions">${readAction}${actions}${cancelAction}</div></article>`;
+                return `<article class="customer-admin-card ${unread?'is-unread':''}"><h3>${customerEscape(customerDisplayOrderLabel(o))}　<span style="font-size:13px;">${customerEscape(({new:'待確認',confirmed:'已確認',preparing:'製作中',completed:'已完成',cancelled:'已取消'})[o.status]||o.status)}</span>${unread?'<span class="customer-unread-badge">未讀</span>':''}</h3><div class="customer-admin-meta">客人：${customerEscape(o.customer_name)}${o.line_display_name?`<br>LINE：${customerEscape(o.line_display_name)}`:''}<br>手機：<a href="tel:${customerEscape(o.customer_phone||'')}">${customerEscape(o.customer_phone||'未提供')}</a><br>取餐時間：${customerEscape(pickup)}<br>下單時間：${customerEscape(created)}</div><div class="customer-admin-items">${itemText||'（無餐點明細）'}</div>${addonHtml?`<div class="customer-admin-meta"><b>歷史異動紀錄</b>${addonHtml}</div>`:''}${auditHtml?`<div class="customer-admin-meta"><b>修改稽核紀錄</b>${auditHtml}</div>`:''}<div class="customer-admin-meta">備註：${customerEscape(visibleNote)}<br><b>總金額：${customerMoney(o.total_amount)}</b></div><div class="customer-admin-actions">${readAction}${actions}${cancelAction}</div></article>`;
             }).join('');customerUpdateUnreadBadge();
         }
 
@@ -4999,7 +5010,7 @@ function customerPublicProductClick(id){if(customerPublicSoldOutIds.has(String(i
                     let dObj = new Date(i.date);
                     if (!isNaN(dObj.getDay())) {
                         let wDay = dObj.getDay();
-                        if (wDay !== 3) { // 星期三不納入星期平均洞察
+                        if (wDay !== 2) { // 星期二不納入星期平均洞察
                             weekdayTotals[wDay].sum += dayGrossTotal;
                             weekdayTotals[wDay].count += 1;
                         }
@@ -5104,7 +5115,7 @@ function customerPublicProductClick(id){if(customerPublicSoldOutIds.has(String(i
                     </div>
                     <div class="profit-row">
                         <span>📅 星期幾營運洞察</span>
-                        <b style="color: #9a3412; font-size: 13.5px;">⭐ 賺最多：${bestDay} &nbsp;|&nbsp; 📉 賺最少：${worstDay} <span style="font-size:11px;color:#a8a29e;">（不含星期三平均）</span></b>
+                        <b style="color: #9a3412; font-size: 13.5px;">⭐ 賺最多：${bestDay} &nbsp;|&nbsp; 📉 賺最少：${worstDay} <span style="font-size:11px;color:#a8a29e;">（不含星期二平均）</span></b>
                     </div>
                     <div class="profit-row">
                         <span>🎯 距離月回本目標營業額差距</span>
