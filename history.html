@@ -1636,6 +1636,7 @@ try { _supabase = supabase.createClient(supabaseUrl.trim(), supabaseKey); }
 catch (e) { console.error('Supabase 初始化失敗：', e); }
 const CUSTOMER_ORDER_FUNCTION = 'customer-orders';
 let customerHistoryLookupInFlight = false;
+let customerHistoryRefreshQueued = false;
 let customerHistoryRefreshTimer = null;
 let customerHistoryOrders = [];
 let customerHistorySelectedDate = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -1758,7 +1759,7 @@ async function renderCustomerHistoryPage(){
             if(customerHistoryRefreshTimer)clearInterval(customerHistoryRefreshTimer);
             customerHistoryRefreshTimer=setInterval(()=>{
                 if(document.visibilityState==='visible'&&customerLineAccessToken)lookupCustomerOrders(true);
-            },60000);
+            },30000);
             try{
               if(window._customerHistoryRealtime){_supabase.removeChannel(window._customerHistoryRealtime);}
               window._customerHistoryRealtime=_supabase.channel('customer-history-live')
@@ -1809,7 +1810,11 @@ function customerSelectHistoryToday(){
             lookupCustomerOrders(true,true);
         }
 async function lookupCustomerOrders(silent=false,fromCache=false){
-            if(customerHistoryLookupInFlight||!customerLineAccessToken)return;
+            if(!customerLineAccessToken)return;
+            if(customerHistoryLookupInFlight){
+                if(silent)customerHistoryRefreshQueued=true;
+                return;
+            }
             const box=document.getElementById('customer-history-results');
             if(!box)return;
             customerHistoryLookupInFlight=true;
@@ -1865,6 +1870,10 @@ async function lookupCustomerOrders(silent=false,fromCache=false){
                 if(!silent||!customerHistoryOrders.length)box.innerHTML=`<p class="customer-order-muted" style="text-align:center;padding:18px;color:#b91c1c">訂單載入失敗：${customerEscape(detail)}</p>`;
             }finally{
                 customerHistoryLookupInFlight=false;
+                if(customerHistoryRefreshQueued){
+                    customerHistoryRefreshQueued=false;
+                    if(document.visibilityState==='visible'&&customerLineAccessToken)lookupCustomerOrders(true);
+                }
             }
         }
 
